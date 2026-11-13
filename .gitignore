@@ -1,0 +1,14 @@
+# Local captures and generated output
+screenshots/
+output/
+*.log
+.DS_Store
+
+# Local environment, tools and deployment metadata
+.vercel/
+.env
+.env.*
+.claude/
+.codex/
+node_modules/
+/DEPLOYMENT*

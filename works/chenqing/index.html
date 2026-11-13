@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>沉青 — 一间只做蓝色的染坊</title>
+<meta name="description" content="沉青：只做靛蓝的手工染坊。这个网站本身是一匹白布——按住「入缸」，把它染蓝。虚构品牌，设计演示。">
+<link rel="preload" href="../../assets/fonts/cormorant-garamond-latin-300-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="bolt" aria-hidden="true"></canvas>
+
+<header class="mast">
+  <a class="logo" href="#cover" aria-label="沉青 回到开头"><b>沉青</b><i>Chénqīng Indigo</i></a>
+  <nav aria-label="目录">
+    <a href="#xu">序</a><a href="#se">色</a><a href="#za">扎</a><a href="#fang">坊</a>
+    <a href="#dan" class="dan">询价单 <span id="danCount">0</span></a>
+    <a href="../../" class="out">展览索引</a>
+  </nav>
+</header>
+
+<main>
+<section id="cover" class="cover">
+  <p class="issue">第七缸　丙午年秋<br><i>Vat No. 7 — Autumn</i></p>
+  <h1><span>沉</span><span>青</span></h1>
+  <div class="how">
+    <p class="lead">这一页是一匹白布。</p>
+    <p>按住右下角的<b>入缸</b>，染液会漫上来，缸替你数数；松手，布出缸。它先是黄绿色的，要晾一会儿，才在你眼前慢慢变蓝。</p>
+    <p>浸一次，深一分。我们的活计，就是数数。</p>
+    <p class="next">布上的花纹，要染过才看得见。</p>
+  </div>
+</section>
+
+<div class="swath" aria-hidden="true"></div>
+
+<section id="xu" class="xu">
+  <h2><span>一</span>序</h2>
+  <div class="prose">
+    <p>蓝草割下来，泡在水里，三天。捞出叶子，兑进石灰水，用木耙打上千下——靛泥就沉到了缸底。</p>
+    <p>缸是活的。它要吃米酒和草木灰，冬天要盖棉被，夏天要搬到阴处。水面浮起一层紫铜色的沫，老人叫它“靛花”，那是它在喘气。养得好的缸能用十几年；养坏了，一夜就酸掉。</p>
+    <p>布从缸里提起来的时候是黄绿色的。靛蓝不溶于水，要先在缸里被还原成溶得进去的“靛白”，钻进纤维；出缸遇到空气，才重新变回蓝，从此洗不掉。</p>
+    <p>靛泥沉在缸底，颜色一遍一遍沉进布里。急不得：没蓝透的布再下缸，是吃不进色的。沉得住气，才染得出深的青——所以叫沉青。</p>
+    <p>沉青不卖别的颜色。</p>
+  </div>
+</section>
+
+<section id="se" class="se">
+  <h2><span>二</span>色</h2>
+  <p class="intro">八种蓝，同一口缸，同一种本地手织棉布（幅宽 110 厘米，平纹）。区别只在浸的次数。点「染成此色」，把这一页染成它。</p>
+  <ol class="range" id="range"></ol>
+</section>
+
+<div class="swath s2" aria-hidden="true"></div>
+
+<section id="za" class="za">
+  <h2><span>三</span>扎</h2>
+  <div class="za-body">
+    <p class="intro">下缸之前，用线把布扎起来、用板夹起来。被扎住的地方进不了染液，就留白。花纹不是印上去的，是<b>没染上</b>的地方。</p>
+    <div class="ties" id="ties" role="radiogroup" aria-label="扎法"></div>
+    <p class="tie-say" id="tieSay" aria-live="polite">这匹布已经按「岚纹」缠好了。换一种扎法会换上一匹新的白布——扎，只能在染之前。花纹留在布边和段落之间的空布上，不压字。</p>
+  </div>
+</section>
+
+<div class="swath s3" aria-hidden="true"></div>
+
+<section id="fang" class="fang">
+  <h2><span>四</span>坊</h2>
+  <ol class="steps">
+    <li><i>01</i><h3>种蓝</h3><p>三月下种，七月割。种的是马蓝，叶子大，出靛多。</p></li>
+    <li><i>02</i><h3>打靛</h3><p>叶子泡三天，捞渣，兑石灰水，木耙打上千下，等靛泥沉底。</p></li>
+    <li><i>03</i><h3>养缸</h3><p>靛泥、草木灰水、米酒。缸要微温，每天搅一次，看靛花起不起。</p></li>
+    <li><i>04</i><h3>染</h3><p>布浸下去，默数六十，提起来晾一刻钟。要深一分，就再来一遍。</p></li>
+    <li><i>05</i><h3>晾</h3><p>最后一遍出缸，在河里漂净，挂在廊下阴干。日头太烈，蓝会发灰。</p></li>
+  </ol>
+</section>
+
+<section id="dan" class="dan-sec">
+  <h2><span>五</span>询</h2>
+  <div class="dan-body"><div id="danBody"></div></div>
+</section>
+
+<div class="swath s4" aria-hidden="true"></div>
+
+<footer class="colo">
+  <p class="big">来之前，请先写信。</p>
+  <dl>
+    <div><dt>开缸</dt><dd>每年十月到次年三月。缸不等人，也不赶工。</dd></div>
+    <div><dt>地址</dt><dd>黔东南 · 下湾寨 · 河边第三户</dd></div>
+    <div><dt>写信</dt><dd><a href="mailto:xin@chenqing.example">xin@chenqing.example</a></dd></div>
+  </dl>
+  <p class="fine">沉青为虚构品牌，本页为设计演示；价格、地址与邮箱均为示意，询价单只保存在此浏览器。页面上的布由着色器逐像素实时织出，没有使用任何图片或摄影素材。</p>
+</footer>
+</main>
+
+<!-- the vat rises over the whole page -->
+<p class="count" id="count" aria-hidden="true"></p>
+<div class="vat" id="vat" aria-hidden="true">
+  <svg class="surf" viewBox="0 0 1200 60" preserveAspectRatio="none"><path id="surfFill"/><path id="surfLine"/></svg>
+  <div class="foam" id="foam"></div>
+</div>
+
+<aside class="bench" aria-label="染色">
+  <div class="scale" id="scale" role="group" aria-label="色标：点一格直接染成该色"></div>
+  <div class="read">
+    <p class="n" id="dipN">未下缸</p>
+    <p class="name" id="shadeName">本白</p>
+    <p class="say" id="say" aria-live="polite"></p>
+  </div>
+  <button type="button" id="fresh" class="fresh">换白布</button>
+  <button type="button" id="dip" class="seal" aria-describedby="say"><b>入缸</b><small>按住</small></button>
+</aside>
+<script type="module" src="main.js"></script>
+</body>
+</html>

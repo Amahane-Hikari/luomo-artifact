@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GNOMON 晷 — 日光复现灯</title>
+<meta name="description" content="GNOMON 晷：一盏沿真实太阳轨迹移动平行光的灯。虚构产品，设计演示。">
+<link rel="preload" href="../../assets/fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="tags" aria-hidden="true">
+  <div class="tag" data-k="head"><span>光盘<small>61 枚准直透镜</small></span></div>
+  <div class="tag" data-k="arc"><span>高度弧<small>0° – 90°</small></span></div>
+  <div class="tag" data-k="ring"><span>方位环<small>360° 连续</small></span></div>
+  <div class="tag" data-k="pin"><span>晷针<small>黄铜 · 倾角等于纬度</small></span></div>
+</div>
+
+<header class="top">
+  <a class="mark" href="#dawn" aria-label="GNOMON 晷 回到开头"><b>GNOMON</b><i>晷</i></a>
+  <nav aria-label="章节">
+    <a href="#build">构造</a><a href="#optics">光学</a><a href="#matter">材料</a><a href="#borrow">借光</a><a href="#spec">规格</a>
+    <a class="exit" href="../../">展览索引</a>
+  </nav>
+</header>
+
+<main>
+  <section id="dawn" class="hour">
+    <div class="txt">
+      <p class="eyebrow">GNOMON 01 · 日光复现灯</p>
+      <h1>把任何一个钟点的太阳，<br>还给房间。</h1>
+      <p>晷不是一盏更亮的灯。它沿着真实的太阳轨迹移动一束平行光——方位、高度、色温，与你指定的地点和时刻一致。</p>
+      <p class="hint">向下滚动，让这一天过去；或直接拖动下方的太阳。</p>
+    </div>
+  </section>
+
+  <section id="build" class="hour">
+    <div class="txt">
+      <p class="eyebrow">上午 · 构造</p>
+      <h2>两根轴，<br>一个太阳。</h2>
+      <p>方位环绕底座旋转一周，高度弧把光盘从地平线托到天顶。两台谐波减速电机以 0.01° 为一步，每四秒修正一次位置。</p>
+      <p class="more">它慢到你看不见它在动，只会在抬头时发现，影子换了地方。</p>
+    </div>
+  </section>
+
+  <section id="optics" class="hour">
+    <div class="txt">
+      <p class="eyebrow">正午 · 光学</p>
+      <h2>平行的光，<br>才有干净的影子。</h2>
+      <p>普通灯具的光向四周散开，影子因此发虚、变形。晷的出射光束发散角小于 0.6°，接近日光本身的 0.53°。</p>
+      <p class="more">所以晷针的影子会准确落在底盘的时刻线上。它是一座倒过来用的日晷：不是让影子告诉你几点，而是把那个钟点的光还给你。每过五分钟，影尖在盘上落一粒点。</p>
+    </div>
+  </section>
+
+  <section id="matter" class="hour">
+    <div class="txt">
+      <p class="eyebrow">午后 · 材料</p>
+      <h2>石头、铝、黄铜。<br>没有屏幕。</h2>
+      <dl class="parts">
+        <div><dt>底座</dt><dd>整块洞石车削，Ø 480 mm，孔隙保留不填。</dd></div>
+        <div><dt>弧与环</dt><dd>6063 铝，喷砂后硬质阳极氧化。</dd></div>
+        <div><dt>晷针</dt><dd>黄铜，不上漆，会随年月慢慢变暗。</dd></div>
+        <div><dt>控制</dt><dd>底座侧面一枚旋钮。转动它，就是转动时间。</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="borrow" class="hour">
+    <div class="txt">
+      <p class="eyebrow">黄昏 · 借光</p>
+      <h2>借别处的太阳。</h2>
+      <p>机内存有 2020 – 2120 年的天文历表，不需要联网。选一个地方、一个日子，晷就照那里的样子走完一天。</p>
+      <div class="places" role="radiogroup" aria-label="选择地点与日期" id="places"></div>
+      <form class="aday" id="aDay">
+        <label for="dMon">或者，借一个日子——生日，或是你想再过一遍的那一天。</label>
+        <span><input id="dMon" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="月"> 月 <input id="dDay" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="日"> 日</span>
+      </form>
+      <p class="note" id="placeNote" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="spec" class="hour last">
+    <div class="txt">
+      <p class="eyebrow">入夜 · 规格</p>
+      <h2>日落之后，<br>它只留一粒余烬。</h2>
+      <p>太阳沉到地平线下，光盘降到底座边缘，以 1800 K、不足 2 流明的亮度守夜，直到下一次日出。</p>
+      <p class="kept">盘面上留着今天影尖走过的每一个五分钟。清晨的点隔得远，正午的挤在一起——影子走得最慢的时候，是正午。你可以把光拨回清晨，落下的点不会收回。</p>
+      <dl class="spec">
+        <div><dt>光源</dt><dd>准直 LED 阵列 · CRI 98</dd></div>
+        <div><dt>色温</dt><dd>1800 – 6500 K 连续</dd></div>
+        <div><dt>照度</dt><dd>2 400 lx @ 0.5 m</dd></div>
+        <div><dt>方位轴</dt><dd>360° · 步进 0.01°</dd></div>
+        <div><dt>高度轴</dt><dd>0° – 90° · 步进 0.01°</dd></div>
+        <div><dt>历表</dt><dd>离线 · 2020 – 2120</dd></div>
+        <div><dt>尺寸</dt><dd>Ø 480 × 395 mm</dd></div>
+        <div><dt>质量</dt><dd>6.8 kg</dd></div>
+        <div><dt>功耗</dt><dd>最大 38 W · 余烬 0.4 W</dd></div>
+      </dl>
+      <form class="reserve" id="reserve">
+        <fieldset>
+          <legend>预约试光</legend>
+          <label><input type="radio" name="room" value="上海 · 安福路" checked><span>上海 · 安福路</span></label>
+          <label><input type="radio" name="room" value="京都 · 冈崎"><span>京都 · 冈崎</span></label>
+          <label><input type="radio" name="room" value="线上讲解"><span>线上讲解</span></label>
+        </fieldset>
+        <button type="submit" id="reserveBtn">留一个位置</button>
+        <p id="reserveOut" role="status"></p>
+      </form>
+      <p class="fine">GNOMON 为虚构产品，本页为设计演示；预约仅保存在此浏览器中。太阳位置按简化公式计算（地方真太阳时，未计蒙气差与均时差）。</p>
+    </div>
+  </section>
+</main>
+
+<aside class="hud" aria-label="时间控制">
+  <div class="read">
+    <output id="clock" aria-live="off">06:24</output>
+    <span id="placeLabel">京都 · 秋分</span>
+  </div>
+  <svg id="dial" viewBox="0 0 640 128" role="slider" tabindex="0" aria-label="一天中的时刻" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="06:24" focusable="true">
+    <path id="fill" />
+    <line id="horizon" x1="0" x2="640" y1="100" y2="100" />
+    <g id="ticks"></g>
+    <path id="curve" />
+    <g id="sun"><circle r="15" class="halo"/><circle r="6.5" class="core"/></g>
+  </svg>
+  <dl class="meta">
+    <div><dt>高度</dt><dd id="vEl">2.4°</dd></div>
+    <div><dt>方位</dt><dd id="vAz">92°</dd></div>
+    <div><dt>色温</dt><dd id="vK">2100 K</dd></div>
+  </dl>
+</aside>
+<p class="nogl" hidden>此作品需要 WebGL 才能呈现三维光影。当前浏览器未能创建 WebGL 上下文，下方文字内容仍可阅读。</p>
+<script type="module" src="main.js"></script>
+</body>
+</html>

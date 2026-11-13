@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>初动 FIRST MOTION — 区域地震台网分析工作台</title>
+<meta name="description" content="区域地震台网分析工作台：滚筒记录、震相拾取、走时定位。全部为合成演示数据。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="rec">
+<header class="bar">
+  <h1><b>初动</b><span>FIRST MOTION</span></h1>
+  <span class="net">澜沧台网 LC · 6 台 · 垂直分量</span>
+  <span class="day">记录日 2026-11-10</span>
+  <span class="utc" id="utc" aria-label="当前协调世界时">UTC --:--:--</span>
+  <span class="demo" title="波形、台站与事件均由程序合成，不对应任何真实台网">合成演示数据</span>
+  <button type="button" class="help" id="helpBtn" aria-expanded="false" aria-controls="help">快捷键 ?</button>
+  <a href="../../" class="exit">展览索引 ↗</a>
+</header>
+
+<main class="bench">
+  <div class="col c1">
+    <section class="pane cat v-rec" aria-labelledby="hCat">
+      <header><h2 id="hCat">事件目录</h2>
+        <div class="seg" role="radiogroup" aria-label="筛选">
+          <button type="button" role="radio" aria-checked="true" data-f="all">全部</button>
+          <button type="button" role="radio" aria-checked="false" data-f="auto">待审</button>
+          <button type="button" role="radio" aria-checked="false" data-f="reviewed">已审</button>
+        </div>
+      </header>
+      <div class="scroll">
+        <table id="catalog">
+          <thead><tr><th>发震时刻 UTC</th><th class="n">M<sub>L</sub></th><th class="n">RMS</th><th class="n">相</th><th>状态</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <figure class="mt">
+        <figcaption><h2>震级 – 时间</h2><span class="unit">点击切换事件</span></figcaption>
+        <div class="mtbox"><svg id="mt" role="img" aria-label="震级随时间分布图"></svg></div>
+      </figure>
+    </section>
+    <section class="pane sta v-wav" aria-labelledby="hSta">
+      <header><h2 id="hSta">台站与残差</h2><span class="unit">s</span></header>
+      <table id="stations">
+        <thead><tr><th>台</th><th class="n">Δ km</th><th class="n">P 残差</th><th class="n">S 残差</th><th class="n">信噪比</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </div>
+
+  <div class="col c2">
+    <section class="pane heli v-rec" aria-labelledby="hHeli">
+      <header><h2 id="hHeli">台站记录 · 24 h</h2>
+        <div class="seg" role="radiogroup" aria-label="选择台站" id="staTabs"></div>
+      </header>
+      <div class="plot" id="heliBox"><canvas id="heli" role="img" aria-label="所选台站 24 小时滚筒记录图，每行 30 分钟"></canvas><output id="heliTip" class="tip" hidden></output></div>
+    </section>
+    <section class="pane wav v-wav" aria-labelledby="hWav">
+      <header><h2 id="hWav">震相拾取</h2>
+        <div class="tools">
+          <div class="seg" role="radiogroup" aria-label="震相工具">
+            <button type="button" role="radio" aria-checked="true" data-ph="P" class="tp">P</button>
+            <button type="button" role="radio" aria-checked="false" data-ph="S" class="ts">S</button>
+          </div>
+          <button type="button" id="replayBtn" aria-pressed="false" title="按当前定位结果，把波的到达重放一遍 (R)">重放 ▸</button>
+          <button type="button" id="autoBtn" title="STA/LTA 自动拾取 (A)">自动拾取</button>
+          <button type="button" id="zoomOut" aria-label="缩小时间轴">−</button>
+          <button type="button" id="zoomIn" aria-label="放大时间轴">＋</button>
+          <button type="button" id="zoomAll">全程</button>
+        </div>
+      </header>
+      <div class="plot" id="wavBox">
+        <canvas id="wav" role="img" aria-label="六个台站的事件波形"></canvas>
+        <div id="picks" class="picks"></div>
+      </div>
+      <div class="plot spec" id="specBox"><canvas id="spec" role="img" aria-label="当前台站波形的时频图"></canvas></div>
+      <p class="hint" id="wavHint">点击波形放置当前震相；拖动红 / 蓝线微调；滚轮缩放时间轴。</p>
+    </section>
+  </div>
+
+  <div class="col c3">
+    <section class="pane map v-loc" aria-labelledby="hMap">
+      <header><h2 id="hMap">定位</h2>
+        <span class="legend" aria-hidden="true"><i></i>走时残差 0.25 – 4 s</span><label class="chk"><input type="checkbox" id="truth"> 合成真值</label>
+      </header>
+      <div class="plot" id="mapBox">
+        <canvas id="misfit" aria-hidden="true"></canvas>
+        <svg id="map" viewBox="0 0 200 160" role="img" aria-label="台网地图：台站、S−P 距离圆与震中解"></svg>
+      </div>
+    </section>
+    <section class="pane sol v-loc" aria-labelledby="hSol">
+      <header><h2 id="hSol">震源解</h2><span class="unit" id="solState"></span></header>
+      <div class="solgrid">
+        <div class="hero" id="solHero"></div>
+        <dl id="sol"></dl>
+      </div>
+      <figure class="wadati">
+        <figcaption><h2>和达图</h2><span class="unit" id="vpvs">V<sub>P</sub>/V<sub>S</sub> —</span></figcaption>
+        <svg id="wadati" viewBox="0 0 340 150" role="img" aria-label="和达图：S−P 到时差随 P 走时的变化"></svg>
+      </figure>
+      <div class="actions">
+        <button type="button" id="submitBtn" class="primary">提交审核</button>
+        <button type="button" id="resetBtn">恢复自动解</button>
+        <button type="button" id="csvBtn">导出 CSV</button>
+      </div>
+      <p class="hint" id="solHint" role="status"></p>
+    </section>
+  </div>
+</main>
+
+<nav class="tabs" aria-label="视图">
+  <button type="button" data-view="rec" aria-pressed="true">记录</button>
+  <button type="button" data-view="wav" aria-pressed="false">波形</button>
+  <button type="button" data-view="loc" aria-pressed="false">定位</button>
+</nav>
+
+<aside id="help" class="helpbox" hidden>
+  <h2>快捷键</h2>
+  <dl>
+    <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>上 / 下一个事件</dd></div>
+    <div><dt><kbd>1</kbd> – <kbd>6</kbd></dt><dd>切换台站</dd></div>
+    <div><dt><kbd>P</kbd> <kbd>S</kbd></dt><dd>切换震相工具</dd></div>
+    <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>微调已聚焦的拾取线 0.02 s（按住 Shift 为 0.2 s）</dd></div>
+    <div><dt><kbd>Delete</kbd></dt><dd>删除已聚焦的拾取</dd></div>
+    <div><dt><kbd>A</kbd></dt><dd>重新自动拾取</dd></div>
+    <div><dt><kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd></dt><dd>缩放 / 复位时间轴</dd></div>
+    <div><dt><kbd>Enter</kbd></dt><dd>提交审核</dd></div>
+  </dl>
+  <p>模型：均匀半空间，V<sub>P</sub> 6.00 km/s，V<sub>S</sub> 3.46 km/s，震源深度固定 10 km。定位为走时残差网格搜索。</p>
+</aside>
+<script type="module" src="main.js"></script>
+</body>
+</html>

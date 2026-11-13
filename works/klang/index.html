@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>可见之声 Klangfiguren — 一块可以演奏的板</title>
+<meta name="description" content="数字展览《可见之声》：一块三维的克拉尼板。先从侧面看它像一条线，抬起头，节点变成节线；拉弓、扫频，或者对着麦克风哼一个音，让声音显形。">
+<link rel="preload" href="../../assets/fonts/im-fell-english-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl" aria-label="一块撒着细沙的方形金属板。振动时板面起伏，沙粒聚到不动的节线上。" role="img"></canvas>
+
+<div class="tip" id="tip" aria-hidden="true" hidden><i></i><span>指尖</span></div>
+
+<header class="top">
+  <a class="home" href="#a0"><span>可见之声</span><i>Klangfiguren</i></a>
+  <nav aria-label="展厅">
+    <ol id="rooms">
+      <li><a href="#a0" aria-label="序">序</a></li>
+      <li><a href="#a1" aria-label="第一厅 一条线">I</a></li>
+      <li><a href="#a2" aria-label="第二厅 一张面">II</a></li>
+      <li><a href="#a3" aria-label="第三厅 你的声音">III</a></li>
+      <li><a href="#a4" aria-label="第四厅 图谱">IV</a></li>
+      <li><a href="#a5" aria-label="第五厅 余响">V</a></li>
+    </ol>
+  </nav>
+  <div class="util">
+    <button type="button" id="sound" aria-pressed="false">声音 · 关</button>
+    <a href="../../">展览索引</a>
+  </div>
+</header>
+
+<div class="hud" id="hud">
+  <p class="hz"><output id="hz">—</output><i>Hz</i></p>
+  <p class="state" id="state" aria-live="polite"></p>
+</div>
+
+<main>
+<section class="act" id="a0" aria-labelledby="t0">
+  <div class="cap title">
+    <p class="sc">An Exhibition in Five Rooms · MDCCLXXXVII — MMXXVI</p>
+    <h1 id="t0">可见之声</h1>
+    <p class="lat">Klangfiguren, <span>or</span> Sound made Visible</p>
+    <p class="lede">一七八七年，学法律出身的恩斯特·克拉尼在金属板上撒了一把沙，用琴弓拉响它。沙粒自己排成了图形。这里有一块同样的板，请你来拉。</p>
+    <div class="enter">
+      <button type="button" id="enterOn" class="solid">进入 · 开启声音</button>
+      <button type="button" id="enterOff">静音参观</button>
+    </div>
+    <p class="note">建议佩戴耳机。板一直在你面前，往下滚动只是换一个看它的角度。你随时可以伸手按住它。</p>
+  </div>
+</section>
+
+<section class="act" id="a1" aria-labelledby="t1">
+  <div class="cap">
+    <p class="sc">Room I · Linea</p>
+    <h2 id="t1">一条线</h2>
+    <p>先从侧面看这块板。它薄得像一条线，被拉响时，有的地方上下摆得厉害，有的地方纹丝不动。</p>
+    <p>不动的地方叫<b>节点</b>。沙粒在摆动的地方站不住，全都跳到节点上去了。</p>
+    <p>现在，用指尖在这条线上按住一点。被按住的地方动不了——节点就挪到了你的指下。</p>
+    <div class="ctl">
+      <div class="modes" role="radiogroup" aria-label="节点的数目" id="bars"></div>
+      <p class="read" id="barRead" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="act" id="a2" aria-labelledby="t2">
+  <div class="cap">
+    <p class="sc">Room II · Lamina</p>
+    <h2 id="t2">一张面</h2>
+    <p>现在抬起头。刚才的每一个点，原来都是一整条线——<b>节线</b>。板不是线，它在两个方向上都能振动。</p>
+    <p>克拉尼是这样演奏它的：一只手用指尖按住板上一点，另一只手拉弓。按住的地方动不了，所以沙线<b>一定从指下经过</b>。</p>
+    <p>在板上按一下。再挪到别处，看图形怎样换一副样子来迁就你。</p>
+    <div class="ctl">
+      <div class="row">
+        <button type="button" id="both" aria-pressed="false">让另一个方向也振动</button>
+        <button type="button" id="bow" aria-pressed="false">拉弓</button>
+        <button type="button" id="scatter">重新撒沙</button>
+      </div>
+      <label class="freq"><span>频率</span><input type="range" id="freq" min="0" max="1000" value="300" aria-label="频率"></label>
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+      <div class="row">
+        <button type="button" id="resPrev">◂ 上一个共振</button>
+        <button type="button" id="resNext">下一个共振 ▸</button>
+      </div>
+      <p class="tip">不用指尖也行：拖动频率，大多数时候沙不动，只有撞上板自己的频率，图形才出现。</p>
+    </div>
+  </div>
+</section>
+
+<section class="act" id="a3" aria-labelledby="t3">
+  <div class="cap">
+    <p class="sc">Room III · Vox</p>
+    <h2 id="t3">你的声音</h2>
+    <p>对着麦克风，哼一个长音——“啊——”。板会跟着你的音高振动；慢慢滑高或滑低，直到沙粒忽然排出图形。那就是你的声音撞上了这块板。</p>
+    <div class="ctl">
+      <div class="row"><button type="button" id="mic" class="solid" aria-pressed="false">打开麦克风</button></div>
+      <p class="read" id="micRead" aria-live="polite">声音只在本机分析，不会上传或保存。板比声带硬，所以你的音高会被升两个八度。</p>
+      <div class="keys" id="keys" role="group" aria-label="不用麦克风：八个共振音"></div>
+      <p class="tip">没有麦克风？按键盘 A S D F G H J K，或点上面的八个键。</p>
+    </div>
+  </div>
+</section>
+
+<section class="act atlas" id="a4" aria-labelledby="t4">
+  <div class="cap wide">
+    <div class="atlas-head">
+      <div><p class="sc">Room IV · Tabulae</p><h2 id="t4">图谱</h2></div>
+      <p>克拉尼把找到的图形一张张画下来、编上号，印进了 1787 年的《关于声音理论的发现》。拿破仑看过演示后悬赏征求其中的数学；1816 年，索菲·热尔曼拿到了这笔奖金——她是巴黎科学院第一位获奖的女性。</p>
+    </div>
+    <div class="tiles" id="tiles" role="list"></div>
+    <p class="fig">Tab. I — 前二十四个图形，按频率由低到高。点一张，送回板上。</p>
+  </div>
+</section>
+
+<section class="act coda" id="a5" aria-labelledby="t5">
+  <div class="cap wide">
+    <figure class="violin">
+      <svg viewBox="0 0 520 350" role="img" aria-label="两块小提琴面板：左为第二模态的 X 形节线，右为第五模态的环形节线">
+        <defs><path id="vp" d="M100,10 C140,10 165,40 165,80 C165,110 150,120 145,135 C140,150 145,160 150,172 C170,200 180,235 180,265 C180,305 145,330 100,330 C55,330 20,305 20,265 C20,235 30,200 50,172 C55,160 60,150 55,135 C50,120 35,110 35,80 C35,40 60,10 100,10Z"/></defs>
+        <g fill="#17191b" stroke="#b8935a" stroke-width="1.2"><use href="#vp" x="40"/><use href="#vp" x="280"/></g>
+        <g fill="none" stroke="#ead9b4" stroke-width="3.2" stroke-linecap="round" stroke-dasharray=".1 6.5">
+          <path d="M84,52 Q140,172 206,292 M196,52 Q140,172 74,292"/>
+          <path d="M380,62 C420,62 426,112 412,150 C404,172 432,214 432,256 C432,292 408,306 380,306 C352,306 328,292 328,256 C328,214 356,172 348,150 C334,112 340,62 380,62Z"/>
+        </g>
+      </svg>
+      <figcaption class="fig">Fig. 1 — 小提琴面板的第二模态（X 形）与第五模态（环形），示意</figcaption>
+    </figure>
+    <p class="sc">Room V · Coda</p>
+    <h2 id="t5">余响</h2>
+    <div class="cols">
+      <div><h3>提琴作坊</h3><p>制琴师至今还在这样做：把没装上琴身的面板撒上茶叶末，放在扬声器上，看第二和第五个图形是否对称，再决定哪里该刮薄一点。</p></div>
+      <div><h3>同一条方程</h3><p>热尔曼与后来基尔霍夫修正的薄板方程，如今用来计算桥面、机翼、手机屏幕和鼓皮。让沙子排队的道理，也决定一座桥会不会在风里共振。</p></div>
+      <div><h3>关于本展的模型</h3><p>板是理想化的：自由边方板的余弦近似 u = cos nπx · cos mπy ± cos mπx · cos nπy，频率按 m² + n² 标定，起伏幅度被夸大了数千倍；并非对真实金属板的测量。</p></div>
+    </div>
+    <p class="exit"><a href="#a2">回到板前</a><a href="../../">离开展览 · 回索引</a></p>
+  </div>
+</section>
+</main>
+<p class="nogl" hidden>此展览需要 WebGL。当前浏览器未能创建 WebGL 上下文，文字内容仍可阅读。</p>
+<script type="module" src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Art of the Web — 六种看的办法</title>
+<meta name="description" content="六种看的办法：用光看时间，用一张纸看设计，用仪器听地面，用一盏灯看记忆，用一把沙看声音，用一口缸看颜色。">
+<style>
+@font-face { font-family: "Plex Mono"; src: url("assets/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Jost"; src: url("assets/fonts/jost-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-latin-wdth-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Fell"; src: url("assets/fonts/im-fell-english-latin-400-italic.woff2") format("woff2"); font-style: italic; font-display: swap; }
+@font-face { font-family: "Cormorant"; src: url("assets/fonts/cormorant-garamond-latin-300-italic.woff2") format("woff2"); font-style: italic; font-weight: 300; font-display: swap; }
+:root { --wall: #e7e6e2; --ink: #131313; --mute: #6c6b67; --rule: rgba(19, 19, 19, .22); --m: clamp(20px, 5vw, 76px); --mono: "Plex Mono", Menlo, monospace; --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--wall); color: var(--ink); font: 15px/1.75 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+header { padding: 9vh var(--m) 7vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26em); gap: var(--m); align-items: end; }
+h1 { font: 400 clamp(40px, 7.4vw, 112px)/.98 var(--sans); letter-spacing: -.03em; }
+h1 small { display: block; font: 400 12px/1.6 var(--mono); letter-spacing: .12em; margin-bottom: 18px; color: var(--mute); }
+header p { color: var(--mute); font-size: 14.5px; }
+.fore p + p { margin-top: .8em; color: var(--ink); }
+.d em { display: block; font-style: normal; font-size: 15px; margin: 2px 0 6px; padding-left: .9em; border-left: 2px solid currentColor; opacity: 1; }
+header p b { color: var(--ink); font-weight: 500; }
+ol { list-style: none; padding: 0; border-top: 1px solid var(--ink); }
+li a { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) clamp(180px, 27vw, 400px); gap: 14px clamp(16px, 2.6vw, 44px); align-items: center; padding: 24px var(--m); border-bottom: 1px solid var(--rule); text-decoration: none; position: relative; transition: background .35s, color .35s; }
+li a:hover, li a:focus-visible { background: var(--bg); color: var(--fg); outline: 0; }
+li a:focus-visible { box-shadow: inset 0 0 0 2px var(--ink); }
+.no { font: 400 13px var(--mono); letter-spacing: .08em; align-self: start; padding-top: .9em; grid-row: 1 / 3; }
+.t { grid-column: 2; align-self: end; } .d { grid-column: 2; align-self: start; } li a img { grid-column: 3; grid-row: 1 / 3; }
+.t { font-size: clamp(30px, 4.4vw, 68px); line-height: 1.15; }
+.t small { display: block; font: 400 11.5px/1.6 var(--mono); letter-spacing: .1em; opacity: .7; margin-top: 8px; white-space: normal; }
+.d { font-size: 14px; opacity: .82; max-width: 44em; }
+.d b { display: block; font-weight: 500; opacity: 1; margin-bottom: 4px; font-size: 15px; }
+.d i { display: block; font: 400 11.5px/1.6 var(--mono); font-style: normal; letter-spacing: .04em; margin-top: 8px; opacity: .8; }
+img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 0; filter: saturate(.9); transition: filter .35s, transform .5s cubic-bezier(.2, .7, .2, 1); }
+li a:hover img, li a:focus-visible img { filter: none; transform: scale(1.03); }
+.w1 { --bg: #d8cfc2; --fg: #1b1915; } .w1 .t { font-family: "Jost", var(--sans); font-weight: 200; letter-spacing: .2em; }
+.w2 { --bg: #2438c7; --fg: #efe9dc; } .w2 .t { font-family: "Archivo", var(--sans); font-weight: 900; font-stretch: 70%; letter-spacing: -.01em; }
+.w3 { --bg: #14161a; --fg: #f2f3f0; } .w3 .t { font-family: var(--mono); font-size: clamp(24px, 3.4vw, 52px); letter-spacing: -.02em; }
+.w4 { --bg: #0d1226; --fg: #f3e7d3; } .w4 .t { font-family: "Hiragino Mincho ProN", "Yu Mincho", "Songti SC", serif; letter-spacing: .1em; }
+.w5 { --bg: #0b0a09; --fg: #ead9b4; } .w5 .t { font-family: "Fell", "STFangsong", "FangSong", serif; font-style: italic; }
+.w6 { --bg: #213a66; --fg: #efe9dc; } .w6 .t { font-family: "Songti SC", "STSong", serif; font-weight: 300; letter-spacing: .14em; }
+footer { padding: 7vh var(--m) 9vh; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--m); font-size: 13.5px; color: var(--mute); }
+footer h2 { font: 400 11.5px var(--mono); letter-spacing: .14em; color: var(--ink); margin-bottom: 8px; }
+code { font: 12.5px var(--mono); background: rgba(19, 19, 19, .07); padding: 1px 5px; }
+@media (max-width: 900px) {
+  header { grid-template-columns: 1fr; gap: 20px; padding-top: 7vh; }
+  li a { grid-template-columns: 2.6em minmax(0, 1fr); row-gap: 10px; padding: 20px var(--m); }
+  li a img { grid-column: 1 / -1; grid-row: 1; }
+  .no { grid-row: 2 / 4; } .t { grid-row: 2; } .d { grid-row: 3; }
+  footer { grid-template-columns: 1fr; gap: 26px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1><small>THE ART OF THE WEB · 2026</small>六种看的办法。</h1>
+  <div class="fore">
+    <p>时间、设计、地面、记忆、声音、颜色——都是看不见的东西。这里的六件作品各找了一样东西，替它们显形：<b>一盏灯、一张纸、一台仪器、一盏提灯、一把沙、一口缸</b>。</p>
+    <p>每件作品都请你动手做一件事，写在标题下面。不做也可以看；做了，它才算是你的。</p>
+  </div>
+</header>
+<main>
+<ol>
+  <li><a class="w1" href="works/gnomon/"><span class="no">01</span><span class="t">GNOMON 晷<small>高端科技产品官网</small></span><span class="d"><b>用光，看时间。</b><em>请你：把这一天滚完，再回头看盘上留下的点。</em>影尖每五分钟落一粒点。清晨隔得远，正午挤在一起。光可以拨回去，点不会收回。<i>Three.js · 实时阴影 · 太阳位置公式</i></span><img src="assets/thumbs/01-gnomon.jpg" alt="" loading="lazy"></a></li>
+  <li><a class="w2" href="works/one-sheet/"><span class="no">02</span><span class="t">ONE SHEET 一张纸<small>实验性设计作品集</small></span><span class="d"><b>用一张纸，看设计。</b><em>请你：换一只墨辊。</em>作品集印在同一张纸上，只有三个颜色——哪三个，由站在印刷机旁的人决定。印刷所按次收洗辊费。<i>可变字体 · 自制模数字 · CSS 变换</i></span><img src="assets/thumbs/02-one-sheet.jpg" alt="" loading="lazy"></a></li>
+  <li><a class="w3" href="works/first-motion/"><span class="no">03</span><span class="t">初动 FIRST MOTION<small>专业数据与科研工作台</small></span><span class="d"><b>用仪器，听地面。</b><em>请你：先看波怎么到，再读答案。</em>打开时，这次地震会重演一遍：P 波先到，S 波后到，六个台站依次知道。然后才是震中。数据为程序合成。<i>Canvas · 网格搜索定位 · STFT 时频图</i></span><img src="assets/thumbs/03-first-motion.jpg" alt="" loading="lazy"></a></li>
+  <li><a class="w4" href="works/tasogare/"><span class="no">04</span><span class="t">黄昏、忘れ物係にて<small>日系视觉小说专题站</small></span><span class="d"><b>用一盏灯，看记忆。</b><em>请你：看完就走。过一阵再来。</em>站台已是深夜，灯下才是黄昏。你走之后，失物招领处会多收一件东西。<i>双图遮罩 · 对话引擎 · 本地存储</i></span><img src="assets/thumbs/04-tasogare-dusk.jpg" alt="" loading="lazy"></a></li>
+  <li><a class="w5" href="works/klang/"><span class="no">05</span><span class="t">Klangfiguren 可见之声<small>沉浸式科普 · 数字展览</small></span><span class="d"><b>用一把沙，看声音。</b><em>请你：用指尖按住板上任意一点。</em>被按住的地方动不了，所以沙线一定从你指下经过。克拉尼在 1787 年就是这样演奏它的。<i>Three.js 着色器 · 粒子模拟 · 音高检测</i></span><img src="assets/thumbs/05-klang.jpg" alt="" loading="lazy"></a></li>
+  <li><a class="w6" href="works/chenqing/"><span class="no">06</span><span class="t">沉青<small>文化 · 精品品牌</small></span><span class="d"><b>用一口缸，看颜色。</b><em>请你：按住，慢慢数，松手，然后等。</em>布出缸是黄绿色的，要晾一会儿才变蓝。没蓝透的布，再下缸也吃不进色。<i>WebGL 片元着色器 · 程序化织物与扎染</i></span><img src="assets/thumbs/06-chenqing.jpg" alt="" loading="lazy"></a></li>
+</ol>
+</main>
+<footer>
+  <div><h2>RUN</h2><p>在项目目录执行 <code>python3 -m http.server 4400</code>，打开 <code>localhost:4400</code>。无需构建，无外部网络依赖。</p></div>
+  <div><h2>NOTES</h2><p>全部品牌、人物、数据均为虚构或合成，页面内已逐一标注。04 的五张插画由图像生成模型绘制，其余图形均为代码绘制。</p></div>
+  <div><h2>ACCESS</h2><p>每件作品都支持键盘操作、可见焦点，并在“减少动态效果”开启时停用自主动画。05 有声，默认静音。</p></div>
+</footer>
+</body>
+</html>

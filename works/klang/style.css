@@ -1,0 +1,184 @@
+@font-face { font-family: "Fell"; src: url("../../assets/fonts/im-fell-english-latin-400-normal.woff2") format("woff2"); font-style: normal; font-display: swap; }
+@font-face { font-family: "Fell"; src: url("../../assets/fonts/im-fell-english-latin-400-italic.woff2") format("woff2"); font-style: italic; font-display: swap; }
+@font-face { font-family: "Fell SC"; src: url("../../assets/fonts/im-fell-english-sc-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+
+:root {
+  --black: #0b0a09;
+  --steel: #15171a;
+  --ivory: #ece4d3;
+  --sand: #ead9b4;
+  --brass: #b8935a;
+  --dim: rgba(236, 228, 211, .62);
+  --rule: rgba(184, 147, 90, .55);
+  --paper: #e9e0cc;
+  --ink: #1b1712;
+  --fell: "Fell", "Baskerville", "Songti SC", serif;
+  --sc: "Fell SC", "Fell", "Baskerville", serif;
+  --song: "STFangsong", "FangSong", "Fangsong SC", "Songti SC", "Noto Serif CJK SC", serif;
+  --side: clamp(18px, 5vw, 80px);
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; background: var(--black); }
+body { background: var(--black); color: var(--ivory); font-family: var(--fell), var(--song); font-size: 17px; line-height: 1.95; -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 1px solid var(--sand); outline-offset: 4px; }
+b { font-weight: 400; color: var(--sand); border-bottom: 1px solid var(--rule); }
+
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+
+/* the fingertip resting on the plate */
+.tip { position: fixed; left: 0; top: 0; z-index: 2; pointer-events: none; will-change: transform; }
+.tip i { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--sand); background: rgba(11, 10, 9, .78); box-shadow: 0 0 0 1px rgba(11, 10, 9, .7), 0 4px 14px rgba(0, 0, 0, .5); }
+.tip i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: var(--sand); }
+.tip span { position: absolute; left: 24px; top: -34px; font-family: var(--song); font-size: 13.5px; letter-spacing: .2em; color: var(--sand); white-space: nowrap; background: rgba(11, 10, 9, .78); padding: 0 8px 0 10px; line-height: 1.7; }
+.tip.wait i { animation: tip-wait 1.8s ease-in-out infinite; }
+.tip.wait span::after { content: "按这里，或任何地方"; margin-left: .6em; opacity: .8; }
+.tip.wait span { font-size: 0; } .tip.wait span::after { font-size: 13.5px; margin: 0; }
+@keyframes tip-wait { 50% { transform: scale(1.35); opacity: .55; } }
+
+/* ── header ────────────────────────────── */
+.top { position: fixed; inset: 0 0 auto 0; z-index: 20; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 18px var(--side) 26px; background: linear-gradient(var(--black) 30%, transparent); pointer-events: none; }
+.top > * { pointer-events: auto; }
+.home { text-decoration: none; font-family: var(--song); font-size: 15px; letter-spacing: .3em; white-space: nowrap; }
+.home i { font-family: var(--fell); letter-spacing: .02em; color: var(--dim); margin-left: .3em; }
+#rooms { list-style: none; padding: 0; display: flex; gap: clamp(10px, 2.4vw, 30px); font-family: var(--sc); font-size: 13px; letter-spacing: .1em; }
+#rooms a { text-decoration: none; color: var(--dim); padding: 4px 3px; position: relative; display: block; }
+#rooms li:first-child a { font-family: var(--song); }
+#rooms a[aria-current] { color: var(--sand); }
+#rooms a[aria-current]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: var(--brass); }
+#rooms a:hover { color: var(--ivory); }
+.util { display: flex; gap: 18px; align-items: baseline; font-family: var(--song); font-size: 13px; white-space: nowrap; }
+.util a { color: var(--dim); text-decoration: none; }
+.util a:hover { color: var(--ivory); }
+#sound { background: none; border: 1px solid var(--rule); padding: 1px 12px; letter-spacing: .1em; }
+#sound[aria-pressed=true] { background: var(--sand); color: var(--black); border-color: var(--sand); }
+
+/* ── the one big number ────────────────── */
+.hud { position: fixed; right: var(--side); bottom: 6vh; z-index: 5; text-align: right; pointer-events: none; opacity: 0; transition: opacity .6s; }
+body[data-act="1"] .hud, body[data-act="2"] .hud, body[data-act="3"] .hud { opacity: 1; }
+body.nearpaper .hud { opacity: 0 !important; transition-duration: .25s; }
+.hz { font-style: italic; font-size: clamp(64px, 10vw, 150px); line-height: .9; color: var(--sand); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.hz i { font-size: .26em; color: var(--dim); margin-left: .25em; letter-spacing: .02em; }
+.state { font-family: var(--song); font-size: 15px; color: var(--ivory); margin-top: 10px; min-height: 1.95em; }
+
+/* ── acts ──────────────────────────────── */
+main { position: relative; z-index: 3; pointer-events: none; }
+.act { min-height: 150vh; display: flex; align-items: flex-end; padding: 0 var(--side) 7vh; }
+#a0 { min-height: 100vh; min-height: 100svh; align-items: center; padding-top: 12vh; }
+.cap { pointer-events: auto; position: sticky; bottom: 7vh; max-width: 26.5em; padding-top: 18px; border-top: 1px solid var(--rule); }
+.cap::before { content: ""; position: absolute; inset: -50px -70px -60px -110px; background: radial-gradient(closest-side, rgba(11, 10, 9, .86) 55%, transparent); z-index: -1; pointer-events: none; }
+.sc { font-family: var(--sc); font-size: 13px; letter-spacing: .16em; color: var(--brass); }
+h2 { font-family: var(--song); font-weight: 400; font-size: clamp(40px, 5vw, 62px); line-height: 1.25; letter-spacing: .1em; margin: 2px 0 12px; }
+.cap p { font-family: var(--song); font-size: 16.5px; }
+.cap p + p { margin-top: .6em; }
+.cap .sc { font-family: var(--sc); font-size: 13px; }
+
+.cap.title { border-top: 0; position: static; max-width: 30em; }
+.cap.title::before { display: none; }   /* static box: its scrim would resolve against <main> and veil every room */
+h1 { font-family: var(--song); font-weight: 400; font-size: clamp(56px, 8.4vw, 124px); letter-spacing: .12em; line-height: 1.2; white-space: nowrap; }
+.lat { font-family: var(--fell) !important; font-style: italic; font-size: clamp(19px, 2.2vw, 27px) !important; color: var(--sand); line-height: 1.5; }
+.lat span { font-size: .8em; color: var(--dim); }
+.lede { margin-top: 26px !important; max-width: 25em; }
+.enter { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; font-family: var(--song); font-size: 15.5px; }
+.enter button { padding: 7px 26px; }
+.note { font-size: 13px !important; color: var(--dim); margin-top: 14px !important; }
+
+/* controls */
+.ctl { margin-top: 18px; display: grid; gap: 12px; font-family: var(--song); font-size: 14.5px; }
+.ctl button, .enter button { background: rgba(11, 10, 9, .5); border: 1px solid rgba(236, 228, 211, .5); padding: 3px 16px; letter-spacing: .1em; transition: background .2s, color .2s; white-space: nowrap; }
+.ctl button:hover, .enter button:hover { background: rgba(236, 228, 211, .14); }
+.ctl .solid, .enter .solid { border-color: var(--sand); color: var(--sand); }
+.ctl button[aria-pressed=true], .ctl button[aria-checked=true], .enter .solid:hover { background: var(--sand); color: var(--black); border-color: var(--sand); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.read { font-size: 14.5px !important; color: var(--sand); min-height: 1.95em; }
+.tip { font-size: 13px !important; color: var(--dim); }
+.ctl label { display: grid; grid-template-columns: 3em minmax(0, 1fr); align-items: center; gap: 14px; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; cursor: ew-resize; }
+input[type=range]::-webkit-slider-runnable-track { height: 1px; background: var(--brass); }
+input[type=range]::-moz-range-track { height: 1px; background: var(--brass); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; border-radius: 50%; background: var(--black); border: 1.5px solid var(--sand); margin-top: -7px; }
+input[type=range]::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%; background: var(--black); border: 1.5px solid var(--sand); }
+input[type=range]:focus-visible { outline: 0; }
+input[type=range]:focus-visible::-webkit-slider-thumb { background: var(--sand); }
+input[type=range]:focus-visible::-moz-range-thumb { background: var(--sand); }
+.freq { margin-bottom: -12px; }
+.ticks { position: relative; height: 9px; margin: 0 7px 0 calc(3em + 14px + 7px); }
+.ticks i { position: absolute; top: 0; width: 1px; height: 6px; background: var(--brass); opacity: .6; }
+.ticks i.on { height: 9px; opacity: 1; background: var(--sand); width: 2px; margin-left: -.5px; }
+.modes, .keys { display: flex; gap: 8px; flex-wrap: wrap; }
+.modes button, .keys button { width: 42px; height: 42px; padding: 0; border-radius: 50%; font-family: var(--fell); font-size: 18px; letter-spacing: 0; }
+.keys button { border-radius: 4px; font-family: var(--sc); font-size: 15px; }
+.keys button.hit { background: var(--sand); color: var(--black); border-color: var(--sand); }
+
+/* ── atlas ─────────────────────────────── */
+.coda { min-height: 115vh; }
+/* Room IV is the one lit room: a page out of the 1787 treatise, figures engraved in ink */
+.atlas { min-height: 100vh; align-items: center; padding-top: 13vh; padding-bottom: 12vh; color: var(--ink); background: radial-gradient(120% 90% at 50% 38%, #eee6d3, #e3d9c3); box-shadow: 0 -1px 0 var(--brass), 0 1px 0 var(--brass); }
+.atlas .sc { color: #7d5e2c; }
+.atlas .atlas-head { border-top-color: var(--ink); }
+.atlas .fig { color: rgba(27, 23, 18, .7); }
+.atlas .tiles button { background: #f4eee0; border-color: rgba(27, 23, 18, .32); }
+.atlas .tiles button span { color: rgba(27, 23, 18, .72); }
+.atlas .tiles button:hover, .atlas .tiles button:focus-visible { border-color: var(--ink); box-shadow: 3px 3px 0 rgba(27, 23, 18, .85); }
+.atlas :focus-visible { outline-color: var(--ink); }
+body.paper .top { background: linear-gradient(var(--paper) 34%, rgba(233, 224, 204, 0)); color: var(--ink); }
+body.paper .home i, body.paper #rooms a, body.paper .util a { color: rgba(27, 23, 18, .62); }
+body.paper #rooms a[aria-current], body.paper #rooms a:hover, body.paper .util a:hover { color: var(--ink); }
+body.paper #rooms a[aria-current]::after { background: var(--ink); }
+body.paper #sound { border-color: rgba(27, 23, 18, .5); }
+body.paper #sound[aria-pressed=true] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.top { transition: color .3s; }
+.cap.wide { max-width: none; width: 100%; position: static; border-top: 0; }
+.cap.wide::before { display: none; }
+.atlas-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30em); gap: var(--side); align-items: end; border-top: 1px solid var(--rule); padding-top: 18px; margin-bottom: 26px; }
+.tiles { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; }
+.tiles button { background: var(--steel); border: 1px solid rgba(236, 228, 211, .1); padding: 0; position: relative; aspect-ratio: 1; display: block; transition: border-color .2s, transform .2s; }
+.tiles button canvas { width: 100%; height: 100%; display: block; }
+.tiles button span { position: absolute; left: 5px; bottom: 1px; font-family: var(--fell); font-style: italic; font-size: 11px; color: var(--dim); line-height: 1.5; }
+.tiles button:hover, .tiles button:focus-visible { border-color: var(--sand); transform: translateY(-2px); }
+.fig { font-family: var(--fell), var(--song) !important; font-style: italic; font-size: 13.5px !important; color: var(--dim); margin-top: 12px !important; }
+
+/* ── coda ──────────────────────────────── */
+.coda { background: var(--black); align-items: flex-end; padding-top: 12vh; }
+.coda .cap > .sc { border-top: 1px solid var(--rule); padding-top: 18px; margin-top: 5vh; }
+.violin svg { display: block; height: min(38vh, 340px); width: auto; max-width: 100%; margin: 0 auto; }
+.violin .fig { text-align: center; }
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(22px, 4vw, 60px); margin-top: 14px; }
+.cols h3 { font-family: var(--song); font-weight: 400; font-size: 21px; letter-spacing: .14em; color: var(--sand); margin-bottom: 6px; }
+.cols p { font-size: 15.5px !important; }
+.exit { margin-top: 44px !important; display: flex; gap: 28px; font-size: 15px !important; }
+.exit a { text-decoration: none; border-bottom: 1px solid var(--rule); }
+.exit a:hover { color: var(--sand); }
+.nogl { position: fixed; left: var(--side); bottom: 20px; z-index: 30; font-family: var(--song); font-size: 14px; }
+
+/* ── small screens ─────────────────────── */
+@media (max-width: 860px) {
+  body { font-size: 16px; }
+  .top { padding: 12px 16px 22px; flex-wrap: wrap; row-gap: 2px; }
+  .home i, .util a { display: none; }
+  .top nav { order: 3; width: 100%; }
+  #rooms { justify-content: space-between; max-width: 300px; }
+  .hud { right: auto; left: 18px; bottom: auto; top: 86px; text-align: left; }
+  .hz { font-size: 46px; }
+  .state { font-size: 13.5px; margin-top: 2px; }
+  .act { padding: 0 0 0; min-height: 160vh; }
+  #a0 { align-items: flex-end; padding: 0; }
+  .cap { bottom: 0; max-width: none; width: 100%; padding: 16px 18px 20px; background: linear-gradient(transparent, rgba(11, 10, 9, .93) 16%); border-top: 0; }
+  .cap::before { display: none; }
+  .cap.title { padding: 60px 18px 28px; }
+  h1 { font-size: 15vw; }
+  h2 { font-size: 38px; margin-bottom: 6px; }
+  .cap p { font-size: 15px; line-height: 1.8; }
+  .ctl { gap: 9px; margin-top: 12px; }
+  .ctl .tip { display: none; }
+  .atlas, .coda { padding: 0; }
+  .cap.wide { background: rgba(11, 10, 9, .93); padding: 30px 18px; }
+  .atlas .cap.wide { background: none; padding: 70px 18px 40px; }
+  .atlas { align-items: flex-start; min-height: 0; }
+  .atlas-head { grid-template-columns: 1fr; gap: 6px; }
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+  .cols { grid-template-columns: 1fr; gap: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .hud { transition: none; } .tip.wait i { animation: none; } }

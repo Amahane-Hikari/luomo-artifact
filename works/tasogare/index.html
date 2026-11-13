@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>黄昏、忘れ物係にて — 黄昏失物招领处</title>
+<meta name="description" content="视觉小说《黄昏、忘れ物係にて》专题站：站台已是深夜，只有你手里那盏灯照到的地方，还是黄昏。虚构企划，设计演示。">
+<link rel="preload" as="image" href="img/kv-night.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="eki" id="eki" aria-label="站牌导航">
+  <a class="prev" id="ekiPrev" href="#kv"><span aria-hidden="true">◀</span><b></b></a>
+  <div class="now"><small class="kana" id="ekiKana" lang="ja">たそがれ</small><strong id="ekiName" lang="ja">黄昏</strong><small class="roma" id="ekiRoma">TASOGARE</small></div>
+  <a class="next" id="ekiNext" href="#story"><b></b><span aria-hidden="true">▶</span></a>
+</nav>
+<div class="tools">
+  <span class="tip">灯外是夜色 · 按住鼠标或 L 键举灯</span>
+  <button type="button" id="lampBtn" aria-pressed="true" title="关掉之后整页常亮">提灯 · 开</button>
+  <button type="button" id="sndBtn" aria-pressed="false">环境音 · 关</button>
+  <a href="../../">展览索引</a>
+</div>
+
+<!-- night lies over everything; the lantern cuts a hole in it -->
+<div class="dark" id="dark" aria-hidden="true"></div>
+<div class="glow" id="glow" aria-hidden="true"></div>
+
+<main>
+<!-- ───── 黄昏 ───── -->
+<section id="kv" class="kv" data-kana="たそがれ" data-name="黄昏" data-roma="TASOGARE" aria-label="主视觉">
+  <div class="plate" id="plate">
+    <img class="dusk" src="img/kv-dusk.jpg" width="1536" height="1024" alt="黄昏的海边无人站：提着灯的站务少女背对着我们站在站台上，身旁蹲着一只三花猫；左侧停着一列亮着灯的旧列车，太阳正沉入海面。">
+    <img class="night" id="night" src="img/kv-night.jpg" width="1536" height="1024" alt="" aria-hidden="true">
+    <div class="board" aria-hidden="true"><small lang="ja">しおみはま</small><b lang="ja">汐見浜</b><i>SHIOMIHAMA</i></div>
+    <p class="okaeri" data-yoi lang="ja">……おかえりなさい。<span lang="zh-Hans">您回来了。有一样东西，替您收着。</span></p>
+  </div>
+  <div class="kv-copy">
+    <h1 lang="ja"><span class="t1">黄昏、</span><span class="t2">忘れ物係にて</span></h1>
+    <p class="zh-title">黄昏失物招领处</p>
+  </div>
+  <p class="catch">站台已经是深夜。<br>只有灯照到的地方，<br>还是那个黄昏。</p>
+  <div class="kv-cta">
+    <button type="button" class="raise" id="raise"><span lang="ja">灯をかかげる</span><small>按住不放 · 把灯举高</small></button>
+    <a class="play" href="#taiken"><span lang="ja">体験版</span><small>试玩序章</small></a>
+  </div>
+</section>
+
+<!-- ───── 物語 ───── -->
+<section id="story" class="story" data-kana="ものがたり" data-name="物語" data-roma="MONOGATARI">
+  <div class="tate" tabindex="0" aria-label="故事梗概（竖排，自右向左阅读）">
+    <h2 lang="ja">物語</h2>
+    <p>海边的无人站“汐见滨”，每天只有六班车停靠。</p>
+    <p>可是在太阳碰到海面的那几分钟里——人们管它叫<ruby>逢魔时<rt>おうまがとき</rt></ruby>——会有一班时刻表上没有的列车进站。车上没有乘客，只载着被人忘掉的东西。</p>
+    <p>失物招领处的少女澪，要在天黑之前，把它们一件一件还回去。还回去的不是东西，而是关于它的那一段记忆。</p>
+    <p>而你，是唯一一个从那班车上走下来的人。<br>你来找一样东西。只是你不记得，自己丢的是什么。</p>
+  </div>
+  <aside class="jikoku" aria-label="汐见滨站发车时刻表">
+    <h3 lang="ja">発車時刻表<small>汐見浜 · 下り</small></h3>
+    <ol>
+      <li><b>6</b><span>12</span></li><li><b>7</b><span>40</span></li><li><b>9</b><span>05</span></li>
+      <li><b>13</b><span>22</span></li><li><b>16</b><span>58</span></li>
+      <li class="ghost" data-yoi><b>17</b><span>47</span><em>没有这班车</em></li>
+      <li><b>19</b><span>31</span></li>
+    </ol>
+    <p lang="ja">忘れ物は改札横の係まで</p>
+    <p class="near">有一班车，只有灯照着才读得出来。</p>
+  </aside>
+</section>
+
+<!-- ───── 登場人物 ───── -->
+<section id="chara" class="chara" data-kana="とうじょうじんぶつ" data-name="登場人物" data-roma="TŌJŌ-JINBUTSU">
+  <h2 lang="ja">登場人物</h2>
+  <div class="lineup" id="lineup">
+    <img src="img/cast.jpg" width="1536" height="1024" loading="lazy" alt="四位登场人物并排站立：提灯的站务少女澪、拎着旧皮箱的旅人、帽檐遮住脸的高个子乘务员、戴着站长帽的三花猫。">
+    <div class="spot" id="spot" aria-hidden="true"></div>
+    <div class="who" role="tablist" aria-label="登场人物">
+      <button role="tab" aria-selected="true" aria-controls="castPanel" id="tab-mio" data-c="mio" lang="ja">澪</button>
+      <button role="tab" aria-selected="false" aria-controls="castPanel" id="tab-tabi" data-c="tabi" tabindex="-1" lang="ja">あなた</button>
+      <button role="tab" aria-selected="false" aria-controls="castPanel" id="tab-shasho" data-c="shasho" tabindex="-1" lang="ja">車掌</button>
+      <button role="tab" aria-selected="false" aria-controls="castPanel" id="tab-neko" data-c="neko" tabindex="-1" lang="ja">最中</button>
+    </div>
+  </div>
+  <div class="profile" id="castPanel" role="tabpanel" aria-labelledby="tab-mio" tabindex="0">
+    <p class="role" id="castRole">忘れ物係 · 失物招领员</p>
+    <h3 id="castName" lang="ja"><ruby>澪<rt>みお</rt></ruby></h3>
+    <p id="castBody">汐见滨站失物招领处的值班员，总是提着一盏不会灭的手提灯。她叫得出每一件失物的编号，却记不清自己是哪一天来到这里的。</p>
+    <blockquote id="castQuote">“忘掉的东西，会记得您。”</blockquote>
+    <p class="himitsu" data-yoi><span>灯下</span><b id="castSecret">她胸前的名牌上，名字那一栏是空的。</b></p>
+  </div>
+</section>
+
+<!-- ───── 切符 ───── -->
+<section id="kippu" class="kippu" data-kana="きっぷ" data-name="切符" data-roma="KIPPU">
+  <div class="k-inner">
+    <h2 lang="ja">切符<small>四件失物，四张车票。点一下，替它剪票。</small></h2>
+    <div class="tickets" id="tickets"></div>
+    <article class="wasure" id="wasure" aria-live="polite"></article>
+  </div>
+</section>
+
+<!-- ───── 体験版 ───── -->
+<section id="taiken" class="taiken" data-kana="たいけんばん" data-name="体験版" data-roma="TAIKEMBAN">
+  <h2 lang="ja">体験版<small>序章 · 十七点四十七分</small></h2>
+  <div class="vn" id="vn" tabindex="0" role="application" aria-label="视觉小说试玩。按回车或空格前进。">
+    <div class="vn-bg" id="vnBg"></div>
+    <div class="vn-start" id="vnStart"><button type="button" id="vnBegin"><span lang="ja">はじめる</span><small>开始</small></button></div>
+    <div class="vn-choice" id="vnChoice" hidden></div>
+    <div class="vn-box" id="vnBox" hidden>
+      <div class="face" id="vnFace" hidden></div>
+      <div class="txt"><p class="who" id="vnWho"></p><p class="say" id="vnSay" aria-live="polite"></p></div>
+      <span class="adv" aria-hidden="true">▼</span>
+    </div>
+    <div class="vn-log" id="vnLog" hidden><h3 lang="ja">履歴</h3><ol id="vnLogList"></ol><button type="button" id="vnLogClose">关闭</button></div>
+    <div class="vn-end" id="vnEnd" hidden>
+      <p lang="ja">体験版はここまで</p>
+      <p>试玩到此为止。第一话〈透明伞〉的车票，已经替你剪好了。</p>
+      <div><a href="#kippu" class="btn">去看那张车票</a><button type="button" class="btn ghost" id="vnAgain">从头再来</button></div>
+    </div>
+  </div>
+  <div class="vn-ctl" id="vnCtl">
+    <button type="button" id="vnLogBtn" lang="ja">履歴</button>
+    <button type="button" id="vnAuto" aria-pressed="false" lang="ja">オート</button>
+    <button type="button" id="vnSkip" lang="ja">スキップ</button>
+    <button type="button" id="vnRestart">重新开始</button>
+    <span class="keys">回车 / 空格 / 点击画面：前进</span>
+  </div>
+</section>
+
+<!-- ───── 案内 ───── -->
+<footer id="info" class="info" data-kana="あんない" data-name="案内" data-roma="ANNAI">
+  <h2 lang="ja">案内</h2>
+  <div class="joshaken">
+    <p class="jk-head"><span lang="ja">乗車券</span><span>汐見浜駅発行 · № 1747</span></p>
+    <p class="jk-route" lang="ja"><b>汐見浜</b><i aria-hidden="true">▶</i><b>黄昏</b><small>ゆき</small></p>
+    <dl>
+      <div><dt>标题</dt><dd lang="ja">黄昏、忘れ物係にて</dd></div>
+      <div><dt>类型</dt><dd>视觉小说 · 黄昏与深夜两重画面</dd></div>
+      <div><dt>篇幅</dt><dd>序章 + 四话 + 终话，约六小时</dd></div>
+      <div><dt>发售</dt><dd>未定</dd></div>
+      <div><dt>制作</dt><dd lang="ja">サークル「汽水域」</dd></div>
+    </dl>
+    <p class="jk-foot" lang="ja"><span>下車前途無効</span><span>発売当日限り有効</span></p>
+  </div>
+  <p class="fine">本站为虚构企划的设计演示，作品、角色、车站与社团均不存在。五张插画由图像生成模型（经本机 Codex）按本站撰写的设定绘制，未使用任何第三方作品；版式、交互与文案为本项目原创。</p>
+  <p class="shuten" lang="ja">まもなく、終点です。お忘れ物のないよう、ご注意ください。<span lang="zh-Hans">列车即将到达终点。请不要遗落随身物品。</span></p>
+  <p class="matsu" data-yoi lang="ja">忘れ物は、ここで待っています。<span lang="zh-Hans">忘了的东西，会在这里等您。</span></p>
+  <a class="top" href="#kv" lang="ja">始発にもどる ▲</a>
+</footer>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>
