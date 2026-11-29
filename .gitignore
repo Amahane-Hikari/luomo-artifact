@@ -12,3 +12,6 @@ output/
 .codex/
 node_modules/
 /DEPLOYMENT*
+.vercel
+.env.local
+node_modules

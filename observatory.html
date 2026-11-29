@@ -1,0 +1,235 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>英仙座之夜</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* 布局：固定三层星空（鼠标 + 滚动视差）+ 首屏左文右 3D 轨道仪，下方观测参数、流程、指南 */
+:root{
+  --sky:#060a18; --sky-2:#0f1938; --ink:#e9edf8; --dim:#8e98ba; --amber:#ffb860; --ice:#9cc4ff;
+  --line:rgba(156,196,255,.18); --card:rgba(20,30,64,.55);
+  --f-display:"Noto Serif SC","Songti SC","STSong",serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--sky); color:var(--ink); font:16px/1.75 var(--f-display); overflow-x:hidden}
+.glow{position:fixed; inset:0; background:radial-gradient(90% 70% at 75% 10%, var(--sky-2), transparent 70%); pointer-events:none}
+.sky{position:fixed; inset:0; pointer-events:none; background-repeat:repeat}
+#meteors{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:1}
+.meteor{position:absolute; width:180px; height:1.5px; border-radius:2px; transform-origin:0 50%;
+  background:linear-gradient(90deg, transparent, rgba(255,236,210,.95)); animation:fall 1.1s ease-out forwards}
+@keyframes fall{0%{opacity:0; transform:rotate(145deg) translateX(0)}15%{opacity:1}100%{opacity:0; transform:rotate(145deg) translateX(420px)}}
+
+.wrap{position:relative; z-index:2; max-width:1180px; margin:0 auto;
+  padding-left:max(20px,env(safe-area-inset-left,0px)); padding-right:max(20px,env(safe-area-inset-right,0px))}
+nav{display:flex; justify-content:space-between; align-items:center; gap:16px; padding-block:22px;
+  font:12px/1 var(--f-mono); letter-spacing:.14em; text-transform:uppercase; color:var(--dim)}
+nav a{color:var(--dim); text-decoration:none} nav a:hover, nav a:focus-visible{color:var(--amber)}
+
+.hero{display:grid; grid-template-columns:1.05fr 1fr; gap:24px; align-items:center; padding-block:24px 64px}
+.hero-copy{min-width:0; will-change:transform}
+.eyebrow{font:12px/1.4 var(--f-mono); letter-spacing:.2em; color:var(--amber); text-transform:uppercase}
+h1{font-size:clamp(52px,8.4vw,108px); line-height:1; margin:18px 0 24px; font-weight:900; letter-spacing:.04em; text-wrap:balance}
+h1 small{display:block; font-size:.28em; font-weight:400; color:var(--ice); letter-spacing:.32em; margin-top:18px}
+.lede{max-width:30em; color:#c9d0e8; margin:0}
+.cta{display:inline-flex; gap:10px; align-items:center; margin-top:30px; padding:12px 24px; border:1px solid var(--amber);
+  color:var(--amber); text-decoration:none; font:14px/1 var(--f-mono); border-radius:999px; transition:background .2s,color .2s}
+.cta:hover,.cta:focus-visible{background:var(--amber); color:var(--sky); outline:none}
+
+.scene{perspective:1100px; height:500px; position:relative; min-width:0}
+.orrery{position:absolute; left:50%; top:50%; width:0; height:0; transform-style:preserve-3d; transform:rotateX(64deg) rotateZ(-18deg)}
+.orbit{position:absolute; left:0; top:0; width:var(--s); height:var(--s); margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border:1px solid var(--line); border-radius:50%; transform-style:preserve-3d; animation:spin var(--t) linear infinite}
+.orbit.dash{border-style:dashed; border-color:rgba(255,184,96,.35)}
+.planet{position:absolute; left:50%; top:0; width:var(--p); height:var(--p); margin:calc(var(--p) / -2) 0 0 calc(var(--p) / -2);
+  border-radius:50%; transform:rotateX(-64deg); background:radial-gradient(circle at 35% 30%, #fff, var(--c) 45%, #0b1024 100%);
+  box-shadow:0 0 18px var(--c)}
+.comet{position:absolute; left:50%; top:0; width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%; background:#fff;
+  box-shadow:0 0 14px 4px rgba(255,220,170,.9); transform:rotateX(-64deg)}
+.comet::after{content:""; position:absolute; right:6px; top:3px; width:90px; height:4px; border-radius:4px;
+  background:linear-gradient(270deg, rgba(255,220,170,.8), transparent)}
+.sun{position:absolute; left:-34px; top:-34px; width:68px; height:68px; border-radius:50%; transform:rotateX(-64deg);
+  background:radial-gradient(circle at 40% 35%, #fff6df, #ffc46b 40%, #ff8a3d 75%, rgba(255,120,40,0) 76%);
+  box-shadow:0 0 60px 20px rgba(255,170,80,.35)}
+.plane{position:absolute; left:-260px; top:-260px; width:520px; height:520px; border-radius:50%;
+  background:repeating-radial-gradient(circle, rgba(156,196,255,.05) 0 1px, transparent 1px 26px)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scene-label{position:absolute; right:0; bottom:8px; font:11px/1.6 var(--f-mono); color:var(--dim); text-align:right; letter-spacing:.08em}
+
+section{padding-block:56px}
+h2{font-size:clamp(28px,4vw,44px); margin:0 0 8px; letter-spacing:.06em; text-wrap:balance}
+.sub{color:var(--dim); margin:0 0 32px; max-width:36em}
+
+.stats{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px}
+.stat{position:relative; padding:22px 20px; border:1px solid var(--line); border-radius:14px; background:var(--card);
+  backdrop-filter:blur(6px); transform-style:preserve-3d; transition:transform .5s cubic-bezier(.2,.8,.2,1); min-width:0}
+.stat:hover{transition:transform .08s linear}
+.stat::after{content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,0%), rgba(255,255,255,.12), transparent 55%)}
+.stat .k{font:11px/1.4 var(--f-mono); letter-spacing:.14em; color:var(--dim); text-transform:uppercase; transform:translateZ(20px)}
+.stat .v{font:600 clamp(24px,2.6vw,34px)/1.2 var(--f-mono); color:var(--amber); margin:10px 0 6px; transform:translateZ(46px); font-variant-numeric:tabular-nums}
+.stat .n{font-size:13px; color:#b9c1dc; transform:translateZ(28px)}
+
+.timeline{display:grid; gap:0; border-left:1px solid var(--line); margin-left:8px}
+.step{display:grid; grid-template-columns:110px 1fr; gap:24px; padding:18px 0 18px 28px; position:relative}
+.step::before{content:""; position:absolute; left:-5px; top:28px; width:9px; height:9px; border-radius:50%; background:var(--sky); border:1px solid var(--amber)}
+.step time{font:600 18px/1.6 var(--f-mono); color:var(--ice); font-variant-numeric:tabular-nums}
+.step h3{margin:0 0 4px; font-size:19px}
+.step p{margin:0; color:#b9c1dc; max-width:40em}
+.step.peak::before{background:var(--amber); box-shadow:0 0 14px var(--amber)}
+
+.guide{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; perspective:1200px}
+.tip{padding:26px 24px; border-top:1px solid var(--amber); background:linear-gradient(180deg, rgba(255,184,96,.07), transparent 70%);
+  will-change:transform; min-width:0}
+.tip h3{margin:0 0 10px; font-size:20px}
+.tip p{margin:0; color:#c3cae2; font-size:15px}
+.tip .tag{font:11px/1 var(--f-mono); color:var(--amber); letter-spacing:.14em}
+footer{padding-block:40px 64px; color:var(--dim); font:12px/1.8 var(--f-mono); border-top:1px solid var(--line); margin-top:24px}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr}
+  .scene{height:380px; order:-1}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats .stat:last-child{grid-column:1/-1}
+  .guide{grid-template-columns:1fr}
+  .step{grid-template-columns:1fr; gap:4px}
+}
+@media (max-width:860px){ .orrery{scale:.72} }
+@media (prefers-reduced-motion:reduce){ .orbit{animation:none} #meteors{display:none} }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="sky" data-d=".12"></div>
+<div class="sky" data-d=".35"></div>
+<div class="sky" data-d=".8"></div>
+<div id="meteors"></div>
+
+<div class="wrap">
+  <nav>
+    <a href="./" onclick="if(history.length>1){history.back();return false}">← 纵深实验室</a>
+    <span>Perseids · 观测夜 · 2027</span>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">年度三大流星雨之一 · 辐射点 英仙座</div>
+      <h1>英仙座之夜<small>PERSEID METEOR SHOWER</small></h1>
+      <p class="lede">每年八月，地球穿过斯威夫特–塔特尔彗星留下的尘埃带。极大期前后，一小时内在暗夜里能数到上百颗流星。今年我们在海拔 1,600 米的草甸营地守到天亮。</p>
+      <a class="cta" href="#plan">查看当夜流程 ↓</a>
+    </div>
+    <div class="scene" aria-label="太阳系轨道示意，移动鼠标可改变视角">
+      <div class="orrery">
+        <div class="plane"></div>
+        <div class="sun"></div>
+        <div class="orbit" style="--s:120px;--t:9s"><div class="planet" style="--p:10px;--c:#c9b9a6"></div></div>
+        <div class="orbit" style="--s:190px;--t:16s"><div class="planet" style="--p:14px;--c:#f3d18a"></div></div>
+        <div class="orbit" style="--s:270px;--t:26s"><div class="planet" style="--p:16px;--c:#5fa2ff"></div></div>
+        <div class="orbit" style="--s:350px;--t:44s"><div class="planet" style="--p:12px;--c:#e0704a"></div></div>
+        <div class="orbit dash" style="--s:470px;--t:70s"><div class="comet"></div></div>
+      </div>
+      <div class="scene-label">轨道仪 · 非比例示意<br>虚线：109P/Swift–Tuttle 尘埃带</div>
+    </div>
+  </header>
+
+  <section aria-labelledby="h-stats">
+    <h2 id="h-stats">观测参数</h2>
+    <p class="sub">把指针移到卡片上，数值层和标签层分处不同深度，会跟着卡片一起倾斜。</p>
+    <div class="stats">
+      <div class="stat" data-tilt><div class="k">ZHR</div><div class="v">≈100</div><div class="n">每小时天顶流量，理想暗夜条件下</div></div>
+      <div class="stat" data-tilt><div class="k">进入速度</div><div class="v">59 km/s</div><div class="n">快而亮，常带持续数秒的余迹</div></div>
+      <div class="stat" data-tilt><div class="k">辐射点</div><div class="v">+58°</div><div class="n">赤纬 +58°，赤经约 03h 04m</div></div>
+      <div class="stat" data-tilt><div class="k">极大期</div><div class="v">8/12–13</div><div class="n">后半夜辐射点升高后最密集</div></div>
+      <div class="stat" data-tilt><div class="k">母彗星</div><div class="v">109P</div><div class="n">斯威夫特–塔特尔彗星，周期约 133 年</div></div>
+    </div>
+  </section>
+
+  <section id="plan" aria-labelledby="h-plan">
+    <h2 id="h-plan">当夜流程</h2>
+    <p class="sub">流星雨的节奏由辐射点高度决定。前半夜它还贴着东北方地平线，真正的高潮在凌晨。</p>
+    <div class="timeline">
+      <div class="step"><time>20:30</time><div><h3>抵达营地，关灯暗适应</h3><p>手电全部换红光。眼睛完全适应黑暗需要 20 到 30 分钟，期间不要看手机屏幕。</p></div></div>
+      <div class="step"><time>21:30</time><div><h3>夏季星空导览</h3><p>用激光笔找到夏季大三角，再沿仙后座的 W 形向下，定位英仙座和辐射点。</p></div></div>
+      <div class="step"><time>23:00</time><div><h3>开始计数</h3><p>每人负责一片天区，记录时间、亮度和是否有余迹，数据汇总后提交国际流星组织。</p></div></div>
+      <div class="step peak"><time>02:00</time><div><h3>极大期附近</h3><p>辐射点已升到 50° 以上，流量最高。这时躺平看天顶附近，不必盯着辐射点。</p></div></div>
+      <div class="step"><time>04:30</time><div><h3>天文晨光，收队</h3><p>太阳在地平线下 18° 时天空开始变亮，暗流星不再可见，热茶和早饭在帐篷里。</p></div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-guide">
+    <h2 id="h-guide">肉眼观测三件事</h2>
+    <p class="sub">滚动时这三张卡片会在纵深方向错开移动。</p>
+    <div class="guide">
+      <article class="tip" data-depth="-40"><div class="tag">暗空</div><h3>远离城市光污染</h3><p>波特尔暗空等级 4 级以下最理想。城市里只能看到最亮的几颗。</p></article>
+      <article class="tip" data-depth="0"><div class="tag">视野</div><h3>不要用望远镜</h3><p>流星在全天随机出现，望远镜视场太小。肉眼加一张防潮垫就是最好的设备。</p></article>
+      <article class="tip" data-depth="40"><div class="tag">方向</div><h3>看辐射点 40° 外</h3><p>离辐射点 30° 到 40° 的天区，流星轨迹更长，更容易被注意到。</p></article>
+    </div>
+  </section>
+
+  <footer>英仙座之夜 · 视差与 3D 变换示例页 · 活动与营地为演示内容，天文数据来自公开资料</footer>
+</div>
+
+<script>
+(function(){
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function tile(size,n,rMax,alpha){
+    const c=document.createElement('canvas'); c.width=c.height=size; const g=c.getContext('2d');
+    for(let i=0;i<n;i++){
+      const x=Math.random()*size, y=Math.random()*size, r=Math.random()*rMax+.25;
+      const tint=Math.random()<.12?'255,214,170':(Math.random()<.3?'170,200,255':'255,255,255');
+      g.fillStyle='rgba('+tint+','+((Math.random()*.6+.4)*alpha).toFixed(2)+')';
+      g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fill();
+    }
+    return c.toDataURL();
+  }
+  const layers=[...document.querySelectorAll('.sky')];
+  const conf=[[420,240,.6,.55],[560,80,1.1,.85],[700,22,1.8,1]];
+  layers.forEach((l,i)=>{ l.style.backgroundImage='url('+tile(...conf[i])+')'; });
+
+  const orrery=document.querySelector('.orrery');
+  const copy=document.querySelector('.hero-copy');
+  const tips=[...document.querySelectorAll('.tip')];
+  let tx=0,ty=0,mx=0,my=0;
+  addEventListener('pointermove',e=>{ tx=e.clientX/innerWidth*2-1; ty=e.clientY/innerHeight*2-1; },{passive:true});
+
+  function render(){
+    mx+=(tx-mx)*.06; my+=(ty-my)*.06;
+    const sy=scrollY;
+    layers.forEach(l=>{ const d=+l.dataset.d;
+      l.style.backgroundPosition=(-mx*d*50).toFixed(1)+'px '+(-my*d*36 - sy*d*.4).toFixed(1)+'px'; });
+    orrery.style.transform='rotateX('+(64-my*10 - Math.min(sy,600)*.02).toFixed(2)+'deg) rotateZ('+(-18+mx*16).toFixed(2)+'deg)';
+    copy.style.transform='translate3d(0,'+(sy*.18).toFixed(1)+'px,0)';
+    const vh=innerHeight;
+    tips.forEach(t=>{ const r=t.getBoundingClientRect(); const c=(r.top+r.height/2-vh/2)/vh;
+      t.style.transform='translate3d(0,'+(c*+t.dataset.depth).toFixed(1)+'px,0) rotateX('+(c*-12).toFixed(2)+'deg)'; });
+  }
+  if(reduce){ render(); addEventListener('scroll',render,{passive:true}); }
+  else { (function loop(){ render(); requestAnimationFrame(loop); })(); }
+
+  document.querySelectorAll('[data-tilt]').forEach(el=>{
+    el.addEventListener('pointermove',e=>{
+      const r=el.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+      el.style.transform='perspective(700px) rotateX('+(-y*16)+'deg) rotateY('+(x*20)+'deg)';
+      el.style.setProperty('--gx',(x+.5)*100+'%'); el.style.setProperty('--gy',(y+.5)*100+'%');
+    });
+    el.addEventListener('pointerleave',()=>{ el.style.transform=''; });
+  });
+
+  if(!reduce){
+    const box=document.getElementById('meteors');
+    setInterval(()=>{
+      if(document.hidden) return;
+      const m=document.createElement('div'); m.className='meteor';
+      m.style.left=(45+Math.random()*55)+'vw'; m.style.top=(Math.random()*45)+'vh';
+      m.style.width=(110+Math.random()*140)+'px';
+      m.addEventListener('animationend',()=>m.remove()); box.appendChild(m);
+    },1400);
+  }
+})();
+</script>
+</body>
+</html>

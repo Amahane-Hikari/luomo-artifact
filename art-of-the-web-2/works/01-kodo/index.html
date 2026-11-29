@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KŌDŌ M-01 鼓動 — 桌面声学机械节拍与共鸣仪</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eceeeb;
+      --surface: #e3e6e1;
+      --panel: #f5f6f4;
+      --ink: #171918;
+      --muted: #5a605b;
+      --rule: #cfd3cc;
+      --bronze: #b56e38;
+      --bronze-deep: #8c4f22;
+      --signal: #d14624;
+      --gutter-r: clamp(20px, 4vw, 56px);
+    }
+    @media (min-width: 1281px) {
+      :root { --gutter-r: 96px; }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Noto Sans SC', sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font-family: inherit; }
+
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--bronze);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Single-line locked machined header */
+    .spec-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(236, 238, 235, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--rule);
+      padding: 11px clamp(16px, 4vw, 56px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--bronze);
+      display: inline-block;
+    }
+
+    .caliper-nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 2vw, 24px);
+      flex-shrink: 0;
+    }
+
+    .caliper-nav a {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 4px 0;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .caliper-nav a:hover,
+    .caliper-nav a.is-current {
+      color: var(--ink);
+      border-bottom-color: var(--bronze);
+    }
+
+    .back-link {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 5px 10px;
+      border: 1px solid var(--rule);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.2s, color 0.2s;
+    }
+    .back-link:hover { background: var(--ink); color: var(--bg); }
+
+    /* Full-bleed container; right safety gutter applied per section so backgrounds span 100% */
+    .page-container {
+      padding-right: 0;
+    }
+
+    .vernier-rail {
+      position: fixed;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .vernier-readout {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--bronze-deep);
+      background: var(--bg);
+      padding: 2px 5px;
+      border: 1px solid var(--rule);
+    }
+
+    .vernier-ticks {
+      width: 16px;
+      height: 156px;
+      position: relative;
+      border-right: 1px solid var(--rule);
+      background: repeating-linear-gradient(
+        to bottom,
+        var(--ink) 0 1px,
+        transparent 1px 10px
+      );
+      opacity: 0.42;
+    }
+
+    .vernier-needle {
+      position: absolute;
+      right: -2px;
+      width: 22px;
+      height: 2px;
+      background: var(--signal);
+      top: 0%;
+    }
+
+    /* Section 1: Architectural Hero */
+    .hero {
+      padding: clamp(28px, 4vw, 56px) var(--gutter-r) clamp(40px, 5vw, 72px) clamp(20px, 4vw, 56px);
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+      gap: clamp(24px, 4vw, 52px);
+      align-items: center;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .hero-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--bronze-deep);
+      margin: 0 0 14px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(42px, 5.2vw, 78px);
+      font-weight: 600;
+      line-height: 0.96;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-jp {
+      display: block;
+      font-family: 'Noto Sans SC', sans-serif;
+      font-weight: 300;
+      font-size: clamp(18px, 2vw, 25px);
+      letter-spacing: 0.22em;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .hero-lead {
+      margin: 0 0 24px;
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 44ch;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--bg);
+      border: 1px solid var(--ink);
+      padding: 12px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .btn-primary:hover { background: var(--bronze-deep); border-color: var(--bronze-deep); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      padding: 12px 18px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .btn-ghost:hover { border-color: var(--ink); background: var(--panel); }
+
+    /* Compact hairline ruled spec strip */
+    .tolerance-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 1px solid var(--rule);
+      background: var(--panel);
+    }
+
+    .tol-cell {
+      padding: 12px 14px;
+      border-right: 1px solid var(--rule);
+    }
+    .tol-cell:last-child { border-right: none; }
+
+    .tol-val {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 600;
+      display: block;
+      line-height: 1.2;
+    }
+    .tol-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .hero-stage {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      padding: 12px;
+      margin: 0;
+    }
+
+    .hero-stage img {
+      width: 100%;
+      height: auto;
+      display: block;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+
+    .stage-caption {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .quick-audition {
+      background: var(--panel);
+      border: 1px solid var(--rule);
+      color: var(--bronze-deep);
+      padding: 3px 9px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .quick-audition:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+    /* Section 2: Acoustic & Lighting Bench */
+    .bench-section {
+      padding: clamp(44px, 5.5vw, 80px) var(--gutter-r) clamp(44px, 5.5vw, 80px) clamp(20px, 4vw, 56px);
+      border-bottom: 1px solid var(--rule);
+      background: var(--panel);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .section-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--bronze-deep);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    h2 {
+      margin: 0;
+      font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+      font-size: clamp(24px, 2.8vw, 38px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .section-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 44ch;
+    }
+
+    .bench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.24fr) minmax(300px, 0.76fr);
+      border: 1px solid var(--rule);
+      background: var(--bg);
+    }
+
+    .canvas-stage {
+      position: relative;
+      border-right: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+    }
+
+    #kodoCanvas {
+      width: 100%;
+      height: 510px;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #kodoCanvas:active { cursor: grabbing; }
+
+    .canvas-hud {
+      border-top: 1px solid var(--rule);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .beat-leds { display: inline-flex; align-items: center; gap: 8px; }
+    .led {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--rule);
+      transition: background 0.08s, transform 0.08s;
+    }
+    .led.is-accent { background: var(--signal); transform: scale(1.25); }
+    .led.is-beat { background: var(--bronze); transform: scale(1.15); }
+
+    .control-deck {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .deck-block {
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 16px;
+    }
+    .deck-block:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .deck-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .bpm-display {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 36px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .tempo-mark {
+      font-size: 13px;
+      color: var(--bronze-deep);
+      margin-left: 8px;
+      font-weight: 500;
+    }
+
+    /* Braun/Rams tactile recessed track & machined notch slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: linear-gradient(to bottom, #c5c9c2, #dde0da);
+      border: 1px solid #b5bab2;
+      outline: none;
+      margin: 12px 0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px;
+      height: 22px;
+      background: linear-gradient(90deg, #8e5224, #d69862 50%, #7d451b);
+      border: 1px solid #171918;
+      cursor: ew-resize;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--rule);
+    }
+    .segmented.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .seg-btn {
+      background: var(--panel);
+      border: none;
+      border-right: 1px solid var(--rule);
+      padding: 10px 6px;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--muted);
+      transition: background 0.15s, color 0.15s;
+    }
+    .seg-btn:last-child { border-right: none; }
+    .seg-btn.is-active { background: var(--ink); color: var(--bg); font-weight: 500; }
+
+    .transport-row {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 10px;
+    }
+
+    .play-btn {
+      background: var(--bronze);
+      color: #fff;
+      border: 1px solid var(--bronze-deep);
+      padding: 13px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+    }
+    .play-btn:hover { background: var(--bronze-deep); }
+    .play-btn.is-running { background: var(--ink); border-color: var(--ink); }
+
+    .tap-btn {
+      background: var(--panel);
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      padding: 13px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tap-btn:hover { border-color: var(--ink); }
+
+    #oscCanvas {
+      width: 100%;
+      height: 76px;
+      display: block;
+      margin-top: 8px;
+      background: #141715;
+      border: 1px solid #2b2f2c;
+    }
+
+    /* Section 3: Material Anatomy */
+    .materials-section {
+      padding: clamp(44px, 5.5vw, 80px) var(--gutter-r) clamp(44px, 5.5vw, 80px) clamp(20px, 4vw, 56px);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .anatomy-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: clamp(24px, 4vw, 52px);
+      align-items: start;
+    }
+
+    .blueprint-box {
+      background: var(--panel);
+      border: 1px solid var(--rule);
+      padding: 22px;
+    }
+    .blueprint-box svg { width: 100%; height: auto; display: block; }
+
+    .material-list { border-top: 1px solid var(--rule); }
+    .mat-item {
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr);
+      gap: 18px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .mat-swatch { width: 74px; height: 74px; border: 1px solid rgba(0,0,0,0.16); }
+    .mat-alu { background: repeating-linear-gradient(90deg, #d7dbd5 0 2px, #e4e7e2 2px 4px); }
+    .mat-bronze { background: radial-gradient(circle at 30% 30%, #d4945a, #9e5c2b 65%, #6d3d19); }
+    .mat-glass { background: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(205,222,228,0.45) 50%, rgba(255,255,255,0.85)); }
+    .mat-item h3 { margin: 0 0 4px; font-size: 17px; font-weight: 600; }
+    .mat-spec { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--bronze-deep); margin-bottom: 6px; display: block; }
+    .mat-item p { margin: 0; font-size: 14px; color: var(--muted); }
+
+    /* Section 4: Edition Configurator */
+    .edition-section {
+      padding: clamp(44px, 5.5vw, 80px) var(--gutter-r) clamp(44px, 5.5vw, 80px) clamp(20px, 4vw, 56px);
+      background: var(--surface);
+    }
+
+    .edition-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(24px, 4vw, 52px);
+      align-items: start;
+    }
+
+    .plate-preview {
+      background: #d7dbd5;
+      border: 1px solid #aeb4ac;
+      padding: 28px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+      transition: background 0.3s, color 0.3s;
+    }
+    .plate-preview.is-graphite { background: #2b2e2d; border-color: #161817; color: #d6dad4; }
+    .plate-screws { display: flex; justify-content: space-between; margin-bottom: 24px; font-family: 'JetBrains Mono', monospace; font-size: 10px; opacity: 0.72; }
+    .plate-serial { font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600; letter-spacing: 0.1em; margin-bottom: 6px; }
+    .plate-engraving { font-family: 'JetBrains Mono', monospace; font-size: 14px; letter-spacing: 0.16em; color: var(--bronze-deep); min-height: 22px; margin-bottom: 24px; }
+    .plate-preview.is-graphite .plate-engraving { color: #d99b66; }
+
+    .config-form {
+      background: var(--panel);
+      border: 1px solid var(--rule);
+      padding: 26px;
+      display: grid;
+      gap: 16px;
+    }
+    .field label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; }
+    .field input[type="text"], .field select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); font-size: 14px;
+    }
+    .price-row { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--rule); padding-top: 14px; }
+    .price-val { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600; }
+    .order-confirm { padding: 12px 14px; background: #e6efe6; border: 1px solid #9bbb9c; color: #1f4722; font-size: 13px; display: none; }
+    .order-confirm.is-visible { display: block; }
+
+    footer {
+      border-top: 1px solid var(--rule);
+      padding: 20px var(--gutter-r) 20px clamp(20px, 4vw, 56px);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 1280px) {
+      .page-container { padding-right: 0; }
+      .vernier-rail { display: none; }
+    }
+
+    @media (max-width: 1024px) {
+      .brand-sub { display: none; }
+      .hero, .bench-grid, .anatomy-layout, .edition-grid { grid-template-columns: 1fr; }
+      .hero-lead { max-width: 60ch; }
+      .canvas-stage { border-right: none; border-bottom: 1px solid var(--rule); }
+    }
+
+    @media (max-width: 680px) {
+      .caliper-nav { display: none; }
+      .hero { display: flex; flex-direction: column; gap: 18px; }
+      .hero-stage { order: -1; }
+      .hero-eyebrow { font-size: 10px; letter-spacing: 0.08em; }
+      .stage-caption { font-size: 10px; }
+      #kodoCanvas { height: 390px; }
+      .tol-cell { padding: 10px 8px; }
+      .tol-val { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="spec-bar">
+    <div class="brand-mark">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>KŌDŌ M-01</span>
+      <span class="mono brand-sub">KYOTO ACOUSTIC LAB</span>
+    </div>
+    <nav class="caliper-nav" aria-label="刻度导航">
+      <a href="#overview" class="is-current">00 概览</a>
+      <a href="#bench">45 声学台</a>
+      <a href="#anatomy">110 材质</a>
+      <a href="#edition">180 铭牌</a>
+    </nav>
+    <a class="back-link" href="../../index.html">← 总展厅</a>
+  </header>
+
+  <aside class="vernier-rail" aria-hidden="true">
+    <span class="vernier-readout" id="vernierReadout">000.0 MM</span>
+    <div class="vernier-ticks">
+      <div class="vernier-needle" id="vernierNeedle"></div>
+    </div>
+  </aside>
+
+  <div class="page-container">
+    <main>
+      <section class="hero" id="overview">
+        <div>
+          <p class="hero-eyebrow">ACOUSTIC INSTRUMENT · SERIES 01 · MADE IN KYOTO</p>
+          <h1>
+            KŌDŌ M-01
+            <span class="hero-jp">鼓動 — 时间的物理器物</span>
+          </h1>
+          <p class="hero-lead">
+            一台为作曲家、建筑师与深思者打造的桌面磁悬浮机械节拍器。没有屏幕通知，没有塑料共振——只有 1,420 克 CNC 喷砂原铝机身、京都砂铸青铜摆锤与可更换声学共鸣腔，将无形的节拍还原为触手可及的光影与震动。
+          </p>
+          <div class="hero-cta-row">
+            <a href="#bench" class="btn-primary">启动实时声学摆台 <span aria-hidden="true">↓</span></a>
+            <a href="#edition" class="btn-ghost">刻制专属编号铭牌</a>
+          </div>
+          <div class="tolerance-strip">
+            <div class="tol-cell">
+              <span class="tol-val">±0.02<small style="font-size:12px">mm</small></span>
+              <span class="tol-label">CNC 公差</span>
+            </div>
+            <div class="tol-cell">
+              <span class="tol-val">40–208</span>
+              <span class="tol-label">BPM 范围</span>
+            </div>
+            <div class="tol-cell">
+              <span class="tol-val">1,420<small style="font-size:12px">g</small></span>
+              <span class="tol-label">整机配重</span>
+            </div>
+          </div>
+        </div>
+
+        <figure class="hero-stage">
+          <img src="../../public/assets/kodo-hero.jpg" alt="KŌDŌ M-01 原色阳极氧化铝与锻铜桌面声学机械节拍器棚拍图" />
+          <figcaption class="stage-caption">
+            <span>FIG 01 · 6061-T6 ALUMINUM / HAMMERED BRONZE · 112×64×228MM</span>
+            <button type="button" class="quick-audition" id="heroAuditionBtn">▶ 试听青铜击音</button>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="bench-section" id="bench">
+        <div class="section-head">
+          <div>
+            <span class="section-code">02 / INTERACTIVE ACOUSTIC &amp; LIGHTING BENCH</span>
+            <h2>实时物理声学摆锤与光影实验台</h2>
+          </div>
+          <p class="section-note">
+            启动摆动试听 Web Audio 合成的三套实体声腔音色；在画布上左右拖动光源，观察原铝削面高光、硼硅玻璃圆筒折射与青铜摆锤投影变化。
+          </p>
+        </div>
+
+        <div class="bench-grid">
+          <div class="canvas-stage">
+            <canvas id="kodoCanvas" width="760" height="510" aria-label="KŌDŌ M-01 实时金属光影与物理摆锤交互画布"></canvas>
+            <div class="canvas-hud">
+              <div class="beat-leds" aria-live="polite">
+                <span>BEAT</span>
+                <span class="led" data-led="0"></span>
+                <span class="led" data-led="1"></span>
+                <span class="led" data-led="2"></span>
+                <span class="led" data-led="3"></span>
+                <span id="beatText">READY</span>
+              </div>
+              <span id="lightHud">LIGHT AZIMUTH -28° · CHAMBER: CAST BRONZE</span>
+            </div>
+          </div>
+
+          <div class="control-deck">
+            <div class="deck-block">
+              <div class="deck-label">
+                <span>TEMPO · 游标砝码刻度</span>
+                <span id="periodMs">750 ms / beat</span>
+              </div>
+              <div>
+                <span class="bpm-display" id="bpmValue">80</span>
+                <span class="mono" style="font-size:12px; color:var(--muted);">BPM</span>
+                <span class="tempo-mark" id="tempoMark">Andante 行板</span>
+              </div>
+              <input type="range" id="bpmSlider" min="40" max="208" value="80" aria-label="调节节拍速度 BPM" />
+              <div class="transport-row">
+                <button type="button" class="play-btn" id="playToggle">启动节拍摆动（含声效）</button>
+                <button type="button" class="tap-btn" id="tapBtn">TAP 测速</button>
+              </div>
+            </div>
+
+            <div class="deck-block">
+              <div class="deck-label">
+                <span>ACOUSTIC CHAMBER · 共鸣腔体材质</span>
+                <span id="chamberFreq">880 Hz</span>
+              </div>
+              <div class="segmented" role="group" aria-label="选择共鸣腔体材质">
+                <button type="button" class="seg-btn is-active" data-chamber="bronze">铸青铜</button>
+                <button type="button" class="seg-btn" data-chamber="walnut">黑胡桃木</button>
+                <button type="button" class="seg-btn" data-chamber="glass">硼硅玻璃</button>
+              </div>
+            </div>
+
+            <div class="deck-block">
+              <div class="deck-label">
+                <span>TIME SIGNATURE · 节拍重音</span>
+                <span>FIRST BEAT ACCENT</span>
+              </div>
+              <div class="segmented cols-4" role="group" aria-label="选择拍号">
+                <button type="button" class="seg-btn" data-sig="2">2/4</button>
+                <button type="button" class="seg-btn" data-sig="3">3/4</button>
+                <button type="button" class="seg-btn is-active" data-sig="4">4/4</button>
+                <button type="button" class="seg-btn" data-sig="6">6/8</button>
+              </div>
+            </div>
+
+            <div class="deck-block">
+              <div class="deck-label">
+                <span>STUDIO LIGHT ANGLE · 棚拍光源方位</span>
+                <span id="lightVal">-28°</span>
+              </div>
+              <input type="range" id="lightSlider" min="-65" max="65" value="-28" aria-label="调节光源角度" />
+              <canvas id="oscCanvas" width="320" height="76" aria-label="声学瞬态波形示波器"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="materials-section" id="anatomy">
+        <div class="section-head">
+          <div>
+            <span class="section-code">03 / MATERIAL ANATOMY &amp; SECTION DRAWING</span>
+            <h2>三层异质材料的声学阻尼建筑</h2>
+          </div>
+          <p class="section-note">全机仅用 8 枚沉头内六角黄铜螺钉精密咬合，零胶水粘接，允许数十年后完整拆解保养。</p>
+        </div>
+
+        <div class="anatomy-layout">
+          <div class="blueprint-box">
+            <svg viewBox="0 0 520 360" role="img" aria-label="KŌDŌ M-01 结构剖面蓝图">
+              <rect x="0" y="0" width="520" height="360" fill="#f5f6f4" />
+              <g stroke="#cfd3cc" stroke-width="1">
+                <line x1="24" y1="310" x2="496" y2="310" />
+                <line x1="210" y1="30" x2="210" y2="330" stroke-dasharray="4 4" />
+              </g>
+              <rect x="135" y="46" width="150" height="264" rx="10" fill="#e1e5df" stroke="#171918" stroke-width="1.5" />
+              <rect x="158" y="72" width="104" height="176" rx="4" fill="#ffffff" fill-opacity="0.72" stroke="#5a605b" stroke-width="1.2" />
+              <g stroke="#8a918a" stroke-width="1">
+                <line x1="166" y1="92" x2="178" y2="92" />
+                <line x1="166" y1="114" x2="174" y2="114" />
+                <line x1="166" y1="136" x2="178" y2="136" />
+                <line x1="166" y1="158" x2="174" y2="158" />
+                <line x1="166" y1="180" x2="178" y2="180" />
+                <line x1="166" y1="202" x2="174" y2="202" />
+              </g>
+              <line x1="210" y1="244" x2="236" y2="88" stroke="#b56e38" stroke-width="3.5" />
+              <rect x="214" y="138" width="22" height="26" transform="rotate(9.5 225 151)" fill="#b56e38" stroke="#171918" stroke-width="1" />
+              <circle cx="210" cy="246" r="14" fill="#171918" />
+              <circle cx="210" cy="246" r="5" fill="#b56e38" />
+              <rect x="285" y="198" width="16" height="44" rx="2" fill="#c47e45" stroke="#171918" stroke-width="1.2" />
+              <g font-family="JetBrains Mono, monospace" font-size="11" fill="#171918">
+                <line x1="262" y1="96" x2="338" y2="74" stroke="#171918" />
+                <text x="344" y="78">01 · SCHOTT 硼硅声腔</text>
+                <line x1="236" y1="150" x2="338" y2="146" stroke="#b56e38" />
+                <text x="344" y="150" fill="#8c4f22">02 · 砂铸青铜游标砝码</text>
+                <line x1="301" y1="220" x2="338" y2="218" stroke="#171918" />
+                <text x="344" y="222">03 · 滚花实心黄铜调速钮</text>
+                <line x1="224" y1="252" x2="338" y2="282" stroke="#171918" />
+                <text x="344" y="286">04 · 零摩擦磁悬浮枢轴</text>
+                <text x="40" y="336" fill="#5a605b">SCALE 1:2 · SECTION A-A · UNITS: MM</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="material-list">
+            <article class="mat-item">
+              <div class="mat-swatch mat-alu" aria-hidden="true"></div>
+              <div>
+                <h3>6061-T6 整块航空铝 CNC 切削机身</h3>
+                <span class="mat-spec">SURFACE: 180# ZIRCONIA BEAD-BLAST · ANODIZED 18μm</span>
+                <p>整块实心铝锭经五轴铣削掏空共鸣腔，外表面喷涂极细氧化锆陶瓷砂，呈现接近建筑清水混凝土的哑光冷银质感。</p>
+              </div>
+            </article>
+            <article class="mat-item">
+              <div class="mat-swatch mat-bronze" aria-hidden="true"></div>
+              <div>
+                <h3>京都砂型铸造古青铜摆锤与砝码</h3>
+                <span class="mat-spec">ALLOY: CuSn12 BELL BRONZE · HAND-HAMMERED PATINA</span>
+                <p>采用传统梵钟配比的含锡青铜，未经清漆封闭。随着指尖日复一日的拨动，黄铜表面会沉淀出独属于使用者的温润氧化光泽。</p>
+              </div>
+            </article>
+            <article class="mat-item">
+              <div class="mat-swatch mat-glass" aria-hidden="true"></div>
+              <div>
+                <h3>3.2mm 德国肖特硼硅光学声学视窗</h3>
+                <span class="mat-spec">TRANSMISSION: 92.4% · LASER-ETCHED MILLIMETER SCALE</span>
+                <p>高刚性低热膨胀玻璃不仅隔绝气流对单摆精度的干扰，更可作为高频明亮腔体参与发声，蚀刻刻度在侧光下悬浮于空间之中。</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="edition-section" id="edition">
+        <div class="section-head">
+          <div>
+            <span class="section-code">04 / EDITION COMMISSION &amp; SERIAL PLATE</span>
+            <h2>首发 300 台编号铭牌定制</h2>
+          </div>
+          <p class="section-note">每台 KŌDŌ M-01 底部均嵌有一块实心金属铭牌，支持免费激光蚀刻最多 22 位英文或数字印记。</p>
+        </div>
+
+        <div class="edition-grid">
+          <div class="plate-preview" id="platePreview">
+            <div class="plate-screws">
+              <span>⊕ M2.5 BRASS</span>
+              <span>KYOTO ACOUSTIC LABORATORY · JAPAN</span>
+              <span>⊕ M2.5 BRASS</span>
+            </div>
+            <div class="plate-serial">KŌDŌ M-01 · NO. <span id="plateNum">047</span>/300</div>
+            <div class="plate-engraving" id="plateEngraving">FOR STUDIO QUIET HOURS</div>
+            <div class="plate-screws" style="margin-bottom:0; margin-top:28px;">
+              <span id="plateFinishText">FINISH: RAW ANODIZED ALUMINUM</span>
+              <span id="plateChamberText">CHAMBER: CAST BRONZE</span>
+            </div>
+          </div>
+
+          <form class="config-form" id="orderForm">
+            <div class="field">
+              <label for="finishSelect">机身饰面 FINISH</label>
+              <select id="finishSelect">
+                <option value="raw" data-price="0">原色喷砂阳极铝（标配）</option>
+                <option value="graphite" data-price="400">深石墨阳极氧化铝（+ ¥400）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="kitSelect">附带声学共鸣腔套装</label>
+              <select id="kitSelect">
+                <option value="CAST BRONZE" data-price="0">单腔体：铸青铜标准版</option>
+                <option value="TRIPLE CHAMBER SET" data-price="980">三材质完整典藏箱（铸青铜 + 黑胡桃 + 硼硅玻璃 / + ¥980）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="engraveInput">底部铭牌激光刻字（最多 22 字符）</label>
+              <input type="text" id="engraveInput" maxlength="22" value="FOR STUDIO QUIET HOURS" placeholder="例如：M. LIN · 2026" />
+            </div>
+            <div class="price-row">
+              <div>
+                <span class="mono" style="font-size:11px; color:var(--muted); display:block;">ESTIMATED COMMISSION（演示订购）</span>
+                <span class="price-val" id="totalPrice">¥ 6,800</span>
+              </div>
+              <button type="submit" class="btn-primary">生成预订编号</button>
+            </div>
+            <div class="order-confirm" id="orderConfirm" role="status"></div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>KŌDŌ ACOUSTIC LAB · 虚构工业设计演示品牌（不含真实交易）</span>
+      <span><a href="../../index.html">← 返回总展厅</a> · <a href="../02-type-tremor/index.html">下一作品：活字震颤 →</a></span>
+    </footer>
+  </div>
+
+  <script>
+    const vernierReadout = document.getElementById('vernierReadout');
+    const vernierNeedle = document.getElementById('vernierNeedle');
+    const navLinks = document.querySelectorAll('.caliper-nav a');
+    const sections = ['overview', 'bench', 'anatomy', 'edition'].map((id) => document.getElementById(id));
+
+    window.addEventListener('scroll', () => {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pct = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      vernierReadout.textContent = `${(pct * 228).toFixed(1).padStart(5, '0')} MM`;
+      vernierNeedle.style.top = `${pct * 96}%`;
+
+      let currentId = 'overview';
+      sections.forEach((sec) => {
+        if (sec && sec.getBoundingClientRect().top <= 160) currentId = sec.id;
+      });
+      navLinks.forEach((a) => a.classList.toggle('is-current', a.getAttribute('href') === `#${currentId}`));
+    }, { passive: true });
+
+    const canvas = document.getElementById('kodoCanvas');
+    const ctx = canvas.getContext('2d');
+    const oscCanvas = document.getElementById('oscCanvas');
+    const oscCtx = oscCanvas.getContext('2d');
+
+    const bpmSlider = document.getElementById('bpmSlider');
+    const bpmValue = document.getElementById('bpmValue');
+    const tempoMark = document.getElementById('tempoMark');
+    const periodMs = document.getElementById('periodMs');
+    const playToggle = document.getElementById('playToggle');
+    const tapBtn = document.getElementById('tapBtn');
+    const lightSlider = document.getElementById('lightSlider');
+    const lightVal = document.getElementById('lightVal');
+    const lightHud = document.getElementById('lightHud');
+    const chamberFreq = document.getElementById('chamberFreq');
+    const beatText = document.getElementById('beatText');
+    const leds = document.querySelectorAll('.led');
+
+    let bpm = 80;
+    let isRunning = false;
+    let chamber = 'bronze';
+    let timeSig = 4;
+    let lightAngle = -28;
+    let beatCount = 0;
+    let phase = 0;
+    let lastTs = performance.now();
+    let audioCtx = null;
+    let waveEnergy = 0;
+    let waveSeed = 0;
+    let tapTimes = [];
+
+    const CHAMBERS = {
+      bronze: { label: 'CAST BRONZE', freq: '880 Hz', accent: '#b56e38', f1: 880, f2: 2340, decay: 0.24 },
+      walnut: { label: 'BLACK WALNUT', freq: '420 Hz', accent: '#754c2c', f1: 420, f2: 760, decay: 0.11 },
+      glass:  { label: 'BOROSILICATE', freq: '1,760 Hz', accent: '#5a8b99', f1: 1760, f2: 4120, decay: 0.30 }
+    };
+
+    function getTempoName(v) {
+      if (v < 60) return 'Largo 广板';
+      if (v < 76) return 'Adagio 柔板';
+      if (v < 108) return 'Andante 行板';
+      if (v < 120) return 'Moderato 中板';
+      if (v < 168) return 'Allegro 快板';
+      return 'Presto 急板';
+    }
+
+    function updateBpm(val) {
+      bpm = Math.max(40, Math.min(208, Math.round(val)));
+      bpmSlider.value = bpm;
+      bpmValue.textContent = bpm;
+      tempoMark.textContent = getTempoName(bpm);
+      periodMs.textContent = `${Math.round(60000 / bpm)} ms / beat`;
+    }
+
+    function triggerSound(isAccent) {
+      waveEnergy = isAccent ? 1.0 : 0.65;
+      waveSeed = performance.now();
+      const idx = beatCount % timeSig;
+      leds.forEach((led, i) => {
+        led.className = 'led';
+        led.style.display = i < Math.min(4, timeSig) ? 'inline-block' : 'none';
+        if (i === (idx % Math.min(4, timeSig))) led.classList.add(isAccent ? 'is-accent' : 'is-beat');
+      });
+      beatText.textContent = `${idx + 1} / ${timeSig}`;
+
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const cfg = CHAMBERS[chamber];
+        const ratio = isAccent ? 1.25 : 1.0;
+
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc1.type = chamber === 'walnut' ? 'triangle' : 'sine';
+        osc2.type = 'sine';
+        osc1.frequency.setValueAtTime(cfg.f1 * ratio, now);
+        osc2.frequency.setValueAtTime(cfg.f2 * ratio, now);
+        if (chamber === 'walnut') osc1.frequency.exponentialRampToValueAtTime(cfg.f1 * 0.55, now + 0.06);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(isAccent ? 0.28 : 0.16, now + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + cfg.decay);
+
+        osc1.connect(gain); osc2.connect(gain); gain.connect(audioCtx.destination);
+        osc1.start(now); osc2.start(now);
+        osc1.stop(now + cfg.decay + 0.02); osc2.stop(now + cfg.decay + 0.02);
+      } catch (e) {}
+    }
+
+    document.getElementById('heroAuditionBtn').addEventListener('click', () => triggerSound(true));
+    bpmSlider.addEventListener('input', (e) => updateBpm(e.target.value));
+    lightSlider.addEventListener('input', (e) => {
+      lightAngle = Number(e.target.value);
+      lightVal.textContent = `${lightAngle > 0 ? '+' : ''}${lightAngle}°`;
+      lightHud.textContent = `LIGHT AZIMUTH ${lightVal.textContent} · CHAMBER: ${CHAMBERS[chamber].label}`;
+    });
+
+    let draggingLight = false;
+    function setLightFromPointer(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      const norm = ((clientX - rect.left) / rect.width) * 2 - 1;
+      lightAngle = Math.round(Math.max(-65, Math.min(65, norm * 65)));
+      lightSlider.value = lightAngle;
+      lightVal.textContent = `${lightAngle > 0 ? '+' : ''}${lightAngle}°`;
+      lightHud.textContent = `LIGHT AZIMUTH ${lightVal.textContent} · CHAMBER: ${CHAMBERS[chamber].label}`;
+    }
+    canvas.addEventListener('pointerdown', (e) => { draggingLight = true; setLightFromPointer(e.clientX); });
+    window.addEventListener('pointermove', (e) => { if (draggingLight) setLightFromPointer(e.clientX); });
+    window.addEventListener('pointerup', () => { draggingLight = false; });
+
+    document.querySelectorAll('[data-chamber]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-chamber]').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        chamber = btn.dataset.chamber;
+        chamberFreq.textContent = CHAMBERS[chamber].freq;
+        lightHud.textContent = `LIGHT AZIMUTH ${lightVal.textContent} · CHAMBER: ${CHAMBERS[chamber].label}`;
+        triggerSound(true);
+      });
+    });
+
+    document.querySelectorAll('[data-sig]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-sig]').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        timeSig = Number(btn.dataset.sig);
+        beatCount = 0;
+      });
+    });
+
+    playToggle.addEventListener('click', () => {
+      isRunning = !isRunning;
+      playToggle.classList.toggle('is-running', isRunning);
+      playToggle.textContent = isRunning ? '暂停机械摆动' : '启动节拍摆动（含声效）';
+      if (isRunning) { beatCount = 0; phase = Math.PI / 2; triggerSound(true); }
+      else { beatText.textContent = 'PAUSED'; }
+    });
+
+    tapBtn.addEventListener('click', () => {
+      const now = performance.now();
+      tapTimes.push(now);
+      if (tapTimes.length > 5) tapTimes.shift();
+      if (tapTimes.length >= 2) {
+        const diffs = [];
+        for (let i = 1; i < tapTimes.length; i++) diffs.push(tapTimes[i] - tapTimes[i - 1]);
+        const avg = diffs.reduce((a, b) => a + b, 0) / diffs.length;
+        if (avg > 250 && avg < 1600) updateBpm(60000 / avg);
+      }
+      triggerSound(false);
+    });
+
+    // Sculpted photorealistic KŌDŌ M-01 matching hero industrial design
+    function drawBench(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+
+      if (isRunning) {
+        const prevHalf = Math.floor(phase / Math.PI);
+        phase += dt * Math.PI * (bpm / 60);
+        const currHalf = Math.floor(phase / Math.PI);
+        if (currHalf > prevHalf) { beatCount++; triggerSound(beatCount % timeSig === 0); }
+      } else {
+        phase *= 0.92;
+      }
+
+      const w = canvas.width, h = canvas.height;
+      const cfg = CHAMBERS[chamber];
+      const lightNorm = lightAngle / 65;
+
+      // Soft studio seamless sweep
+      const bgGrad = ctx.createRadialGradient(w * (0.5 + lightNorm * 0.4), h * 0.18, 30, w * 0.5, h * 0.5, w * 0.85);
+      bgGrad.addColorStop(0, '#f7f8f5');
+      bgGrad.addColorStop(1, '#dcdfd9');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Limestone architectural plinth with bevel
+      const plinthY = h - 78;
+      const plinthGrad = ctx.createLinearGradient(0, plinthY, 0, h);
+      plinthGrad.addColorStop(0, '#dadbd5');
+      plinthGrad.addColorStop(1, '#c8cac3');
+      ctx.fillStyle = plinthGrad;
+      ctx.fillRect(0, plinthY, w, 78);
+      ctx.strokeStyle = 'rgba(23,25,24,0.14)';
+      ctx.beginPath(); ctx.moveTo(0, plinthY); ctx.lineTo(w, plinthY); ctx.stroke();
+
+      const bodyW = 204, bodyH = 352;
+      const bx = (w - bodyW) / 2;
+      const by = plinthY - bodyH;
+
+      // Soft feathered directional shadow using radial gradient (no harsh polygon)
+      ctx.save();
+      ctx.filter = 'blur(12px)';
+      ctx.fillStyle = 'rgba(23,25,24,0.18)';
+      ctx.beginPath();
+      ctx.ellipse(w / 2 - lightNorm * 46, plinthY + 8, 128, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Contact ambient occlusion directly beneath chassis
+      ctx.fillStyle = 'rgba(23,25,24,0.28)';
+      ctx.fillRect(bx + 6, plinthY - 3, bodyW - 12, 5);
+
+      // Chamfered CNC Aluminum Monolith with scalloped vertical grip flutes
+      const specPos = Math.max(0.14, Math.min(0.86, 0.5 + lightNorm * 0.34));
+      const aluGrad = ctx.createLinearGradient(bx, by, bx + bodyW, by);
+      aluGrad.addColorStop(0, '#adb3ac');
+      aluGrad.addColorStop(Math.max(0.04, specPos - 0.16), '#d2d6d0');
+      aluGrad.addColorStop(specPos, '#f4f6f3');
+      aluGrad.addColorStop(Math.min(0.96, specPos + 0.18), '#c9cec7');
+      aluGrad.addColorStop(1, '#a7ada5');
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bodyW, bodyH, [16, 16, 4, 4]);
+      ctx.fillStyle = aluGrad;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(23,25,24,0.24)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Subtle inner chamfer bevel
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+      ctx.beginPath();
+      ctx.roundRect(bx + 2, by + 2, bodyW - 4, bodyH - 4, [14, 14, 3, 3]);
+      ctx.stroke();
+      ctx.restore();
+
+      // Side knurled solid brass tempo wheel (knurl phase rotates with BPM!)
+      const dialX = bx + bodyW - 1, dialY = by + 230, dialW = 20, dialH = 62;
+      const dialGrad = ctx.createLinearGradient(dialX, dialY, dialX, dialY + dialH);
+      dialGrad.addColorStop(0, '#78441c');
+      dialGrad.addColorStop(0.35, '#e2ac75');
+      dialGrad.addColorStop(0.7, '#aa6833');
+      dialGrad.addColorStop(1, '#5e3212');
+      ctx.fillStyle = dialGrad;
+      ctx.beginPath(); ctx.roundRect(dialX, dialY, dialW, dialH, [0, 5, 5, 0]); ctx.fill();
+      ctx.strokeStyle = 'rgba(23,25,24,0.35)'; ctx.stroke();
+      const knurlOff = ((bpm - 40) * 1.5) % 5;
+      for (let k = 4 + knurlOff; k < dialH - 3; k += 5) {
+        ctx.strokeStyle = 'rgba(23,25,24,0.26)';
+        ctx.beginPath(); ctx.moveTo(dialX + 2, dialY + k); ctx.lineTo(dialX + dialW - 2, dialY + k); ctx.stroke();
+      }
+
+      // Recessed Translucent Borosilicate Cylindrical Chamber
+      const chX = bx + 26, chY = by + 30, chW = bodyW - 52, chH = 248;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(chX, chY, chW, chH, 10);
+      ctx.clip();
+
+      const chGrad = ctx.createLinearGradient(chX, chY, chX + chW, chY);
+      if (chamber === 'walnut') {
+        chGrad.addColorStop(0, '#2e1f15'); chGrad.addColorStop(0.5, '#4b3424'); chGrad.addColorStop(1, '#261911');
+      } else if (chamber === 'glass') {
+        chGrad.addColorStop(0, '#c6d6da'); chGrad.addColorStop(0.5, '#e9f1f3'); chGrad.addColorStop(1, '#becfd4');
+      } else {
+        chGrad.addColorStop(0, '#2b2d2c'); chGrad.addColorStop(0.45, '#404441'); chGrad.addColorStop(1, '#222423');
+      }
+      ctx.fillStyle = chGrad;
+      ctx.fillRect(chX, chY, chW, chH);
+
+      // Internal engraved brass calibration ruler strip behind pendulum
+      const stripX = w / 2 - 14;
+      ctx.fillStyle = 'rgba(181, 110, 56, 0.22)';
+      ctx.fillRect(stripX, chY + 18, 28, chH - 44);
+      ctx.strokeStyle = chamber === 'glass' ? 'rgba(23,25,24,0.35)' : 'rgba(238,200,156,0.48)';
+      ctx.font = '9px "JetBrains Mono", monospace';
+      ctx.fillStyle = chamber === 'glass' ? '#3a4a4f' : 'rgba(242,212,175,0.72)';
+      ctx.textAlign = 'left';
+      for (let t = 0; t <= 16; t++) {
+        const ty = chY + 26 + t * 12;
+        const longTick = t % 4 === 0;
+        ctx.beginPath();
+        ctx.moveTo(stripX + 2, ty);
+        ctx.lineTo(stripX + (longTick ? 16 : 9), ty);
+        ctx.stroke();
+      }
+      [40, 80, 120, 160, 208].forEach((m, i) => {
+        ctx.fillText(String(m), stripX + 34, chY + 30 + i * 48);
+      });
+
+      // Swinging tapered bronze pendulum needle + forged sliding weight
+      const swingAngle = isRunning ? Math.sin(phase) * 0.31 : 0;
+      const pivotX = w / 2, pivotY = chY + chH - 18;
+      const weightDist = 196 - ((bpm - 40) / 168) * 124;
+
+      // Soft inner shadow of pendulum onto rear chamber wall
+      ctx.save();
+      ctx.translate(pivotX - lightNorm * 10, pivotY + 2);
+      ctx.rotate(swingAngle);
+      ctx.strokeStyle = 'rgba(0,0,0,0.28)';
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -214); ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(pivotX, pivotY);
+      ctx.rotate(swingAngle);
+      const rodGrad = ctx.createLinearGradient(-3, 0, 3, 0);
+      rodGrad.addColorStop(0, '#854b20');
+      rodGrad.addColorStop(0.5 + lightNorm * 0.25, '#e8b680');
+      rodGrad.addColorStop(1, '#6f3c18');
+      ctx.fillStyle = rodGrad;
+      ctx.beginPath();
+      ctx.moveTo(-2.8, 0); ctx.lineTo(-1.1, -214); ctx.lineTo(1.1, -214); ctx.lineTo(2.8, 0);
+      ctx.closePath(); ctx.fill();
+
+      // Sliding hammered bronze counterweight with chamfer highlight
+      const wGrad = ctx.createLinearGradient(-15, 0, 15, 0);
+      wGrad.addColorStop(0, '#784018');
+      wGrad.addColorStop(0.45 + lightNorm * 0.25, '#ecb882');
+      wGrad.addColorStop(1, '#5d3111');
+      ctx.fillStyle = wGrad;
+      ctx.beginPath();
+      ctx.moveTo(-14, -weightDist - 14);
+      ctx.lineTo(14, -weightDist - 14);
+      ctx.lineTo(10, -weightDist + 16);
+      ctx.lineTo(-10, -weightDist + 16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,235,205,0.45)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(-12, -weightDist - 12); ctx.lineTo(12, -weightDist - 12); ctx.stroke();
+      ctx.restore();
+
+      // Cylindrical glass edge specular highlights
+      const glassLeft = ctx.createLinearGradient(chX, chY, chX + 26, chY);
+      glassLeft.addColorStop(0, 'rgba(255,255,255,0.34)');
+      glassLeft.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = glassLeft;
+      ctx.fillRect(chX, chY, 26, chH);
+
+      const glareX = chX + chW * (0.52 + lightNorm * 0.28);
+      const glare = ctx.createLinearGradient(glareX - 24, chY, glareX + 24, chY);
+      glare.addColorStop(0, 'rgba(255,255,255,0)');
+      glare.addColorStop(0.5, 'rgba(255,255,255,0.22)');
+      glare.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = glare;
+      ctx.fillRect(chX, chY, chW, chH);
+      ctx.restore();
+
+      // Chamber bezel rim
+      ctx.strokeStyle = 'rgba(23,25,24,0.3)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(chX, chY, chW, chH, 10); ctx.stroke();
+
+      // Magnetic bearing jewel hub
+      ctx.fillStyle = '#171918';
+      ctx.beginPath(); ctx.arc(pivotX, pivotY, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#c4834b'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(pivotX, pivotY, 9, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = cfg.accent;
+      ctx.beginPath(); ctx.arc(pivotX, pivotY, 4, 0, Math.PI * 2); ctx.fill();
+
+      // Laser-etched base nomenclature
+      ctx.fillStyle = '#333834';
+      ctx.font = '600 12px "Space Grotesk", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('KŌDŌ  M-01', w / 2, by + bodyH - 30);
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#6b726c';
+      ctx.fillText('DRAG HORIZONTALLY TO SWEEP STUDIO LIGHT', w / 2, 24);
+
+      // Acoustic transient oscilloscope with proper graticule & standby telemetry
+      waveEnergy *= 0.91;
+      const ow = oscCanvas.width, oh = oscCanvas.height;
+      oscCtx.fillStyle = '#141715';
+      oscCtx.fillRect(0, 0, ow, oh);
+      // 10% graticule grid
+      oscCtx.strokeStyle = 'rgba(255,255,255,0.08)';
+      oscCtx.lineWidth = 1;
+      for (let gx = 40; gx < ow; gx += 40) {
+        oscCtx.beginPath(); oscCtx.moveTo(gx, 0); oscCtx.lineTo(gx, oh); oscCtx.stroke();
+      }
+      for (let gy = 19; gy < oh; gy += 19) {
+        oscCtx.beginPath(); oscCtx.moveTo(0, gy); oscCtx.lineTo(ow, gy); oscCtx.stroke();
+      }
+      oscCtx.font = '9px "JetBrains Mono", monospace';
+      oscCtx.fillStyle = 'rgba(255,255,255,0.42)';
+      oscCtx.fillText('0 dB', 6, 12);
+      oscCtx.fillText(isRunning ? `ACTIVE · ${cfg.freq}` : 'STANDBY · PRESS START', ow - 134, 12);
+      oscCtx.fillText('240 ms', ow - 38, oh - 5);
+
+      oscCtx.strokeStyle = cfg.accent === '#754c2c' ? '#e09d67' : cfg.accent;
+      oscCtx.lineWidth = 1.6;
+      oscCtx.beginPath();
+      const freqScale = chamber === 'glass' ? 0.38 : chamber === 'bronze' ? 0.22 : 0.11;
+      const ampBase = Math.max(0.06, waveEnergy);
+      for (let x = 0; x < ow; x++) {
+        const env = waveEnergy > 0.02
+          ? Math.exp(-x / (chamber === 'walnut' ? 75 : 145)) * waveEnergy
+          : 0.04 * Math.sin(x * 0.05 + now * 0.002);
+        const y = oh / 2 + Math.sin(x * freqScale + waveSeed * 0.04) * 26 * env;
+        if (x === 0) oscCtx.moveTo(x, y); else oscCtx.lineTo(x, y);
+      }
+      oscCtx.stroke();
+
+      requestAnimationFrame(drawBench);
+    }
+
+    updateBpm(80);
+    requestAnimationFrame(drawBench);
+
+    const finishSelect = document.getElementById('finishSelect');
+    const kitSelect = document.getElementById('kitSelect');
+    const engraveInput = document.getElementById('engraveInput');
+    const platePreview = document.getElementById('platePreview');
+    const plateEngraving = document.getElementById('plateEngraving');
+    const plateFinishText = document.getElementById('plateFinishText');
+    const plateChamberText = document.getElementById('plateChamberText');
+    const totalPrice = document.getElementById('totalPrice');
+    const orderForm = document.getElementById('orderForm');
+    const orderConfirm = document.getElementById('orderConfirm');
+
+    function syncCommission() {
+      const fOpt = finishSelect.selectedOptions[0];
+      const kOpt = kitSelect.selectedOptions[0];
+      const price = 6800 + Number(fOpt.dataset.price) + Number(kOpt.dataset.price);
+      totalPrice.textContent = `¥ ${price.toLocaleString('en-US')}`;
+      platePreview.classList.toggle('is-graphite', finishSelect.value === 'graphite');
+      plateFinishText.textContent = finishSelect.value === 'graphite'
+        ? 'FINISH: SMOKED GRAPHITE ANODIZED'
+        : 'FINISH: RAW ANODIZED ALUMINUM';
+      plateChamberText.textContent = `CHAMBER: ${kitSelect.value}`;
+      plateEngraving.textContent = engraveInput.value.trim().toUpperCase() || '— UNENGRAVED —';
+    }
+
+    finishSelect.addEventListener('change', syncCommission);
+    kitSelect.addEventListener('change', syncCommission);
+    engraveInput.addEventListener('input', syncCommission);
+
+    orderForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const serial = String(Math.floor(48 + Math.random() * 240)).padStart(3, '0');
+      document.getElementById('plateNum').textContent = serial;
+      orderConfirm.textContent = `演示预订编号已锁定：KODO-2026-${serial}（铭牌刻字：“${plateEngraving.textContent}”，总计 ${totalPrice.textContent}）。本页为设计概念演示，不会产生真实扣款。`;
+      orderConfirm.classList.add('is-visible');
+    });
+  </script>
+</body>
+</html>

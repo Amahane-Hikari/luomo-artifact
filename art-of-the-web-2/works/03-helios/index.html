@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HELIOS-IV — 日冕极紫外观测与磁暴预警工作台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f4f0;
+      --panel: #fcfbf8;
+      --sub: #eceae2;
+      --ink: #1a1b19;
+      --muted: #5a5c56;
+      --rule: #cfcbc0;
+      --alert: #d9480f;
+      --teal: #0b7285;
+      --ok: #2b8a3e;
+      --warn: #c97a08;
+    }
+
+    /* True 100% Red-Light Observatory Darkroom Mode (Zero blue/cyan emissions) */
+    body.night-mode {
+      --bg: #0e0505;
+      --panel: #160808;
+      --sub: #220d0d;
+      --ink: #f4b3ad;
+      --muted: #ab6d67;
+      --rule: #471e1e;
+      --alert: #ff5c4d;
+      --teal: #e07b6c;
+      --ok: #cc7a62;
+      --warn: #ff8a4c;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'IBM Plex Sans', 'Noto Sans SC', sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mono { font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
+    button, input, select { font-family: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--alert);
+      outline-offset: 1px;
+    }
+
+    /* Flush Hairline Swiss Telemetry Console Header (No floating pill soup) */
+    .telemetry-bar {
+      background: var(--panel);
+      border-bottom: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: stretch;
+    }
+
+    .station-id {
+      padding: 9px 14px;
+      border-right: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .station-title {
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+    }
+
+    .demo-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .status-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+    }
+
+    .kpi-cell {
+      padding: 8px 12px;
+      border-right: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .kpi-cell.is-alert {
+      background: rgba(217, 72, 15, 0.08);
+      color: var(--alert);
+      font-weight: 600;
+    }
+
+    .bar-tools {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .bar-tools .tool-btn {
+      border: none;
+      border-left: 1px solid var(--rule);
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .tool-btn {
+      background: var(--sub);
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      padding: 5px 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .tool-btn:hover { background: var(--bg); }
+    .tool-btn.is-active { background: var(--alert); color: #fff; border-color: var(--alert); }
+    body.night-mode .tool-btn.is-active { color: #160404; font-weight: 600; }
+
+    /* Main Multi-Pane Scientific Workbench */
+    .workbench {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(340px, 436px) minmax(0, 1fr);
+      gap: 1px;
+      background: var(--rule);
+    }
+
+    .pane {
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .pane-head {
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--rule);
+      background: var(--sub);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pane-title {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .band-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .band-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: none;
+      border-right: 1px solid var(--rule);
+      padding: 8px 4px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .band-btn:last-child { border-right: none; }
+    .band-btn.is-active { background: var(--ink); color: var(--bg); font-weight: 600; }
+
+    .solar-stage {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    #solarCanvas {
+      width: 100%;
+      max-width: 386px;
+      aspect-ratio: 1 / 1;
+      display: block;
+      border: 1px solid var(--rule);
+      cursor: crosshair;
+      background: #09090a;
+    }
+
+    .solar-controls {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Custom Swiss hairline checkbox — zero OS blue leak in night mode */
+    .swiss-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .swiss-check input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border: 1px solid var(--ink);
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      margin: 0;
+      cursor: pointer;
+    }
+    .swiss-check input:checked {
+      background: var(--alert);
+      border-color: var(--alert);
+    }
+    .swiss-check input:checked::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--panel);
+    }
+
+    .selected-ar-card {
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+      flex: 1;
+      align-content: start;
+    }
+
+    .ar-head { display: flex; justify-content: space-between; align-items: baseline; }
+    .ar-code { font-family: 'IBM Plex Mono', monospace; font-size: 18px; font-weight: 600; color: var(--alert); }
+
+    .ar-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--rule);
+      background: var(--bg);
+    }
+    .ar-cell { padding: 8px 10px; border-right: 1px solid var(--rule); }
+    .ar-cell:last-child { border-right: none; }
+    .ar-k { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); display: block; }
+    .ar-v { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; }
+
+    .flare-window-bar {
+      margin-top: 4px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--rule);
+      display: flex;
+      justify-content: space-between;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    /* Right Stack */
+    .right-stack {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 1px;
+      background: var(--rule);
+      min-width: 0;
+    }
+
+    .chart-wrap { padding: 12px 14px; }
+
+    #goesCanvas {
+      width: 100%;
+      height: 220px;
+      display: block;
+      border: 1px solid var(--rule);
+      background: var(--bg);
+      cursor: crosshair;
+    }
+
+    .chart-readout {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin-top: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .legend-inline { display: inline-flex; gap: 12px; align-items: center; }
+    .lg-dot { width: 10px; height: 2px; display: inline-block; vertical-align: middle; margin-right: 4px; }
+
+    .win-group { display: inline-flex; gap: 4px; }
+
+    .bottom-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(270px, 0.88fr);
+      gap: 1px;
+      background: var(--rule);
+      min-width: 0;
+    }
+
+    .table-tools {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+    .table-scroll { overflow-x: auto; flex: 1; }
+
+    table { width: 100%; border-collapse: collapse; font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+    th, td { padding: 11px 10px; border-bottom: 1px solid var(--rule); text-align: left; white-space: nowrap; }
+    th { background: var(--bg); color: var(--muted); font-size: 10px; letter-spacing: 0.06em; cursor: pointer; }
+    th:hover { color: var(--ink); }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: var(--sub); }
+    tbody tr.is-selected { background: rgba(217, 72, 15, 0.13); font-weight: 600; }
+
+    .risk-tag { padding: 1px 6px; font-size: 10px; border: 1px solid currentColor; }
+    .risk-hi { color: var(--alert); }
+    .risk-med { color: var(--warn); }
+    .risk-lo { color: var(--ok); }
+
+    .catalog-footnote {
+      padding: 8px 12px;
+      border-top: 1px solid var(--rule);
+      background: var(--bg);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Kp Index Bars with collision-free G1=5 Threshold Line */
+    .kp-box { padding: 12px 14px; border-bottom: 1px solid var(--rule); }
+    .kp-plot { position: relative; margin: 12px 0 4px; }
+    .kp-threshold {
+      position: absolute;
+      left: 0; right: 0;
+      bottom: calc(16px + (5 / 9) * 76px);
+      border-top: 1px dashed var(--alert);
+      opacity: 0.72;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .kp-threshold span {
+      position: absolute; left: 0; top: -14px;
+      background: var(--panel); padding: 0 4px;
+      font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--alert);
+      z-index: 2;
+    }
+    .kp-bars {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      height: 100px;
+      align-items: end;
+    }
+    .kp-col { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; height: 100%; justify-content: flex-end; }
+    .kp-fill { width: 100%; background: var(--teal); min-height: 6px; }
+    .kp-fill.is-storm { background: var(--alert); }
+    .kp-fill.is-active { background: var(--warn); }
+    .kp-lbl { font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--muted); }
+    .kp-col .kp-lbl:first-child { background: var(--panel); padding: 0 2px; line-height: 1.1; }
+
+    .log-panel {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      padding: 12px 14px;
+      gap: 10px;
+    }
+
+    .log-list {
+      flex: 1;
+      min-height: 150px;
+      max-height: 240px;
+      overflow-y: auto;
+      border: 1px solid var(--rule);
+      background: var(--bg);
+      padding: 8px;
+      display: grid;
+      gap: 7px;
+      align-content: start;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+    }
+
+    .log-entry { border-left: 2px solid var(--teal); padding-left: 8px; line-height: 1.45; }
+    .log-entry.is-urgent { border-left-color: var(--alert); }
+
+    .log-form { display: grid; grid-template-columns: 88px 1fr auto; gap: 6px; }
+    .log-form select, .log-form input {
+      padding: 6px 8px;
+      border: 1px solid var(--rule);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      border-radius: 0;
+    }
+
+    .key-hint { opacity: 0.72; }
+
+    @media (max-width: 1120px) {
+      .telemetry-bar { grid-template-columns: 1fr auto; }
+      .station-id { border-right: none; }
+      .bar-tools { grid-row: 1; grid-column: 2; }
+      .bar-tools .tool-btn { padding: 8px 12px; }
+      .status-strip { grid-column: 1 / -1; border-top: 1px solid var(--rule); }
+      .workbench { grid-template-columns: 1fr; }
+      .bottom-split { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .demo-tag, .key-hint { display: none; }
+      .status-strip { grid-template-columns: repeat(2, 1fr); }
+      .kpi-cell { border-bottom: 1px solid var(--rule); }
+      .kpi-cell:nth-child(2n) { border-right: none; }
+      .kpi-cell:nth-child(n+3) { border-bottom: none; }
+      .log-form { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="telemetry-bar">
+    <div class="station-id">
+      <span class="station-title">HELIOS-IV</span>
+      <span class="demo-tag">SOLAR OBSERVATORY · SDO/GOES DEMO</span>
+    </div>
+    <div class="status-strip">
+      <span class="kpi-cell"><span>UTC</span><strong id="utcClock">--:--:--</strong></span>
+      <span class="kpi-cell is-alert"><span>NOAA R2</span><strong>M4.6 ACTIVE</strong></span>
+      <span class="kpi-cell"><span>WIND</span><strong>542 km/s</strong></span>
+      <span class="kpi-cell"><span>IMF Bz</span><strong style="color:var(--alert)">-8.4 nT</strong></span>
+    </div>
+    <div class="bar-tools">
+      <button type="button" class="tool-btn" id="nightBtn" aria-pressed="false">暗室红光 <span class="key-hint">[N]</span></button>
+      <a class="tool-btn" href="../../index.html">← 总展厅</a>
+    </div>
+  </header>
+
+  <main class="workbench">
+    <section class="pane" aria-label="多波段太阳圆面观测仪">
+      <div class="pane-head">
+        <span class="pane-title">01 · SDO/AIA EUV SOLAR IMAGER</span>
+        <span class="mono" style="font-size:11px; color:var(--muted);" id="bandDesc">171Å · 0.6 MK CORONA</span>
+      </div>
+      <div class="band-bar" role="group" aria-label="切换观测波段">
+        <button type="button" class="band-btn is-active" data-band="171">171Å <span class="key-hint">[1]</span></button>
+        <button type="button" class="band-btn" data-band="193">193Å <span class="key-hint">[2]</span></button>
+        <button type="button" class="band-btn" data-band="304">304Å <span class="key-hint">[3]</span></button>
+        <button type="button" class="band-btn" data-band="hmi">HMI 磁图 <span class="key-hint">[4]</span></button>
+      </div>
+      <div class="solar-stage">
+        <canvas id="solarCanvas" width="400" height="400" aria-label="点击太阳表面的活动区十字准星查看参数"></canvas>
+        <div class="solar-controls">
+          <label class="swiss-check">
+            <input type="checkbox" id="gridToggle" checked />
+            <span>日面经纬网 (Stonyhurst)</span>
+          </label>
+          <span>CLICK RETICLE TO LOCK</span>
+        </div>
+      </div>
+
+      <div class="selected-ar-card" aria-live="polite">
+        <div class="ar-head">
+          <span class="ar-code" id="arCode">AR 3842</span>
+          <span class="mono" style="font-size:11px;" id="arLoc">S14 W22 · β-γ-δ</span>
+        </div>
+        <div class="ar-metrics">
+          <div class="ar-cell"><span class="ar-k">AREA (μH)</span><span class="ar-v" id="arArea">840</span></div>
+          <div class="ar-cell"><span class="ar-k">M-FLARE 24H</span><span class="ar-v" id="arMprob" style="color:var(--alert)">75%</span></div>
+          <div class="ar-cell"><span class="ar-k">X-FLARE 24H</span><span class="ar-v" id="arXprob">25%</span></div>
+        </div>
+        <p style="margin:0; font-size:12px; color:var(--muted);" id="arSummary">
+          西南象限 δ 极性剪切带显著增强，已触发一次 M4.6 级长持续时间耀斑并伴随部分晕状 CME。
+        </p>
+        <div class="flare-window-bar">
+          <span>CADENCE: 12s EUV</span>
+          <span>CARRINGTON ROT: 2291</span>
+          <span>B0 ANGLE: +1.1°</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="right-stack">
+      <section class="pane" aria-label="GOES X 射线通量对数时间序列">
+        <div class="pane-head">
+          <span class="pane-title">02 · GOES-18 X-RAY FLUX (0.1–0.8 nm · LOG SCALE)</span>
+          <div class="win-group" role="group" aria-label="切换时间窗口">
+            <button type="button" class="tool-btn" data-win="6">6H</button>
+            <button type="button" class="tool-btn is-active" data-win="24">24H</button>
+            <button type="button" class="tool-btn" data-win="72">72H</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="goesCanvas" width="840" height="220" aria-label="GOES X 射线通量对数曲线图"></canvas>
+          <div class="chart-readout">
+            <span id="fluxCursor">HOVER WAVEFORM FOR PRECISE UTC &amp; FLUX READING</span>
+            <span class="legend-inline">
+              <span><i class="lg-dot" style="background:var(--alert)"></i>0.1–0.8nm</span>
+              <span><i class="lg-dot" style="background:var(--teal)"></i>0.05–0.4nm</span>
+              <span>PEAK: <strong style="color:var(--alert)" id="peakReadout">M4.6 (4.6×10^-5 W/m²)</strong></span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <div class="bottom-split">
+        <section class="pane" aria-label="太阳活动区数据表">
+          <div class="pane-head">
+            <span class="pane-title">03 · ACTIVE REGIONS CATALOG</span>
+            <span class="mono" style="font-size:11px; color:var(--muted);" id="rowCount">6 REGIONS</span>
+          </div>
+          <div class="table-tools">
+            <div class="filter-pills" role="group" aria-label="磁分类筛选">
+              <button type="button" class="tool-btn is-active" data-filter="all">全部</button>
+              <button type="button" class="tool-btn" data-filter="delta">含 δ 强剪切</button>
+              <button type="button" class="tool-btn" data-filter="high">M级 ≥ 40%</button>
+            </div>
+            <span class="mono" style="font-size:10px; color:var(--muted);">点击行锁定日面 · 点击表头排序</span>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th data-sort="id">AR #</th>
+                  <th>HELIO COORD</th>
+                  <th>MAG CLASS</th>
+                  <th data-sort="area">AREA ↕</th>
+                  <th data-sort="mProb">M-PROB ↕</th>
+                  <th>RISK</th>
+                </tr>
+              </thead>
+              <tbody id="arTableBody"></tbody>
+            </table>
+          </div>
+          <div class="catalog-footnote">
+            <span>TOTAL SUNSPOT AREA: 2,640 μH</span>
+            <span>MOUNT WILSON SCALE · DEMO FEED</span>
+          </div>
+        </section>
+
+        <section class="pane" aria-label="Kp 磁暴指数与观测员日志">
+          <div class="pane-head">
+            <span class="pane-title">04 · PLANETARY Kp &amp; DUTY LOG</span>
+            <span class="mono" style="font-size:11px; color:var(--alert);">CME ETA ~18H</span>
+          </div>
+          <div class="kp-box">
+            <div style="display:flex; justify-content:space-between; font-size:11px;" class="mono">
+              <span>3-HOUR Kp INDEX (0–9)</span>
+              <span>MAX Kp = 6 (G2)</span>
+            </div>
+            <div class="kp-plot">
+              <div class="kp-threshold"><span>G1 (Kp=5)</span></div>
+              <div class="kp-bars" id="kpBars" aria-label="未来 24 小时 Kp 指数柱状图"></div>
+            </div>
+          </div>
+          <div class="log-panel">
+            <div class="mono" style="font-size:10px; color:var(--muted);">OBSERVER ANNOTATION LOG</div>
+            <div class="log-list" id="logList" aria-live="polite"></div>
+            <form class="log-form" id="logForm">
+              <select id="logArSelect" aria-label="选择关联活动区">
+                <option value="AR 3842">AR 3842</option>
+                <option value="AR 3844">AR 3844</option>
+                <option value="AR 3845">AR 3845</option>
+                <option value="AR 3846">AR 3846</option>
+                <option value="AR 3847">AR 3847</option>
+                <option value="AR 3848">AR 3848</option>
+              </select>
+              <input type="text" id="logInput" placeholder="输入观测标注并回车..." required />
+              <button type="submit" class="tool-btn is-active">记录</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Heliographic Earth-view convention: Solar East (E) is LEFT (-x), Solar West (W) is RIGHT (+x)
+    const REGIONS = [
+      { id: 3842, loc: 'S14 W22', mag: 'β-γ-δ', area: 840, mProb: 75, xProb: 25, risk: 'HIGH', x: 0.34,  y: 0.24,  lx: -52, ly: -12, summary: '西南象限 δ 极性剪切带显著增强，已触发 M4.6 级长持续耀斑并伴随部分晕状 CME。' },
+      { id: 3844, loc: 'N18 E16', mag: 'β-γ',   area: 490, mProb: 45, xProb: 10, risk: 'MED',  x: -0.22, y: -0.28, lx: 22,  ly: -16, summary: '东北象限双极群持续浮现新磁通，过去 12 小时内产生三次 C7–C9 级冲动耀斑。' },
+      { id: 3845, loc: 'S08 E48', mag: 'β-δ',   area: 610, mProb: 60, xProb: 15, risk: 'HIGH', x: -0.68, y: 0.14,  lx: 18,  ly: 22,  summary: '东边缘旋入大黑子群，304Å 波段观测到频繁暗条喷流，进入地磁有效经度前需持续跟踪。' },
+      { id: 3846, loc: 'N09 W54', mag: 'β',     area: 210, mProb: 15, xProb: 1,  risk: 'LOW',  x: 0.74,  y: -0.15, lx: -48, ly: -14, summary: '结构趋于松散衰变，预计 48 小时内转出太阳西边缘。' },
+      { id: 3847, loc: 'S22 W04', mag: 'α',     area: 130, mProb: 5,  xProb: 1,  risk: 'LOW',  x: 0.05,  y: 0.42,  lx: -48, ly: 16,  summary: '稳定单极前导黑子，磁中性线平直，耀斑活动风险极低。' },
+      { id: 3848, loc: 'N24 E36', mag: 'β-γ',   area: 360, mProb: 35, xProb: 5,  risk: 'MED',  x: -0.52, y: -0.39, lx: -46, ly: -14, summary: '次级偶极区快速增长，193Å 日冕环亮度较昨日上升约 22%。' }
+    ];
+
+    const BANDS = {
+      '171': { name: '171Å · 0.6 MK CORONA', c0: '#ffe79e', c1: '#cc7a18', c2: '#461e04', rim: '#ffbe4d' },
+      '193': { name: '193Å · 1.2 MK HOT CORONA', c0: '#ffdbba', c1: '#a84d1e', c2: '#2d0f04', rim: '#e07a3d' },
+      '304': { name: '304Å · 0.05 MK CHROMOSPHERE', c0: '#ffc7a6', c1: '#bd2619', c2: '#330504', rim: '#ff523b' },
+      'hmi': { name: 'HMI MAGNETOGRAM · LOS B-FIELD', c0: '#d4d4d0', c1: '#858582', c2: '#4e4e4c', rim: '#999997' }
+    };
+
+    let activeBand = '171';
+    let selectedId = 3842;
+    let showGrid = true;
+    let timeWindow = 24;
+    let activeFilter = 'all';
+    let sortKey = 'mProb';
+    let sortAsc = false;
+    let hoverFluxIdx = -1;
+
+    const utcClock = document.getElementById('utcClock');
+    function tickClock() { utcClock.textContent = new Date().toISOString().slice(11, 19) + 'Z'; }
+    tickClock(); setInterval(tickClock, 1000);
+
+    const nightBtn = document.getElementById('nightBtn');
+    function toggleNight() {
+      const on = document.body.classList.toggle('night-mode');
+      nightBtn.classList.toggle('is-active', on);
+      nightBtn.setAttribute('aria-pressed', String(on));
+      drawGoes();
+    }
+    nightBtn.addEventListener('click', toggleNight);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.key === '1') setBand('171');
+      if (e.key === '2') setBand('193');
+      if (e.key === '3') setBand('304');
+      if (e.key === '4') setBand('hmi');
+      if (e.key.toLowerCase() === 'n') toggleNight();
+    });
+
+    const solarCanvas = document.getElementById('solarCanvas');
+    const sctx = solarCanvas.getContext('2d');
+    const bandDesc = document.getElementById('bandDesc');
+
+    // Pre-generate offscreen organic solar granulation texture (no polka-dot bokeh)
+    const granCanvas = document.createElement('canvas');
+    granCanvas.width = 320; granCanvas.height = 320;
+    const grCtx = granCanvas.getContext('2d');
+    const imgData = grCtx.createImageData(320, 320);
+    for (let y = 0; y < 320; y++) {
+      for (let x = 0; x < 320; x++) {
+        const idx = (y * 320 + x) * 4;
+        const n1 = Math.sin(x * 0.14 + Math.cos(y * 0.11) * 2.2) * Math.cos(y * 0.13 - Math.sin(x * 0.09) * 2.0);
+        const n2 = Math.sin(x * 0.37 - y * 0.29) * 0.5;
+        const v = Math.floor(128 + (n1 * 0.65 + n2 * 0.35) * 90);
+        imgData.data[idx] = v;
+        imgData.data[idx + 1] = Math.floor(v * 0.85);
+        imgData.data[idx + 2] = Math.floor(v * 0.65);
+        imgData.data[idx + 3] = 42;
+      }
+    }
+    grCtx.putImageData(imgData, 0, 0);
+
+    function setBand(b) {
+      activeBand = b;
+      document.querySelectorAll('.band-btn').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.band === b));
+      bandDesc.textContent = BANDS[b].name;
+    }
+    document.querySelectorAll('.band-btn').forEach((btn) => btn.addEventListener('click', () => setBand(btn.dataset.band)));
+    document.getElementById('gridToggle').addEventListener('change', (e) => { showGrid = e.target.checked; });
+
+    function selectRegion(id) {
+      selectedId = id;
+      const r = REGIONS.find((x) => x.id === id) || REGIONS[0];
+      document.getElementById('arCode').textContent = `AR ${r.id}`;
+      document.getElementById('arLoc').textContent = `${r.loc} · ${r.mag}`;
+      document.getElementById('arArea').textContent = String(r.area);
+      document.getElementById('arMprob').textContent = `${r.mProb}%`;
+      document.getElementById('arXprob').textContent = `${r.xProb}%`;
+      document.getElementById('arSummary').textContent = r.summary;
+      document.getElementById('logArSelect').value = `AR ${r.id}`;
+      renderTable();
+    }
+
+    solarCanvas.addEventListener('click', (e) => {
+      const rect = solarCanvas.getBoundingClientRect();
+      const mx = ((e.clientX - rect.left) / rect.width) * solarCanvas.width;
+      const my = ((e.clientY - rect.top) / rect.height) * solarCanvas.height;
+      const cx = 200, cy = 200, R = 150;
+      let nearest = null, minD = 36;
+      REGIONS.forEach((r) => {
+        const d = Math.hypot(mx - (cx + r.x * R), my - (cy + r.y * R));
+        if (d < minD) { minD = d; nearest = r; }
+      });
+      if (nearest) selectRegion(nearest.id);
+    });
+
+    function drawSolar(ts) {
+      const t = ts * 0.001;
+      const w = solarCanvas.width, h = solarCanvas.height;
+      const cx = w / 2, cy = h / 2, R = 150;
+      const cfg = BANDS[activeBand];
+      const isNight = document.body.classList.contains('night-mode');
+
+      sctx.fillStyle = isNight ? '#0a0303' : '#09090a';
+      sctx.fillRect(0, 0, w, h);
+
+      // Coronal limb brightening halo
+      if (activeBand !== 'hmi') {
+        const halo = sctx.createRadialGradient(cx, cy, R * 0.94, cx, cy, R * 1.24);
+        halo.addColorStop(0, cfg.rim + '99');
+        halo.addColorStop(0.45, cfg.c1 + '28');
+        halo.addColorStop(1, 'rgba(0,0,0,0)');
+        sctx.fillStyle = halo;
+        sctx.beginPath(); sctx.arc(cx, cy, R * 1.24, 0, Math.PI * 2); sctx.fill();
+      }
+
+      sctx.save();
+      sctx.beginPath(); sctx.arc(cx, cy, R, 0, Math.PI * 2); sctx.clip();
+
+      const grad = sctx.createRadialGradient(cx - 18, cy - 18, 14, cx, cy, R);
+      grad.addColorStop(0, cfg.c0);
+      grad.addColorStop(0.68, cfg.c1);
+      grad.addColorStop(1, cfg.c2);
+      sctx.fillStyle = grad;
+      sctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+      // Turbulent EUV granulation texture
+      sctx.globalCompositeOperation = 'overlay';
+      sctx.drawImage(granCanvas, cx - R - 10 + Math.sin(t * 0.25) * 4, cy - R - 10);
+      sctx.globalCompositeOperation = 'source-over';
+
+      // Coronal magnetic field arcs over active delta regions
+      if (activeBand !== 'hmi') {
+        REGIONS.filter((r) => r.mag.includes('δ')).forEach((r) => {
+          const px = cx + r.x * R, py = cy + r.y * R;
+          sctx.strokeStyle = 'rgba(255,244,200,0.42)';
+          sctx.lineWidth = 1;
+          for (let a = 0; a < 3; a++) {
+            sctx.beginPath();
+            sctx.ellipse(px, py, 14 + a * 6, 7 + a * 3, -0.4 + a * 0.2, Math.PI, Math.PI * 2);
+            sctx.stroke();
+          }
+        });
+      }
+
+      if (showGrid) {
+        sctx.strokeStyle = activeBand === 'hmi' ? 'rgba(0,0,0,0.24)' : 'rgba(255,255,255,0.20)';
+        sctx.lineWidth = 0.8;
+        for (let lat = -60; lat <= 60; lat += 30) {
+          const y = cy + Math.sin(lat * Math.PI / 180) * R;
+          sctx.beginPath(); sctx.moveTo(cx - R, y); sctx.lineTo(cx + R, y); sctx.stroke();
+        }
+        for (let lon = -60; lon <= 60; lon += 30) {
+          const rx = Math.abs(Math.sin(lon * Math.PI / 180)) * R;
+          sctx.beginPath(); sctx.ellipse(cx, cy, Math.max(1, rx), R, 0, 0, Math.PI * 2); sctx.stroke();
+        }
+      }
+
+      REGIONS.forEach((r) => {
+        const px = cx + r.x * R, py = cy + r.y * R;
+        const size = Math.sqrt(r.area) * 0.68;
+        if (activeBand === 'hmi') {
+          sctx.fillStyle = '#ffffff';
+          sctx.beginPath(); sctx.arc(px - 4, py, size * 0.45, 0, Math.PI * 2); sctx.fill();
+          sctx.fillStyle = '#0d0d0d';
+          sctx.beginPath(); sctx.arc(px + 5, py + 2, size * 0.42, 0, Math.PI * 2); sctx.fill();
+        } else {
+          const fg = sctx.createRadialGradient(px, py, 1.5, px, py, size * 1.4);
+          fg.addColorStop(0, '#ffffff');
+          fg.addColorStop(0.42, cfg.rim + 'cc');
+          fg.addColorStop(1, 'rgba(255,255,255,0)');
+          sctx.fillStyle = fg;
+          sctx.beginPath(); sctx.arc(px, py, size * 1.4, 0, Math.PI * 2); sctx.fill();
+        }
+      });
+      sctx.restore();
+
+      // East limb prominence arc (Solar East = LEFT limb)
+      if (activeBand === '304' || activeBand === '171') {
+        sctx.strokeStyle = activeBand === '304' ? 'rgba(255,115,85,0.85)' : 'rgba(255,220,130,0.68)';
+        sctx.lineWidth = 2;
+        sctx.beginPath();
+        sctx.arc(cx - R - 1, cy + 16, 18 + Math.sin(t * 1.8) * 2, Math.PI * 0.42, Math.PI * 1.58);
+        sctx.stroke();
+      }
+
+      // Collision-free reticles + leader callouts (100% red-light safe in night mode)
+      const selColor = isNight ? '#ff6a3d' : '#00e5ff';
+      REGIONS.forEach((r) => {
+        const px = cx + r.x * R, py = cy + r.y * R;
+        const isSel = r.id === selectedId;
+        const box = isSel ? 15 + Math.sin(t * 3.5) * 1.2 : 10;
+        sctx.strokeStyle = isSel ? selColor : (isNight ? 'rgba(255,165,150,0.65)' : 'rgba(255,255,255,0.72)');
+        sctx.lineWidth = isSel ? 1.8 : 1;
+        sctx.strokeRect(px - box, py - box, box * 2, box * 2);
+
+        // Leader line to non-overlapping label coordinate
+        const tx = px + r.lx, ty = py + r.ly;
+        sctx.beginPath();
+        sctx.moveTo(px + Math.sign(r.lx) * box, py + Math.sign(r.ly) * (box * 0.4));
+        sctx.lineTo(tx, ty - 3);
+        sctx.stroke();
+
+        sctx.fillStyle = isNight ? 'rgba(18,6,6,0.82)' : 'rgba(10,12,14,0.72)';
+        sctx.fillRect(tx - 2, ty - 11, 31, 13);
+        sctx.fillStyle = isSel ? selColor : (isNight ? '#ffbab0' : '#ffffff');
+        sctx.font = `${isSel ? '600 ' : ''}10px "IBM Plex Mono", monospace`;
+        sctx.fillText(String(r.id), tx + 1, ty - 1);
+      });
+
+      // High-contrast cardinal compass labels
+      sctx.fillStyle = isNight ? 'rgba(255,150,140,0.75)' : 'rgba(255,255,255,0.72)';
+      sctx.font = '600 11px "IBM Plex Mono", monospace';
+      sctx.fillText('N', cx - 4, 18);
+      sctx.fillText('S', cx - 4, h - 9);
+      sctx.fillText('E', 10, cy + 4);
+      sctx.fillText('W', w - 18, cy + 4);
+
+      requestAnimationFrame(drawSolar);
+    }
+
+    // GOES X-Ray Flux Log Chart — Calibrated precisely so 24H peak hits M4.6 (log10 = -4.337)
+    const goesCanvas = document.getElementById('goesCanvas');
+    const gctx = goesCanvas.getContext('2d');
+    const fluxCursor = document.getElementById('fluxCursor');
+    const peakReadout = document.getElementById('peakReadout');
+
+    function buildFluxSeries(hours) {
+      const pts = 180;
+      const arr = [];
+      const targetPeakLog = Math.log10(4.6e-5); // -4.3372 => exact M4.6!
+      for (let i = 0; i < pts; i++) {
+        const u = i / (pts - 1);
+        let logF = -6.18 + Math.sin(u * 13 + hours) * 0.12 + Math.cos(u * 29) * 0.05;
+        // C8.4 earlier impulsive event
+        logF += 1.08 * Math.exp(-Math.pow((u - 0.31) / 0.024, 2));
+        // Main AR 3842 M4.6 long-duration peak (calibrated cleanly)
+        const flareEnv = Math.exp(-Math.pow((u - 0.68) / 0.035, 2));
+        logF = logF + (targetPeakLog - logF) * flareEnv;
+        if (hours === 72) {
+          const m7 = Math.log10(7.4e-5);
+          const e2 = Math.exp(-Math.pow((u - 0.19) / 0.022, 2));
+          logF = logF + (m7 - logF) * e2;
+        }
+        arr.push(Math.min(-3.4, Math.max(-7.8, logF)));
+      }
+      return arr;
+    }
+
+    function formatFlareClass(logF) {
+      const exp = Math.floor(logF);
+      const mant = Math.pow(10, logF - exp);
+      const letter = exp <= -8 ? 'A' : exp === -7 ? 'B' : exp === -6 ? 'C' : exp === -5 ? 'M' : 'X';
+      const supMap = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+      const sup = String(exp).split('').map((c) => supMap[c] || c).join('');
+      return `${letter}${mant.toFixed(1)} (${mant.toFixed(1)}×10${sup} W/m²)`;
+    }
+
+    let fluxData = buildFluxSeries(24);
+
+    function drawGoes() {
+      const w = goesCanvas.width, h = goesCanvas.height;
+      const padL = 44, padR = 16, padT = 16, padB = 26;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const cs = getComputedStyle(document.body);
+      const bg = cs.getPropertyValue('--bg').trim();
+      const rule = cs.getPropertyValue('--rule').trim();
+      const ink = cs.getPropertyValue('--ink').trim();
+      const muted = cs.getPropertyValue('--muted').trim();
+      const alert = cs.getPropertyValue('--alert').trim();
+      const teal = cs.getPropertyValue('--teal').trim();
+
+      gctx.fillStyle = bg;
+      gctx.fillRect(0, 0, w, h);
+
+      function yForLog(lv) { return padT + ((-3.2 - lv) / (-3.2 - (-8.0))) * plotH; }
+
+      gctx.font = '10px "IBM Plex Mono", monospace';
+      [{ exp: -4, lbl: 'X' }, { exp: -5, lbl: 'M' }, { exp: -6, lbl: 'C' }, { exp: -7, lbl: 'B' }, { exp: -8, lbl: 'A' }].forEach((c) => {
+        const y = yForLog(c.exp);
+        gctx.strokeStyle = c.lbl === 'M' || c.lbl === 'X' ? alert + '55' : rule;
+        gctx.lineWidth = 1;
+        gctx.beginPath(); gctx.moveTo(padL, y); gctx.lineTo(w - padR, y); gctx.stroke();
+        gctx.fillStyle = c.lbl === 'M' || c.lbl === 'X' ? alert : muted;
+        gctx.fillText(`${c.lbl}1`, 14, y + 3);
+      });
+
+      for (let t = 0; t <= 6; t++) {
+        const x = padL + (t / 6) * plotW;
+        gctx.strokeStyle = rule;
+        gctx.beginPath(); gctx.moveTo(x, padT); gctx.lineTo(x, h - padB); gctx.stroke();
+        const hrsAgo = Math.round(timeWindow * (1 - t / 6));
+        gctx.fillStyle = muted;
+        gctx.fillText(hrsAgo === 0 ? 'NOW' : `-${hrsAgo}H`, x - 12, h - 8);
+      }
+
+      // Secondary 0.05–0.4 nm short band
+      gctx.strokeStyle = teal;
+      gctx.lineWidth = 1.2;
+      gctx.beginPath();
+      fluxData.forEach((lv, i) => {
+        const x = padL + (i / (fluxData.length - 1)) * plotW;
+        const y = yForLog(Math.max(-8, lv - 0.85));
+        if (i === 0) gctx.moveTo(x, y); else gctx.lineTo(x, y);
+      });
+      gctx.stroke();
+
+      // Primary 0.1–0.8 nm long band
+      gctx.strokeStyle = alert;
+      gctx.lineWidth = 2;
+      gctx.beginPath();
+      let maxVal = -9, maxIdx = 0;
+      fluxData.forEach((lv, i) => {
+        if (lv > maxVal) { maxVal = lv; maxIdx = i; }
+        const x = padL + (i / (fluxData.length - 1)) * plotW;
+        const y = yForLog(lv);
+        if (i === 0) gctx.moveTo(x, y); else gctx.lineTo(x, y);
+      });
+      gctx.stroke();
+      peakReadout.textContent = formatFlareClass(maxVal);
+
+      // Peak event callout pin
+      const px = padL + (maxIdx / (fluxData.length - 1)) * plotW;
+      const py = yForLog(maxVal);
+      gctx.strokeStyle = alert + '88';
+      gctx.setLineDash([2, 3]);
+      gctx.beginPath(); gctx.moveTo(px, padT); gctx.lineTo(px, h - padB); gctx.stroke();
+      gctx.setLineDash([]);
+      gctx.fillStyle = alert;
+      gctx.beginPath(); gctx.arc(px, py, 3.5, 0, Math.PI * 2); gctx.fill();
+      gctx.fillText(formatFlareClass(maxVal).split(' ')[0] + ' PEAK', px + 6, Math.max(padT + 10, py - 4));
+
+      if (hoverFluxIdx >= 0 && hoverFluxIdx < fluxData.length) {
+        const x = padL + (hoverFluxIdx / (fluxData.length - 1)) * plotW;
+        const y = yForLog(fluxData[hoverFluxIdx]);
+        gctx.strokeStyle = ink;
+        gctx.setLineDash([3, 3]);
+        gctx.beginPath(); gctx.moveTo(x, padT); gctx.lineTo(x, h - padB); gctx.stroke();
+        gctx.setLineDash([]);
+        gctx.fillStyle = ink;
+        gctx.beginPath(); gctx.arc(x, y, 4, 0, Math.PI * 2); gctx.fill();
+      }
+    }
+
+    goesCanvas.addEventListener('pointermove', (e) => {
+      const r = goesCanvas.getBoundingClientRect();
+      const padL = 44, padR = 16;
+      const mx = ((e.clientX - r.left) / r.width) * goesCanvas.width;
+      const ratio = Math.max(0, Math.min(1, (mx - padL) / (goesCanvas.width - padL - padR)));
+      hoverFluxIdx = Math.round(ratio * (fluxData.length - 1));
+      const hrsAgo = (timeWindow * (1 - ratio)).toFixed(1);
+      fluxCursor.textContent = `T - ${hrsAgo}H · LONG BAND: ${formatFlareClass(fluxData[hoverFluxIdx])}`;
+      drawGoes();
+    });
+    goesCanvas.addEventListener('pointerleave', () => {
+      hoverFluxIdx = -1;
+      fluxCursor.textContent = 'HOVER WAVEFORM FOR PRECISE UTC & FLUX READING';
+      drawGoes();
+    });
+
+    document.querySelectorAll('[data-win]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-win]').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        timeWindow = Number(btn.dataset.win);
+        fluxData = buildFluxSeries(timeWindow);
+        drawGoes();
+      });
+    });
+
+    const arTableBody = document.getElementById('arTableBody');
+    const rowCount = document.getElementById('rowCount');
+
+    function renderTable() {
+      let list = REGIONS.filter((r) => {
+        if (activeFilter === 'delta') return r.mag.includes('δ');
+        if (activeFilter === 'high') return r.mProb >= 40;
+        return true;
+      });
+      list.sort((a, b) => (sortAsc ? a[sortKey] - b[sortKey] : b[sortKey] - a[sortKey]));
+      rowCount.textContent = `${list.length} REGIONS`;
+      arTableBody.innerHTML = list.map((r) => {
+        const cls = r.risk === 'HIGH' ? 'risk-hi' : r.risk === 'MED' ? 'risk-med' : 'risk-lo';
+        return `<tr class="${r.id === selectedId ? 'is-selected' : ''}" data-ar="${r.id}">
+          <td>AR ${r.id}</td><td>${r.loc}</td><td>${r.mag}</td><td>${r.area}</td><td>${r.mProb}%</td>
+          <td><span class="risk-tag ${cls}">${r.risk}</span></td>
+        </tr>`;
+      }).join('');
+      arTableBody.querySelectorAll('tr').forEach((tr) => tr.addEventListener('click', () => selectRegion(Number(tr.dataset.ar))));
+    }
+
+    document.querySelectorAll('[data-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-filter]').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        activeFilter = btn.dataset.filter;
+        renderTable();
+      });
+    });
+    document.querySelectorAll('th[data-sort]').forEach((th) => {
+      th.addEventListener('click', () => {
+        const k = th.dataset.sort;
+        if (sortKey === k) sortAsc = !sortAsc; else { sortKey = k; sortAsc = false; }
+        renderTable();
+      });
+    });
+
+    const kpForecast = [
+      { slot: '00Z', v: 2 }, { slot: '03Z', v: 3 }, { slot: '06Z', v: 4 },
+      { slot: '09Z', v: 5 }, { slot: '12Z', v: 6 }, { slot: '15Z', v: 6 },
+      { slot: '18Z', v: 5 }, { slot: '21Z', v: 3 }
+    ];
+    document.getElementById('kpBars').innerHTML = kpForecast.map((k) => {
+      const cls = k.v >= 5 ? 'is-storm' : k.v === 4 ? 'is-active' : '';
+      return `<div class="kp-col"><span class="kp-lbl">${k.v}</span><div class="kp-fill ${cls}" style="height:${Math.round((k.v / 9) * 76)}px"></div><span class="kp-lbl">${k.slot}</span></div>`;
+    }).join('');
+
+    const logList = document.getElementById('logList');
+    const logs = [
+      { t: '18:42Z', ar: 'AR 3842', msg: '确认 M4.6 耀斑触发 II 型射电暴，已下发 G2 磁暴预通报。', urgent: true },
+      { t: '16:15Z', ar: 'AR 3845', msg: '东边缘 304Å 观测到高度 0.12 Rs 日珥喷发。', urgent: false },
+      { t: '14:00Z', ar: 'AR 3844', msg: '常规磁图校准完成，中性线剪切角维持 58°。', urgent: false },
+      { t: '11:20Z', ar: 'AR 3848', msg: '新偶极区浮现速率加快，193Å 冕环增亮 22%。', urgent: false }
+    ];
+    function renderLogs() {
+      logList.innerHTML = logs.map((l) => `<div class="log-entry ${l.urgent ? 'is-urgent' : ''}"><strong>[${l.t}] ${l.ar}</strong> — ${l.msg}</div>`).join('');
+    }
+    document.getElementById('logForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('logInput');
+      const val = input.value.trim();
+      if (!val) return;
+      const nowZ = new Date().toISOString().slice(11, 16) + 'Z';
+      logs.unshift({ t: nowZ, ar: document.getElementById('logArSelect').value, msg: val, urgent: val.includes('M') || val.includes('X') || val.includes('警') });
+      input.value = '';
+      renderLogs();
+    });
+
+    selectRegion(3842);
+    renderLogs();
+    drawGoes();
+    requestAnimationFrame(drawSolar);
+  </script>
+</body>
+</html>

@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>窯・KAMA — 柴烧器物志与龙窑火路实验室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+SC:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f6f2ea;
+      --paper-alt: #ede6da;
+      --ink: #221e1c;
+      --muted: #5c5148;
+      --ash: #6b4e38;
+      --goma: #a36d40;
+      --seal: #a83c28;
+      --rule: #d5cbbd;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Noto Serif SC', 'Cormorant Garamond', serif;
+      line-height: 1.85;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font-family: inherit; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--ash); outline-offset: 2px; }
+    .serif-en { font-family: 'Cormorant Garamond', serif; }
+
+    /* Classic Japanese Craft Magazine Masthead with Vertical Colophon Rule */
+    .editorial-head {
+      padding: 18px clamp(20px, 5vw, 72px);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .brand-seal {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      letter-spacing: 0.14em;
+    }
+
+    .kiln-chop {
+      width: 26px;
+      height: 26px;
+      border: 1.5px solid var(--seal);
+      color: var(--seal);
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      line-height: 1;
+    }
+
+    .roman-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .roman-nav a:hover { color: var(--ink); }
+
+    /* Issue Cover Spread — Inverted Japanese monograph opening: Photo LEFT (~58%), Colophon & Copy RIGHT (~42%) */
+    .spread-hero {
+      padding: clamp(32px, 5vw, 76px) clamp(20px, 5vw, 72px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+      gap: clamp(24px, 5vw, 68px);
+      align-items: center;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .hero-photo { margin: 0; order: -1; }
+
+    .hero-copy-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .issue-tag {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 16px;
+      color: var(--ash);
+      margin: 0 0 14px;
+      letter-spacing: 0.05em;
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      font-size: clamp(32px, 4.2vw, 56px);
+      font-weight: 500;
+      line-height: 1.18;
+      letter-spacing: 0.04em;
+    }
+
+    .lead-copy {
+      margin: 0 0 26px;
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 39ch;
+    }
+
+    /* Authentic Japanese Vertical Firing Colophon — balances Tablet & adds craft-monograph soul */
+    .vertical-colophon {
+      writing-mode: vertical-rl;
+      border-left: 1px solid var(--rule);
+      padding-left: 14px;
+      font-size: 12px;
+      letter-spacing: 0.24em;
+      color: var(--ash);
+      line-height: 1.9;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .editorial-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 22px;
+      border: 1px solid var(--ink);
+      color: var(--ink);
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      transition: background 0.25s, color 0.25s;
+    }
+    .editorial-cta:hover { background: var(--ink); color: var(--paper); }
+
+    .hero-photo img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      border: 1px solid var(--rule);
+    }
+    .hero-photo figcaption {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Section II: Editorial Spread Dragon Kiln Simulator (Aligned equal heights, hairline rules) */
+    .kiln-section {
+      padding: clamp(48px, 6.5vw, 88px) clamp(20px, 5vw, 72px);
+      background: var(--paper-alt);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .sec-intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 32px;
+    }
+
+    .roman-kicker {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--ash);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(25px, 3vw, 38px);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    /* Inverted Monograph Spread: Open Ceramic Study LEFT, Dragon Kiln Firepath Controls RIGHT */
+    .kiln-spread {
+      display: grid;
+      grid-template-columns: minmax(320px, 0.92fr) minmax(0, 1.08fr);
+      align-items: stretch;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      background: var(--paper);
+    }
+
+    .kiln-diagram {
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .kiln-svg-box svg { width: 100%; height: auto; display: block; }
+
+    .slider-block label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; }
+    .slider-block input[type="range"] { width: 100%; accent-color: var(--ash); }
+
+    .zone-presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--rule);
+    }
+
+    .preset-btn {
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--rule);
+      padding: 9px 6px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .preset-btn:last-child { border-right: none; }
+    .preset-btn.is-active { background: var(--ink); color: var(--paper); }
+
+    .fuel-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid var(--rule);
+      font-size: 13px;
+    }
+
+    .fuel-pill {
+      background: transparent;
+      border: 1px solid var(--rule);
+      padding: 5px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .fuel-pill.is-active { background: var(--ash); color: var(--paper); border-color: var(--ash); }
+
+    .vessel-stage {
+      padding: 26px;
+      order: -1;
+      border-right: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    #glazeCanvas {
+      width: 100%;
+      height: 318px;
+      display: block;
+      background: #f6f2ea;
+    }
+
+    .glaze-notes {
+      border-top: 1px solid var(--rule);
+      padding-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      font-size: 12px;
+    }
+    .glaze-notes strong { display: block; font-size: 16px; color: var(--ink); font-weight: 500; }
+    .glaze-notes span { color: var(--muted); }
+
+    /* Section III: Autumn Firing Catalogue & Tea Table Tray */
+    .catalogue-section {
+      padding: clamp(48px, 6.5vw, 88px) clamp(20px, 5vw, 72px);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .collection-banner { margin: 0 0 38px; }
+    .collection-banner img {
+      width: 100%;
+      aspect-ratio: 21 / 9;
+      object-fit: cover;
+      display: block;
+      border: 1px solid var(--rule);
+    }
+    .collection-banner figcaption { margin-top: 10px; font-size: 12px; color: var(--muted); }
+
+    .catalogue-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+      gap: clamp(24px, 4vw, 52px);
+      align-items: start;
+    }
+
+    .vessel-list { border-top: 1px solid var(--rule); }
+    .vessel-item {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: 56px minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+    }
+    .v-no { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 20px; color: var(--ash); }
+    .v-name { font-size: 19px; font-weight: 500; margin: 0 0 4px; }
+    .v-spec { font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+    .v-story { margin: 0; font-size: 13px; color: var(--muted); }
+
+    .tray-btn {
+      background: transparent;
+      border: 1px solid var(--rule);
+      padding: 9px 14px;
+      font-size: 12px;
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tray-btn.is-added { background: var(--ash); color: var(--paper); border-color: var(--ash); }
+
+    .tray-box {
+      position: sticky;
+      top: 24px;
+      background: var(--paper-alt);
+      border: 1px solid var(--rule);
+      padding: 24px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .tray-items {
+      min-height: 76px;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      padding: 12px 0;
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .tray-line { display: flex; justify-content: space-between; align-items: center; }
+
+    .salon-form { display: grid; gap: 12px; }
+    .salon-form input, .salon-form select {
+      width: 100%; padding: 10px 11px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font-size: 13px;
+    }
+    .salon-submit {
+      background: var(--ink); color: var(--paper); border: 1px solid var(--ink);
+      padding: 12px; font-size: 13px; letter-spacing: 0.1em; cursor: pointer;
+    }
+    .salon-submit:hover { background: var(--ash); border-color: var(--ash); }
+
+    .invite-note { display: none; padding: 12px; background: var(--paper); border-left: 3px solid var(--ash); font-size: 12px; line-height: 1.7; }
+    .invite-note.is-visible { display: block; }
+
+    footer {
+      padding: 24px clamp(20px, 5vw, 72px);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+      font-size: 12px; color: var(--muted);
+    }
+
+    @media (max-width: 1024px) {
+      .spread-hero { grid-template-columns: 1fr; gap: 28px; }
+      .sec-intro, .kiln-spread, .catalogue-layout { grid-template-columns: 1fr; }
+      .vessel-stage { border-right: none; border-bottom: 1px solid var(--rule); }
+      .tray-box { position: static; }
+      .collection-banner img { aspect-ratio: 16 / 9; }
+    }
+
+    @media (max-width: 640px) {
+      .spread-hero { padding-top: 22px; gap: 20px; }
+      .hero-copy-wrap { grid-template-columns: 1fr; }
+      .vertical-colophon { display: none; }
+      .hero-photo { order: -1; }
+      .zone-presets { grid-template-columns: repeat(2, 1fr); }
+      .preset-btn { border-bottom: 1px solid var(--rule); }
+      .vessel-item { grid-template-columns: 1fr; gap: 10px; }
+      .tray-btn { justify-self: start; }
+      .glaze-notes { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="editorial-head">
+    <div class="brand-seal">
+      <span class="kiln-chop" aria-hidden="true">窯</span>
+      <span class="serif-en" style="font-size:24px; font-weight:500;">KAMA</span>
+      <span style="font-size:12px; color:var(--muted); letter-spacing:0.08em;">柴烧器物志 · ISSUE 09</span>
+    </div>
+    <nav class="roman-nav" aria-label="器物志目录">
+      <a href="#preface">I. 序言</a>
+      <a href="#kiln">II. 龙窑火路</a>
+      <a href="#catalogue">III. 秋窑器皿</a>
+      <a href="../../index.html">← 总展厅</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="spread-hero" id="preface">
+      <div class="hero-copy-wrap">
+        <div>
+          <p class="issue-tag">Autumn Firing Monograph · Jingdezhen &amp; Bizen</p>
+          <h1>七十二小时的<br/>赤松、灰烬与火痕</h1>
+          <p class="lead-copy">
+            窯・KAMA 不施任何人工化学釉。泥胚素身入窑，全凭赤松木灰在 1,280°C 高温下随气流飘落、自然熔融成胡麻金褐与火刺纹理。开窑之前，连陶人也无法预知它的最终面貌。
+          </p>
+          <a href="#kiln" class="editorial-cta">步入十八米龙窑剖面 <span aria-hidden="true">↓</span></a>
+        </div>
+        <aside class="vertical-colophon" aria-label="秋窑铭文">
+          <span>秋窑第九回・赤松三吨・七十二小时</span>
+          <span>峰值一二八零度・自然落灰釉</span>
+        </aside>
+      </div>
+
+      <figure class="hero-photo">
+        <img src="../../public/assets/kama-hero.jpg" alt="北窗自然光下的柴烧胡麻落灰茶碗静物摄影" />
+        <figcaption>
+          <span>图 I · 2026 秋窑三号位「胡麻落灰茶碗」</span>
+          <span class="serif-en">RAW STONEWARE · NATURAL PINE ASH GLAZE</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="kiln-section" id="kiln">
+      <div class="sec-intro">
+        <div>
+          <span class="roman-kicker">II · DRAGON KILN POSITION SIMULATOR</span>
+          <h2>十八米龙窑的火路与落灰</h2>
+        </div>
+        <p style="margin:0; font-size:14px; color:var(--muted);">
+          沿山坡修筑的龙窑内，首尾温差可达 150°C。拖动器物摆放位置与投柴时长，实时观察松木灰如何在素坯表面熔出截然不同的自然釉色。
+        </p>
+      </div>
+
+      <div class="kiln-spread">
+        <div class="kiln-diagram">
+          <div class="kiln-svg-box">
+            <!-- Expanded viewBox with woodcut hillside contour, brick chambers & thermal gradient -->
+            <svg viewBox="0 0 600 205" role="img" aria-label="18 米阶梯龙窑建筑剖面图">
+              <defs>
+                <linearGradient id="kilnHeat" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#c94a1a" stop-opacity="0.72"/>
+                  <stop offset="38%" stop-color="#b87638" stop-opacity="0.48"/>
+                  <stop offset="75%" stop-color="#7c6854" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#554d47" stop-opacity="0.18"/>
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="600" height="205" fill="#f6f2ea" />
+              <!-- Terraced hillside earth contour -->
+              <path d="M16 176 L584 176 L584 82 Q440 92 260 124 Q120 150 16 164 Z" fill="#e9e1d4" />
+              <!-- Brick dragon kiln arched chamber tunnel -->
+              <path d="M44 162 L44 114 Q140 94 256 76 Q380 58 494 46 L526 46 L526 18 L546 18 L546 84 L44 162 Z" fill="url(#kilnHeat)" stroke="#5c4738" stroke-width="1.5" />
+              <!-- Stoking chamber arch dividers -->
+              <g stroke="#785a42" stroke-width="1" stroke-dasharray="3 3" opacity="0.6">
+                <line x1="150" y1="96" x2="150" y2="145" />
+                <line x1="264" y1="78" x2="264" y2="128" />
+                <line x1="382" y1="60" x2="382" y2="110" />
+              </g>
+              <!-- Firebox roaring pine embers -->
+              <circle cx="70" cy="138" r="20" fill="#d95826" opacity="0.42" />
+              <circle cx="70" cy="138" r="9" fill="#b83714" opacity="0.82" />
+              <!-- Draft flame path -->
+              <path d="M84 132 Q265 96 516 58" fill="none" stroke="#9d5d2b" stroke-width="1.4" stroke-dasharray="6 4" />
+              <!-- Interactive vessel position pin -->
+              <g id="kilnMarker" transform="translate(215, 108)">
+                <line x1="0" y1="-26" x2="0" y2="14" stroke="#221e1c" stroke-width="1.2" />
+                <circle cx="0" cy="0" r="8" fill="#221e1c" />
+                <circle cx="0" cy="0" r="3" fill="#f6f2ea" />
+              </g>
+              <g font-family="Noto Serif SC, serif" font-size="11" fill="#5c5148">
+                <text x="28" y="194">0m · 窑头火膛 (1320°C)</text>
+                <text x="242" y="194">9m · 窑腹落灰区</text>
+                <text x="430" y="194">18m · 窑尾烟囱 (1180°C)</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="slider-block">
+            <label for="posSlider">
+              <span>器物摆放窑位（距投柴口）</span>
+              <strong id="posLabel">5.5 米 · 前腹落灰胡麻区</strong>
+            </label>
+            <input type="range" id="posSlider" min="1" max="17" step="0.5" value="5.5" />
+          </div>
+
+          <div class="zone-presets" role="group" aria-label="快捷窑位">
+            <button type="button" class="preset-btn" data-pos="2">窑头火刺</button>
+            <button type="button" class="preset-btn is-active" data-pos="5.5">前腹胡麻</button>
+            <button type="button" class="preset-btn" data-pos="10.5">中腹窑变</button>
+            <button type="button" class="preset-btn" data-pos="15.5">窑尾素褐</button>
+          </div>
+
+          <div class="fuel-row">
+            <span>投柴烧制时长：</span>
+            <button type="button" class="fuel-pill" data-hours="48">48 小时</button>
+            <button type="button" class="fuel-pill is-active" data-hours="72">72 小时</button>
+            <button type="button" class="fuel-pill" data-hours="96">96 小时重灰</button>
+          </div>
+        </div>
+
+        <div class="vessel-stage">
+          <canvas id="glazeCanvas" width="460" height="318" aria-label="实时生成的柴烧茶碗窑变釉色预览"></canvas>
+          <p style="margin:0; font-size:13px; color:var(--muted);" id="glazeNarrative">
+            位于窑腹前段，松木飞灰经 72 小时缓缓落在迎火肩部，熔化成如芝麻洒金般的自然胡麻釉滴，背火面则保留深沉的焦褐陶胎。
+          </p>
+          <div class="glaze-notes">
+            <div><strong id="simTemp">1,278°C</strong><span>峰值烧成温度</span></div>
+            <div><strong id="simAsh">中厚胡麻</strong><span>胡麻釉覆盖率</span></div>
+            <div><strong id="simAtmos">弱还原焰</strong><span>窑内气氛特征</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalogue-section" id="catalogue">
+      <div class="sec-intro">
+        <div>
+          <span class="roman-kicker">III · AUTUMN FIRING CATALOGUE</span>
+          <h2>秋窑孤品图录与茶席配器</h2>
+        </div>
+        <p style="margin:0; font-size:14px; color:var(--muted);">
+          本季开窑仅存四组可入席作品。点击右侧「收入茶席」可组合一套茶器，并预约本月的私人茶室实物鉴赏。
+        </p>
+      </div>
+
+      <figure class="collection-banner">
+        <img src="../../public/assets/kama-collection.jpg" alt="石灰壁龛中的三件柴烧器皿静物摄影" />
+        <figcaption>图 II · 石灰壁龛陈列：灰釉花入、炭烧急须壶与琥珀落灰杯</figcaption>
+      </figure>
+
+      <div class="catalogue-layout">
+        <div class="vessel-list">
+          <article class="vessel-item">
+            <span class="v-no">No.01</span>
+            <div>
+              <h3 class="v-name">胡麻落灰平茶碗</h3>
+              <p class="v-spec">景德镇原矿粗陶 · 前腹 5.5m · Ø128 × H72mm · 孤品 ¥ 2,400</p>
+              <p class="v-story">宽口浅腹，迎火面结出细密金褐色松灰晶点，持握时掌心能感受到未上釉圈足的微暖颗粒。</p>
+            </div>
+            <button type="button" class="tray-btn" data-item="胡麻落灰平茶碗" data-price="2400">收入茶席 +</button>
+          </article>
+
+          <article class="vessel-item">
+            <span class="v-no">No.02</span>
+            <div>
+              <h3 class="v-name">窑尾炭烧侧把急须壶</h3>
+              <p class="v-spec">含铁高铁陶泥 · 窑腹中段 9.0m · 容量 190ml · 孤品 ¥ 3,200</p>
+              <p class="v-story">在还原炭火中闷烧出低饱和松烟黑灰，薄胎高致密结构适合冲泡武夷岩茶与陈年乌龙。</p>
+            </div>
+            <button type="button" class="tray-btn" data-item="窑尾炭烧侧把急须壶" data-price="3200">收入茶席 +</button>
+          </article>
+
+          <article class="vessel-item">
+            <span class="v-no">No.03</span>
+            <div>
+              <h3 class="v-name">素胎枯枝筒形花入</h3>
+              <p class="v-spec">混合河砂粗泥 · 窑头 2.5m · Ø74 × H215mm · 孤品 ¥ 1,850</p>
+              <p class="v-story">紧邻火膛接受直火舐烧，一侧泛起天然赤褐火痕，仅插一枝冬日枯枝便足以撑起整面素墙。</p>
+            </div>
+            <button type="button" class="tray-btn" data-item="素胎枯枝筒形花入" data-price="1850">收入茶席 +</button>
+          </article>
+
+          <article class="vessel-item">
+            <span class="v-no">No.04</span>
+            <div>
+              <h3 class="v-name">琥珀流釉小品茗杯</h3>
+              <p class="v-spec">白麻仓土 · 前腹 4.8m · Ø62 × H48mm · 孤品 ¥ 960</p>
+              <p class="v-story">厚重松灰在杯口聚成一道透亮青琥珀流釉，注茶后茶汤映出温润的古玉色泽。</p>
+            </div>
+            <button type="button" class="tray-btn" data-item="琥珀流釉小品茗杯" data-price="960">收入茶席 +</button>
+          </article>
+        </div>
+
+        <aside class="tray-box" aria-live="polite">
+          <div>
+            <span class="roman-kicker" style="margin-bottom:2px;">IV · TEA TABLE TRAY</span>
+            <h3 style="margin:0; font-size:20px; font-weight:500;">私人茶席配器托盘</h3>
+          </div>
+          <div class="tray-items" id="trayItems">
+            <span style="color:var(--muted);">尚未选取器皿，请从左侧图录挑选希望上手鉴赏的作品。</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:13px;">
+            <span>已选器物估价合计</span>
+            <strong id="trayTotal">¥ 0</strong>
+          </div>
+
+          <form class="salon-form" id="salonForm">
+            <input type="text" id="guestName" placeholder="您的称呼（例如：林先生 / 陈女士）" required />
+            <select id="salonDate" aria-label="选择鉴赏茶席时段">
+              <option value="2026年12月05日 午后茶席 14:30">2026年12月05日 · 午后茶席 14:30</option>
+              <option value="2026年12月06日 晨光茶席 10:00">2026年12月06日 · 晨光茶席 10:00</option>
+              <option value="2026年12月12日 午后茶席 14:30">2026年12月12日 · 午后茶席 14:30</option>
+            </select>
+            <button type="submit" class="salon-submit">预约私人茶室实物鉴赏</button>
+          </form>
+          <div class="invite-note" id="inviteNote" role="status"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>窯・KAMA 柴烧器物工作室（虚构生活方式品牌演示 · 不含真实交易）</span>
+    <span><a href="../05-pelagic/index.html">← 05 深渊分层</a> · <a href="../../index.html">返回 The Art of the Web 总展厅</a></span>
+  </footer>
+
+  <script>
+    const posSlider = document.getElementById('posSlider');
+    const posLabel = document.getElementById('posLabel');
+    const kilnMarker = document.getElementById('kilnMarker');
+    const glazeCanvas = document.getElementById('glazeCanvas');
+    const gctx = glazeCanvas.getContext('2d');
+    const simTemp = document.getElementById('simTemp');
+    const simAsh = document.getElementById('simAsh');
+    const simAtmos = document.getElementById('simAtmos');
+    const glazeNarrative = document.getElementById('glazeNarrative');
+
+    let kilnPos = 5.5;
+    let hours = 72;
+
+    // Pre-generate organic raw clay mineral grit texture (replaces Flash polka-dots)
+    const gritCanvas = document.createElement('canvas');
+    gritCanvas.width = 280; gritCanvas.height = 180;
+    const grCtx = gritCanvas.getContext('2d');
+    const gData = grCtx.createImageData(280, 180);
+    for (let y = 0; y < 180; y++) {
+      for (let x = 0; x < 280; x++) {
+        const i = (y * 280 + x) * 4;
+        // Subtle wheel-throwing horizontal ridges + coarse iron-rich stoneware grain
+        const ridge = Math.sin(y * 0.42 + Math.sin(x * 0.03) * 1.4) * 18;
+        const hash = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+        const grain = (hash - Math.floor(hash) - 0.5) * 65;
+        const v = Math.max(0, Math.min(255, Math.floor(128 + ridge + grain)));
+        gData.data[i] = v; gData.data[i + 1] = Math.floor(v * 0.94); gData.data[i + 2] = Math.floor(v * 0.86);
+        gData.data[i + 3] = 54;
+      }
+    }
+    grCtx.putImageData(gData, 0, 0);
+
+    // Clustered organic pine-ash micro-speckles and gravity-tapered glaze drips
+    const ashClusters = Array.from({ length: 340 }, (_, i) => {
+      const a = Math.sin(i * 19.3) * 0.5 + 0.5;
+      const b = Math.cos(i * 41.7) * 0.5 + 0.5;
+      return {
+        u: Math.pow(a, 1.35), // denser on flame-facing left shoulder
+        v: Math.pow(b, 1.5),  // denser near upper rim
+        r: 0.6 + (i % 7) * 0.25,
+        tone: i % 4
+      };
+    });
+
+    const glazeRuns = [
+      { xOff: -74, len: 68, w: 6 },
+      { xOff: -48, len: 86, w: 7.5 },
+      { xOff: -18, len: 52, w: 5.5 },
+      { xOff: 12,  len: 42, w: 4.5 },
+      { xOff: -94, len: 48, w: 5 }
+    ];
+
+    function drawBowlGlaze() {
+      const w = glazeCanvas.width, h = glazeCanvas.height;
+      const frac = (kilnPos - 1) / 16;
+      const temp = Math.round(1325 - frac * 145 + (hours - 72) * 0.35);
+      const ashDensity = Math.max(0.12, Math.min(1, (1 - Math.abs(frac - 0.26) * 1.42) * (hours / 72)));
+
+      const mx = 80 + frac * 425;
+      const my = 132 - frac * 70;
+      kilnMarker.setAttribute('transform', `translate(${mx.toFixed(1)}, ${my.toFixed(1)})`);
+
+      let zoneName = '前腹落灰胡麻区', atmos = '弱还原焰';
+      let story = '位于窑腹前段，松木飞灰经数十小时落在迎火肩部，熔化成芝麻洒金般的自然胡麻釉滴，背火面保留焦褐陶胎。';
+      if (kilnPos < 3.5) {
+        zoneName = '窑头猛火火刺区'; atmos = '强还原炭火';
+        story = '直面投柴口烈焰，迎火面受高温炭火炙烤泛出赤褐火刺与暗青流釉，背火处呈焦黑炭化质感。';
+      } else if (kilnPos > 12.5) {
+        zoneName = '窑尾余温素烧区'; atmos = '温和氧化焰';
+        story = '落灰轻薄如霜，保留了最纯粹的暖赭陶土本色与克制的火痕过渡，触手温润干燥。';
+      } else if (kilnPos > 8) {
+        zoneName = '中腹阴阳窑变区'; atmos = '中性交错焰';
+        story = '窑内气流在此旋转盘桓，使器身左右形成柔和的阴阳面——一侧泛橄榄灰绿，一侧赭红微霜。';
+      }
+
+      posLabel.textContent = `${kilnPos.toFixed(1)} 米 · ${zoneName}`;
+      simTemp.textContent = `${temp.toLocaleString('en-US')}°C`;
+      simAsh.textContent = ashDensity > 0.72 ? '厚重流釉' : ashDensity > 0.42 ? '中厚胡麻' : '轻霜薄灰';
+      simAtmos.textContent = atmos;
+      glazeNarrative.textContent = story;
+
+      // Soft north-window plaster wall background
+      const wall = gctx.createLinearGradient(0, 0, w, h);
+      wall.addColorStop(0, '#f8f4ec');
+      wall.addColorStop(1, '#ede5d8');
+      gctx.fillStyle = wall;
+      gctx.fillRect(0, 0, w, h);
+
+      // Grained weathered hinoki cypress wooden plinth
+      const plankY = h - 66;
+      const plank = gctx.createLinearGradient(0, plankY, 0, h);
+      plank.addColorStop(0, '#dfd4c3');
+      plank.addColorStop(1, '#cfc2ae');
+      gctx.fillStyle = plank;
+      gctx.fillRect(0, plankY, w, 66);
+      gctx.strokeStyle = 'rgba(92,74,56,0.12)';
+      for (let gy = plankY + 8; gy < h; gy += 9) {
+        gctx.beginPath(); gctx.moveTo(0, gy); gctx.bezierCurveTo(w * 0.35, gy - 2, w * 0.65, gy + 2, w, gy); gctx.stroke();
+      }
+
+      const cx = w / 2, cy = h / 2 + 12;
+
+      // Soft feathered contact shadow on wood slab
+      gctx.save();
+      gctx.filter = 'blur(8px)';
+      gctx.fillStyle = 'rgba(34,26,20,0.22)';
+      gctx.beginPath(); gctx.ellipse(cx + 16, plankY + 14, 108, 14, 0, 0, Math.PI * 2); gctx.fill();
+      gctx.restore();
+
+      // Hand-carved raw stoneware foot ring (kōdai)
+      gctx.fillStyle = '#5c4637';
+      gctx.beginPath();
+      gctx.moveTo(cx - 52, cy + 68);
+      gctx.lineTo(cx - 46, cy + 88);
+      gctx.quadraticCurveTo(cx, cy + 92, cx + 46, cy + 87);
+      gctx.lineTo(cx + 52, cy + 68);
+      gctx.closePath();
+      gctx.fill();
+
+      // Organic hand-thrown asymmetrical chawan silhouette
+      gctx.save();
+      gctx.beginPath();
+      gctx.moveTo(cx - 120, cy - 42);
+      gctx.bezierCurveTo(cx - 128, cy + 6, cx - 104, cy + 56, cx - 56, cy + 73);
+      gctx.quadraticCurveTo(cx, cy + 82, cx + 58, cy + 72);
+      gctx.bezierCurveTo(cx + 106, cy + 54, cx + 126, cy + 8, cx + 118, cy - 45);
+      // Hand-pinched undulating upper rim
+      gctx.bezierCurveTo(cx + 62, cy - 36, cx - 44, cy - 34, cx - 120, cy - 42);
+      gctx.closePath();
+      gctx.clip();
+
+      // Clay body base with directional kiln-flame shading (hidasuki warm left -> koge smoked right)
+      const clayGrad = gctx.createLinearGradient(cx - 126, cy - 40, cx + 124, cy + 68);
+      if (kilnPos < 3.5) {
+        clayGrad.addColorStop(0, '#c66534'); clayGrad.addColorStop(0.45, '#593b2a'); clayGrad.addColorStop(1, '#241e1b');
+      } else if (kilnPos < 8.5) {
+        clayGrad.addColorStop(0, '#a86e42'); clayGrad.addColorStop(0.52, '#694e3b'); clayGrad.addColorStop(1, '#362a23');
+      } else if (kilnPos < 13) {
+        clayGrad.addColorStop(0, '#b5784f'); clayGrad.addColorStop(0.55, '#82583e'); clayGrad.addColorStop(1, '#523d31');
+      } else {
+        clayGrad.addColorStop(0, '#c7906a'); clayGrad.addColorStop(0.58, '#a06a4a'); clayGrad.addColorStop(1, '#704b37');
+      }
+      gctx.fillStyle = clayGrad;
+      gctx.fillRect(cx - 135, cy - 55, 270, 148);
+
+      // Apply procedural coarse stoneware grit & subtle horizontal throwing rings
+      gctx.globalCompositeOperation = 'overlay';
+      gctx.drawImage(gritCanvas, cx - 135, cy - 55);
+      gctx.globalCompositeOperation = 'source-over';
+
+      // Natural pine-ash melted glaze sheet concentrated on flame-facing upper left shoulder
+      const ashWash = gctx.createRadialGradient(cx - 66, cy - 34, 10, cx - 32, cy - 4, 152);
+      const aAlpha = Math.min(0.84, ashDensity * 0.86);
+      ashWash.addColorStop(0, `rgba(218,194,136,${aAlpha})`);
+      ashWash.addColorStop(0.42, `rgba(136,134,94,${aAlpha * 0.65})`);
+      ashWash.addColorStop(0.78, `rgba(92,78,58,${aAlpha * 0.25})`);
+      ashWash.addColorStop(1, 'rgba(60,48,38,0)');
+      gctx.fillStyle = ashWash;
+      gctx.fillRect(cx - 135, cy - 55, 270, 148);
+
+      // Organic gravity-tapered molten ash glaze drips with subtle rim variance
+      if (temp > 1235) {
+        const meltScale = Math.min(1.15, (temp - 1225) / 85) * ashDensity;
+        glazeRuns.forEach((run, ri) => {
+          const rx = cx + run.xOff;
+          const ry = cy - 41 + (ri % 3) * 2.5;
+          const rLen = run.len * meltScale;
+          const rg = gctx.createLinearGradient(rx, ry, rx, ry + rLen);
+          rg.addColorStop(0, 'rgba(186,184,132,0.56)');
+          rg.addColorStop(0.75, 'rgba(132,146,108,0.64)');
+          rg.addColorStop(1, 'rgba(196,208,162,0.74)');
+          gctx.fillStyle = rg;
+          gctx.beginPath();
+          gctx.moveTo(rx - run.w * 0.5, ry);
+          gctx.quadraticCurveTo(rx - run.w * 0.3, ry + rLen * 0.7, rx - run.w * 0.55, ry + rLen);
+          gctx.arc(rx, ry + rLen, run.w * 0.55, Math.PI, 0, true);
+          gctx.quadraticCurveTo(rx + run.w * 0.3, ry + rLen * 0.7, rx + run.w * 0.5, ry);
+          gctx.closePath();
+          gctx.fill();
+          gctx.fillStyle = 'rgba(255,252,240,0.45)';
+          gctx.beginPath(); gctx.arc(rx - 1, ry + rLen - 1, 1.4, 0, Math.PI * 2); gctx.fill();
+        });
+      }
+
+      // Fine organic sesame goma ash micro-speckles biased toward flame-facing left shoulder
+      const nCount = Math.round(ashClusters.length * ashDensity);
+      for (let i = 0; i < nCount; i++) {
+        const s = ashClusters[i];
+        const sx = cx - 120 + Math.pow(s.u, 1.45) * 238;
+        const sy = cy - 42 + s.v * 114;
+        gctx.fillStyle = s.tone === 0 ? 'rgba(232,208,154,0.66)' : s.tone === 1 ? 'rgba(154,158,116,0.52)' : 'rgba(196,158,108,0.42)';
+        gctx.beginPath(); gctx.arc(sx, sy, s.r, 0, Math.PI * 2); gctx.fill();
+      }
+
+      // Soft diffused north-window sheen along left belly
+      const sheen = gctx.createRadialGradient(cx - 72, cy - 8, 8, cx - 64, cy + 4, 86);
+      sheen.addColorStop(0, 'rgba(255,250,240,0.22)');
+      sheen.addColorStop(1, 'rgba(255,250,240,0)');
+      gctx.fillStyle = sheen;
+      gctx.fillRect(cx - 135, cy - 55, 270, 148);
+      gctx.restore();
+
+      // Organic hand-pinched bowl interior mouth & toasted rim lip
+      gctx.fillStyle = '#b98d62';
+      gctx.beginPath(); gctx.ellipse(cx - 1, cy - 43, 119, 17, -0.012, 0, Math.PI * 2); gctx.fill();
+      const innerGrad = gctx.createLinearGradient(cx - 108, cy - 52, cx + 108, cy - 32);
+      innerGrad.addColorStop(0, '#3a2b22');
+      innerGrad.addColorStop(0.65, '#68503c');
+      innerGrad.addColorStop(1, '#987554');
+      gctx.fillStyle = innerGrad;
+      gctx.beginPath(); gctx.ellipse(cx - 1, cy - 42, 110, 12.5, -0.012, 0, Math.PI * 2); gctx.fill();
+    }
+
+    posSlider.addEventListener('input', () => {
+      kilnPos = Number(posSlider.value);
+      document.querySelectorAll('[data-pos]').forEach((b) => b.classList.remove('is-active'));
+      drawBowlGlaze();
+    });
+    document.querySelectorAll('[data-pos]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        kilnPos = Number(btn.dataset.pos);
+        posSlider.value = kilnPos;
+        document.querySelectorAll('[data-pos]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        drawBowlGlaze();
+      });
+    });
+    document.querySelectorAll('[data-hours]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        hours = Number(btn.dataset.hours);
+        document.querySelectorAll('[data-hours]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        drawBowlGlaze();
+      });
+    });
+
+    drawBowlGlaze();
+
+    const tray = new Map();
+    const trayItems = document.getElementById('trayItems');
+    const trayTotal = document.getElementById('trayTotal');
+    const inviteNote = document.getElementById('inviteNote');
+
+    function renderTray() {
+      if (tray.size === 0) {
+        trayItems.innerHTML = '<span style="color:var(--muted);">尚未选取器皿，请从左侧图录挑选希望上手鉴赏的作品。</span>';
+        trayTotal.textContent = '¥ 0';
+        return;
+      }
+      let sum = 0; trayItems.innerHTML = '';
+      tray.forEach((price, name) => {
+        sum += price;
+        const row = document.createElement('div');
+        row.className = 'tray-line';
+        row.innerHTML = `<span>${name}</span><span>¥ ${price.toLocaleString('en-US')}</span>`;
+        trayItems.appendChild(row);
+      });
+      trayTotal.textContent = `¥ ${sum.toLocaleString('en-US')}`;
+    }
+
+    document.querySelectorAll('.tray-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const name = btn.dataset.item, price = Number(btn.dataset.price);
+        if (tray.has(name)) {
+          tray.delete(name); btn.classList.remove('is-added'); btn.textContent = '收入茶席 +';
+        } else {
+          tray.set(name, price); btn.classList.add('is-added'); btn.textContent = '已在茶席 ✓';
+        }
+        renderTray();
+      });
+    });
+
+    document.getElementById('salonForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const guest = document.getElementById('guestName').value.trim();
+      const slot = document.getElementById('salonDate').value;
+      const list = tray.size ? Array.from(tray.keys()).join('、') : '当季全套秋窑精选器皿';
+      inviteNote.textContent = `茶席请柬已备妥：敬候 ${guest} 于「${slot}」莅临 窯・KAMA 景德镇茶室，届时将提前为您备好：${list}。（本页为品牌概念演示，不产生真实预约）`;
+      inviteNote.classList.add('is-visible');
+    });
+  </script>
+</body>
+</html>

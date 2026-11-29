@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>深渊分层 THE PELAGIC DESCENT — 10,984 米垂直海洋数字展</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bio: #4af6dc;
+      --sonar: #f5b041;
+      --text: #eaf7ff;
+      --muted: rgba(212, 238, 255, 0.78);
+      --border: rgba(126, 214, 240, 0.24);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: #041322;
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', 'Noto Sans SC', sans-serif;
+      line-height: 1.68;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, select { font-family: inherit; }
+    button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid var(--bio); outline-offset: 2px; }
+    .mono { font-family: 'Share Tech Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    #oceanCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Unified 32px Submarine Instrument Top HUD */
+    .spectrum-hud {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 40;
+      background: rgba(3, 14, 27, 0.80);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 9px clamp(14px, 3vw, 32px);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 16px;
+      font-size: 12px;
+    }
+
+    .hud-brand { display: flex; align-items: center; gap: 10px; letter-spacing: 0.09em; white-space: nowrap; }
+
+    /* Scientific continuous optical attenuation gauge with nm wavelength labels */
+    .spectrum-group { display: flex; align-items: center; gap: 10px; }
+    .spec-bars { display: flex; gap: 5px; align-items: flex-end; }
+    .spec-col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .spec-bar {
+      width: 24px; height: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      position: relative; overflow: hidden;
+      background: rgba(0, 0, 0, 0.4);
+    }
+    .spec-fill { position: absolute; bottom: 0; left: 0; right: 0; height: 100%; transition: height 0.2s linear; }
+    .spec-nm { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--muted); line-height: 1; }
+
+    .hud-actions { display: flex; align-items: center; gap: 8px; }
+
+    .hud-btn {
+      height: 32px;
+      padding: 0 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(74, 246, 220, 0.12);
+      color: var(--bio);
+      border: 1px solid rgba(74, 246, 220, 0.45);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .hud-btn:hover { background: var(--bio); color: #02121a; }
+    .hud-btn.is-off { opacity: 0.6; color: var(--muted); border-color: var(--border); }
+
+    /* Right Submersible Depth Console */
+    .depth-rail {
+      position: fixed;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 35;
+      background: rgba(4, 18, 34, 0.72);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      padding: 14px 12px;
+      width: 170px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .depth-big { font-family: 'Share Tech Mono', monospace; font-size: 26px; color: var(--bio); line-height: 1; }
+
+    .telemetry-mini {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      padding: 8px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+    }
+    .telemetry-mini span { display: block; color: var(--muted); font-size: 9px; }
+
+    .zone-jumps { display: grid; gap: 4px; }
+    .zone-link {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px; padding: 5px 7px;
+      border-left: 2px solid transparent;
+      color: var(--muted);
+    }
+    .zone-link:hover, .zone-link.is-active {
+      color: #fff; border-left-color: var(--bio); background: rgba(74, 246, 220, 0.12);
+    }
+
+    /* Mobile/Tablet compact zone scrubber + spectrum strip inside bottom console */
+    .mobile-zone-select {
+      display: none;
+      background: rgba(2, 12, 24, 0.85);
+      color: var(--bio);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+    }
+    .mobile-spec-strip {
+      display: none;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
+      width: 100%;
+    }
+    .m-spec-seg { height: 4px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .m-spec-fill { height: 100%; width: 100%; transition: opacity 0.2s linear; }
+
+    /* Open borderless vertical oceanographic spine with calibrated tick ruler */
+    .descent-spine {
+      position: relative;
+      z-index: 10;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 88px clamp(20px, 5vw, 56px) 96px;
+      padding-right: clamp(20px, 5vw, 220px);
+    }
+
+    .zone-section {
+      min-height: 90vh;
+      padding: 52px 0 64px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-left: 1px solid rgba(126, 214, 240, 0.32);
+      padding-left: clamp(22px, 4vw, 48px);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(126, 214, 240, 0.35) 0 1px,
+        transparent 1px 28px
+      );
+      background-size: 10px 100%;
+      background-repeat: no-repeat;
+      background-position: left top;
+    }
+
+    /* Pin glowing marker accurately alongside Zone Heading */
+    .zone-header {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .depth-marker {
+      position: absolute;
+      left: calc(-1 * clamp(22px, 4vw, 48px) - 6px);
+      top: 4px;
+      width: 11px; height: 11px; border-radius: 50%;
+      background: var(--bio);
+      box-shadow: 0 0 14px var(--bio);
+    }
+
+    .zone-tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      color: var(--bio);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 4.6vw, 60px);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(26px, 3.2vw, 42px);
+      line-height: 1.16;
+      text-wrap: balance;
+    }
+
+    .zone-desc {
+      margin: 0 0 22px;
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 52ch;
+      text-wrap: pretty;
+    }
+
+    .physics-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 22px;
+      margin-bottom: 28px;
+      padding: 10px 0;
+      border-top: 1px solid rgba(126, 214, 240, 0.22);
+      border-bottom: 1px solid rgba(126, 214, 240, 0.22);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      color: #c8f1ff;
+    }
+
+    /* Borderless floating oceanographic specimen plate (breaks dark SaaS card box feel) */
+    .specimen-plate {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: 26px;
+      align-items: center;
+      max-width: 720px;
+      padding: 16px 0;
+      transition: transform 0.35s, filter 0.35s;
+    }
+    .specimen-plate.is-flipped {
+      grid-template-columns: minmax(0, 1fr) 200px;
+    }
+    .specimen-plate.is-flipped .specimen-art { order: 2; }
+
+    .specimen-plate.is-pinged {
+      transform: translateX(6px);
+      filter: drop-shadow(0 0 18px rgba(74, 246, 220, 0.55));
+    }
+
+    .specimen-art {
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+    .specimen-art svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .specimen-plate h3 { margin: 0 0 4px; font-size: 20px; color: #fff; }
+    .latin { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--sonar); display: block; margin-bottom: 8px; letter-spacing: 0.06em; }
+    .specimen-plate p { margin: 0; font-size: 13.5px; color: var(--muted); text-wrap: pretty; }
+
+    .sonar-cta {
+      margin-top: 14px;
+      align-self: flex-start;
+      background: rgba(245, 176, 65, 0.08);
+      color: var(--sonar);
+      border: 1px solid rgba(245, 176, 65, 0.65);
+      padding: 8px 14px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .sonar-cta:hover { background: var(--sonar); color: #05111e; }
+
+    .trench-footer {
+      margin-top: 40px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .kb-only { display: inline; }
+
+    @media (max-width: 1024px) {
+      .kb-only, .hud-sub { display: none; }
+      .depth-rail {
+        top: auto; bottom: 0; left: 0; right: 0;
+        width: 100%; transform: none;
+        border: none; border-top: 1px solid var(--border);
+        padding: 10px 16px;
+        gap: 8px;
+      }
+      .rail-top-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+      }
+      .zone-jumps { display: none; }
+      .mobile-zone-select { display: inline-block; }
+      .telemetry-mini { border: none; padding: 0; gap: 14px; }
+      .descent-spine { padding-right: clamp(20px, 5vw, 56px); padding-bottom: 138px; }
+    }
+
+    @media (max-width: 640px) {
+      .spectrum-group, .hud-sub { display: none; }
+      .mobile-spec-strip { display: grid; }
+      .specimen-plate, .specimen-plate.is-flipped { grid-template-columns: 1fr; gap: 14px; }
+      .specimen-plate.is-flipped .specimen-art { order: 0; }
+      .specimen-art svg { max-width: 220px; }
+      .depth-big { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="oceanCanvas" aria-hidden="true"></canvas>
+
+  <header class="spectrum-hud">
+    <div class="hud-brand mono">
+      <strong style="color:var(--bio)">PELAGIC DESCENT</strong>
+      <span class="hud-sub" style="color:var(--muted)">MARIANA TRENCH · 10,984 M</span>
+    </div>
+
+    <div class="spectrum-group" aria-label="太阳光谱在水下的剩余穿透率">
+      <span class="mono" style="font-size:10px; color:var(--muted);">光谱穿透(nm)</span>
+      <div class="spec-bars">
+        <div class="spec-col"><div class="spec-bar"><div class="spec-fill" id="spR" style="background:#ef4444"></div></div><span class="spec-nm">650</span></div>
+        <div class="spec-col"><div class="spec-bar"><div class="spec-fill" id="spO" style="background:#f97316"></div></div><span class="spec-nm">600</span></div>
+        <div class="spec-col"><div class="spec-bar"><div class="spec-fill" id="spY" style="background:#eab308"></div></div><span class="spec-nm">570</span></div>
+        <div class="spec-col"><div class="spec-bar"><div class="spec-fill" id="spG" style="background:#22c55e"></div></div><span class="spec-nm">520</span></div>
+        <div class="spec-col"><div class="spec-bar"><div class="spec-fill" id="spB" style="background:#38bdf8"></div></div><span class="spec-nm">460</span></div>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button type="button" class="hud-btn" id="sonarBtn">发射声纳 <span class="kb-only">[SPACE]</span></button>
+      <button type="button" class="hud-btn" id="lampBtn" aria-pressed="true">探照灯: ON</button>
+      <a href="../../index.html" class="hud-btn" style="color:var(--text); border-color:var(--border);">← 总展厅</a>
+    </div>
+  </header>
+
+  <aside class="depth-rail" aria-label="深海潜器深度仪表">
+    <div class="mobile-spec-strip" aria-hidden="true">
+      <div class="m-spec-seg"><div class="m-spec-fill" id="mspR" style="background:#ef4444"></div></div>
+      <div class="m-spec-seg"><div class="m-spec-fill" id="mspO" style="background:#f97316"></div></div>
+      <div class="m-spec-seg"><div class="m-spec-fill" id="mspY" style="background:#eab308"></div></div>
+      <div class="m-spec-seg"><div class="m-spec-fill" id="mspG" style="background:#22c55e"></div></div>
+      <div class="m-spec-seg"><div class="m-spec-fill" id="mspB" style="background:#38bdf8"></div></div>
+    </div>
+    <div class="rail-top-row">
+      <div>
+        <span class="mono" style="font-size:9px; color:var(--muted); display:block;">CURRENT DEPTH</span>
+        <div class="depth-big" id="depthReadout">0 m</div>
+      </div>
+      <div class="telemetry-mini mono">
+        <div><span>PRESSURE</span><strong id="pressReadout">1.0 atm</strong></div>
+        <div><span>TEMP</span><strong id="tempReadout">26.4°C</strong></div>
+      </div>
+      <select class="mobile-zone-select" id="mobileZoneSelect" aria-label="快速跳转海洋分层">
+        <option value="#z1">0m 透光带</option>
+        <option value="#z2">200m 暮光带</option>
+        <option value="#z3">1,000m 午夜带</option>
+        <option value="#z4">4,000m 深渊带</option>
+        <option value="#z5">10,984m 挑战者深渊</option>
+      </select>
+    </div>
+    <nav class="zone-jumps" aria-label="海洋分层跳转">
+      <a class="zone-link is-active" href="#z1">000m · 透光带</a>
+      <a class="zone-link" href="#z2">200m · 暮光带</a>
+      <a class="zone-link" href="#z3">1,000m · 午夜带</a>
+      <a class="zone-link" href="#z4">4,000m · 深渊带</a>
+      <a class="zone-link" href="#z5">10,984m · 挑战者深渊</a>
+    </nav>
+  </aside>
+
+  <main class="descent-spine">
+    <!-- Zone 1: Epipelagic -->
+    <section class="zone-section" id="z1">
+      <div class="zone-header">
+        <span class="depth-marker"></span>
+        <span class="zone-tag">ZONE 01 · EPIPELAGIC · 0 — 200 M</span>
+        <h1>深渊分层<br/>向万米海沟垂直下潜</h1>
+      </div>
+      <p class="zone-desc">
+        向下滚动，潜入太平洋最深的裂缝。海水是一块精密的光学滤镜：下潜仅 15 米，长波红光便率先被吸收；40 米处橙光消散；抵达 200 米边界时，整片海域只余一束微弱的深海幽蓝。
+      </p>
+      <div class="physics-line">
+        <span>光强剩余 100% → 1%</span>
+        <span>静水压强 1 — 21 atm</span>
+        <span>光合作用与温跃层</span>
+      </div>
+      <article class="specimen-plate" data-zone="z1">
+        <div class="specimen-art">
+          <!-- High-craft hydrodynamic Pacific Bluefin Tuna anatomical silhouette -->
+          <svg viewBox="0 0 220 110" fill="none">
+            <path d="M18 56 C44 26, 108 20, 168 46 L192 22 L184 54 L196 86 L168 62 C110 86, 46 82, 18 56 Z" fill="rgba(74,246,220,0.12)" stroke="#4af6dc" stroke-width="1.5"/>
+            <path d="M84 26 L104 10 L114 27 M124 29 L136 18 L142 33 M86 80 L108 94 L112 78 M56 64 L82 76 L72 60" stroke="#4af6dc" stroke-width="1.2"/>
+            <path d="M148 38 L152 34 M156 41 L160 37 M163 44 L167 41 M148 70 L152 74 M156 67 L160 71" stroke="#4af6dc" stroke-width="1.2"/>
+            <path d="M46 48 C82 40, 124 44, 164 54" stroke="rgba(74,246,220,0.45)" stroke-dasharray="3 3"/>
+            <circle cx="38" cy="49" r="3" fill="#4af6dc"/>
+            <text x="16" y="104" fill="rgba(205,244,255,0.88)" font-family="Share Tech Mono, monospace" font-size="9">LENGTH 2.4M · 70 KM/H</text>
+          </svg>
+        </div>
+        <div>
+          <h3>太平洋蓝鳍金枪鱼</h3>
+          <span class="latin">THUNNUS ORIENTALIS · 巡航深度 0–180M</span>
+          <p>凭借流线型纺锤躯干与恒温肌肉，它以每小时 70 公里速度穿梭表层温跃层；一旦越过 200 米透光界线，海洋生态的法则将彻底改写。</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- Zone 2: Mesopelagic -->
+    <section class="zone-section" id="z2">
+      <div class="zone-header">
+        <span class="depth-marker"></span>
+        <span class="zone-tag">ZONE 02 · MESOPELAGIC TWILIGHT · 200 — 1,000 M</span>
+        <h2>暮光带：生物发光的黎明</h2>
+      </div>
+      <p class="zone-desc">
+        残留的微光已无法维持光合作用。近八成暮光带生物演化出荧光素酶，在腹部发出与上方海面余晖等亮的柔光，从下方仰望时能彻底抹去自己的轮廓。
+      </p>
+      <div class="physics-line">
+        <span>红 / 橙 / 黄光 0%</span>
+        <span>静水压强 21 — 101 atm</span>
+        <span>地球最大规模昼夜垂直迁徙</span>
+      </div>
+      <article class="specimen-plate is-flipped" data-zone="z2">
+        <div class="specimen-art">
+          <!-- Bioluminescent Atolla Crown Jellyfish -->
+          <svg viewBox="0 0 200 150" fill="none">
+            <defs>
+              <radialGradient id="atollaGlow" cx="50%" cy="35%" r="50%">
+                <stop offset="0%" stop-color="#4af6dc" stop-opacity="0.55"/>
+                <stop offset="65%" stop-color="#1c7ed6" stop-opacity="0.26"/>
+                <stop offset="100%" stop-color="#4af6dc" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="100" cy="54" r="56" fill="url(#atollaGlow)"/>
+            <path d="M46 58 C46 24, 154 24, 154 58 C144 64, 134 56, 124 62 C112 68, 100 58, 88 64 C76 68, 62 56, 46 58 Z" fill="rgba(74,246,220,0.16)" stroke="#4af6dc" stroke-width="1.5"/>
+            <ellipse cx="100" cy="46" rx="34" ry="11" stroke="#f5b041" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <path d="M62 60 C54 88, 66 112, 56 138 M78 62 C84 94, 72 116, 80 144 M98 64 C94 98, 106 118, 96 146 M118 62 C126 92, 114 114, 124 142 M138 58 C146 84, 134 106, 148 134" stroke="#4af6dc" stroke-width="1.1" opacity="0.82"/>
+            <path d="M100 64 C112 86, 128 112, 166 144" stroke="#f5b041" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <div>
+          <h3>冠水母（警报水母）</h3>
+          <span class="latin">ATOLLA WYVILLEI · 荧光警报环 650M</span>
+          <p>遇袭时会沿伞盖边缘触发高速旋转的蓝色生物警报闪光，宛如深海防盗铃，借此吸引更大型掠食者前来驱赶攻击自己的天敌。</p>
+        </div>
+      </article>
+      <button type="button" class="sonar-cta" data-ping-target="z2">发射声纳扫描暮光带生物</button>
+    </section>
+
+    <!-- Zone 3: Bathypelagic -->
+    <section class="zone-section" id="z3">
+      <div class="zone-header">
+        <span class="depth-marker"></span>
+        <span class="zone-tag">ZONE 03 · BATHYPELAGIC MIDNIGHT · 1,000 — 4,000 M</span>
+        <h2>午夜带：永恒黑夜与你的探照灯</h2>
+      </div>
+      <p class="zone-desc">
+        跨过 1,000 米，太阳光彻底归零。移动鼠标操控潜器锥形探照灯扫过漆黑海水——或点击右上角关闭探照灯，让青色生物荧光在黑暗中独自亮起。
+      </p>
+      <div class="physics-line">
+        <span>自然太阳光 0.00%</span>
+        <span>静水压强 101 — 401 atm</span>
+        <span>恒定冷水温 3.8°C</span>
+      </div>
+      <article class="specimen-plate" data-zone="z3">
+        <div class="specimen-art">
+          <!-- Detailed Deep-Sea Black Seadevil Anglerfish -->
+          <svg viewBox="0 0 210 130" fill="none">
+            <defs>
+              <radialGradient id="lureGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#4af6dc" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#4af6dc" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="32" cy="40" r="22" fill="url(#lureGlow)"/>
+            <path d="M98 46 C76 14, 46 14, 34 38" stroke="#f5b041" stroke-width="1.6"/>
+            <circle cx="32" cy="40" r="4.5" fill="#eafffc"/>
+            <path d="M62 68 C74 36, 134 34, 164 64 L194 46 L186 72 L196 96 L164 80 C138 106, 82 108, 62 84 L88 76 Z" fill="rgba(74,246,220,0.1)" stroke="#4af6dc" stroke-width="1.5"/>
+            <path d="M68 68 L74 75 M76 70 L81 76 M84 72 L88 77 M68 84 L75 77 M78 83 L84 77" stroke="#eaf7ff" stroke-width="1.3"/>
+            <circle cx="90" cy="58" r="2.6" fill="#f5b041"/>
+          </svg>
+        </div>
+        <div>
+          <h3>黑魔鬼鮟鱇鱼</h3>
+          <span class="latin">MELANOCETUS JOHNSONII · 伏击深度 2,200M</span>
+          <p>头顶钓竿状发光器寄居着共生发光细菌，它几乎不消耗体力游动，只在漆黑中静待猎物被青色微光吸引靠近。</p>
+        </div>
+      </article>
+      <button type="button" class="sonar-cta" data-ping-target="z3">发射声纳探测 2,200m 生物信号</button>
+    </section>
+
+    <!-- Zone 4: Abyssopelagic -->
+    <section class="zone-section" id="z4">
+      <div class="zone-header">
+        <span class="depth-marker"></span>
+        <span class="zone-tag">ZONE 04 · ABYSSOPELAGIC · 4,000 — 6,000 M</span>
+        <h2>深渊带：缓慢下落的海洋雪平原</h2>
+      </div>
+      <p class="zone-desc">
+        深渊平原覆盖地球表面逾半数面积。食物极度匮乏，生命仰赖从数千米上方缓缓飘落的有机碎屑“海洋雪”，以及海底热液喷口孕育的无光化能合成生态。
+      </p>
+      <div class="physics-line">
+        <span>静水压强 401 — 601 atm</span>
+        <span>深层水温 2.1°C</span>
+        <span>海洋雪与热液硫化物生态</span>
+      </div>
+      <article class="specimen-plate is-flipped" data-zone="z4">
+        <div class="specimen-art">
+          <!-- Dumbo Octopus -->
+          <svg viewBox="0 0 200 130" fill="none">
+            <path d="M58 54 C30 34, 24 58, 54 66 M142 54 C170 34, 176 58, 146 66" fill="rgba(74,246,220,0.14)" stroke="#4af6dc" stroke-width="1.5"/>
+            <path d="M54 64 C56 26, 144 26, 146 64 C148 82, 162 96, 152 104 C138 112, 126 96, 114 106 C102 114, 98 96, 86 106 C74 114, 62 98, 48 104 C38 96, 52 82, 54 64 Z" fill="rgba(74,246,220,0.1)" stroke="#4af6dc" stroke-width="1.5"/>
+            <circle cx="82" cy="68" r="3.4" fill="#4af6dc"/>
+            <circle cx="118" cy="68" r="3.4" fill="#4af6dc"/>
+          </svg>
+        </div>
+        <div>
+          <h3>小飞象章鱼</h3>
+          <span class="latin">GRIMPOTEUTHIS · 漫游深度 4,800M</span>
+          <p>舍弃了耗能的墨囊，仅靠头部两侧如耳廓般的半透明鳍缓慢滑行，将基础代谢率压低至浅海章鱼的几分之一。</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- Zone 5: Hadal / Challenger Deep -->
+    <section class="zone-section" id="z5">
+      <div class="zone-header">
+        <span class="depth-marker" style="background:var(--sonar); box-shadow:0 0 16px var(--sonar);"></span>
+        <span class="zone-tag" style="color:var(--sonar);">ZONE 05 · HADAL TRENCH · 6,000 — 10,984 M</span>
+        <h2>挑战者深渊：地球最低点</h2>
+      </div>
+      <p class="zone-desc">
+        你已抵达马里亚纳海沟底部 10,984 米——把珠穆朗玛峰倒扣进来，峰顶距海面仍差两千余米。此刻静水压强高达 1,086 个大气压，相当于指甲盖上压着一辆轿车，却仍有生命在此静默游弋。
+      </p>
+      <div class="physics-line" style="border-color:rgba(245,176,65,0.35); color:#ffe6ba;">
+        <span>最大压强 1,086.4 atm</span>
+        <span>海床水温 1.8°C</span>
+        <span>高浓度 TMAO 渗透抗压机制</span>
+      </div>
+      <article class="specimen-plate" data-zone="z5">
+        <div class="specimen-art">
+          <!-- Translucent Mariana Snailfish -->
+          <svg viewBox="0 0 220 110" fill="none">
+            <path d="M22 54 C36 28, 78 24, 126 38 C158 46, 186 50, 206 54 C186 58, 158 64, 126 70 C78 82, 36 78, 22 54 Z" fill="rgba(245,176,65,0.14)" stroke="#f5b041" stroke-width="1.5"/>
+            <path d="M56 32 C94 18, 152 34, 202 54 M62 76 C98 88, 154 74, 202 54" stroke="rgba(245,176,65,0.45)" stroke-dasharray="3 2"/>
+            <ellipse cx="64" cy="54" rx="18" ry="10" fill="rgba(245,176,65,0.22)"/>
+            <circle cx="38" cy="48" r="2.6" fill="#f5b041"/>
+          </svg>
+        </div>
+        <div>
+          <h3>马里亚纳狮子鱼</h3>
+          <span class="latin">PSEUDOLIPARIS SWIREI · 最深鱼类记录 8,178M</span>
+          <p>半透明无鳞身躯与未完全闭合的软骨颅骨使其能够平衡极端水压，是脊椎动物突破深渊生理极限的奇迹。</p>
+        </div>
+      </article>
+      <button type="button" class="sonar-cta" data-ping-target="z5">向 10,984m 海沟底床发射声纳</button>
+
+      <footer class="trench-footer">
+        <span>THE PELAGIC DESCENT · 物理水压与光学吸收科普数字展</span>
+        <span><a href="../04-shiokaze/index.html">← 04 潮汐邮局</a> · <a href="../../index.html">总展厅</a> · <a href="../06-kama/index.html">06 窯・KAMA →</a></span>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('oceanCanvas');
+    const ctx = canvas.getContext('2d');
+    const depthReadout = document.getElementById('depthReadout');
+    const pressReadout = document.getElementById('pressReadout');
+    const tempReadout = document.getElementById('tempReadout');
+    const sonarBtn = document.getElementById('sonarBtn');
+    const lampBtn = document.getElementById('lampBtn');
+    const zoneLinks = document.querySelectorAll('.zone-link');
+    const mobileZoneSelect = document.getElementById('mobileZoneSelect');
+
+    const spEls = [
+      { d: document.getElementById('spR'), m: document.getElementById('mspR'), k: 18 },
+      { d: document.getElementById('spO'), m: document.getElementById('mspO'), k: 42 },
+      { d: document.getElementById('spY'), m: document.getElementById('mspY'), k: 80 },
+      { d: document.getElementById('spG'), m: document.getElementById('mspG'), k: 180 },
+      { d: document.getElementById('spB'), m: document.getElementById('mspB'), k: 460 }
+    ];
+
+    let width = 0, height = 0;
+    let currentDepth = 0;
+    let lampOn = true;
+    // Default lamp pointer placed naturally in mid-right water column so spotlight is immediately visible
+    let pointer = { x: window.innerWidth * 0.62, y: window.innerHeight * 0.48 };
+    let sonarRings = [];
+    let audioCtx = null;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const particles = Array.from({ length: 145 }, (_, i) => ({
+      x: Math.random() * 1920,
+      y: Math.random() * 1200,
+      r: i % 9 === 0 ? 3.2 : (0.9 + Math.random() * 2.0),
+      depthLayer: i % 3 === 0 ? 1.5 : 0.7,
+      vy: 0.14 + Math.random() * 0.42,
+      vx: (Math.random() - 0.5) * 0.22,
+      bio: i % 3 === 0,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    function computeDepthFromScroll() {
+      const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const frac = Math.min(1, Math.max(0, window.scrollY / maxS));
+      if (frac < 0.22) return Math.round((frac / 0.22) * 200);
+      if (frac < 0.45) return Math.round(200 + ((frac - 0.22) / 0.23) * 800);
+      if (frac < 0.72) return Math.round(1000 + ((frac - 0.45) / 0.27) * 3000);
+      return Math.round(4000 + ((frac - 0.72) / 0.28) * 6984);
+    }
+
+    function updateTelemetry() {
+      currentDepth = computeDepthFromScroll();
+      depthReadout.textContent = `${currentDepth.toLocaleString('en-US')} m`;
+      pressReadout.textContent = `${(1 + currentDepth / 10.12).toFixed(1)} atm`;
+      tempReadout.textContent = `${(1.8 + 24.6 * Math.exp(-currentDepth / 480)).toFixed(1)}°C`;
+
+      spEls.forEach((s) => {
+        const pct = Math.max(0, Math.exp(-currentDepth / s.k));
+        s.d.style.height = `${pct * 100}%`;
+        s.m.style.opacity = String(Math.max(0.08, pct));
+      });
+
+      const ids = ['#z1', '#z2', '#z3', '#z4', '#z5'];
+      let activeIdx = 0;
+      if (currentDepth >= 6000) activeIdx = 4;
+      else if (currentDepth >= 3200) activeIdx = 3;
+      else if (currentDepth >= 900) activeIdx = 2;
+      else if (currentDepth >= 180) activeIdx = 1;
+      zoneLinks.forEach((a, i) => a.classList.toggle('is-active', i === activeIdx));
+      mobileZoneSelect.value = ids[activeIdx];
+    }
+
+    mobileZoneSelect.addEventListener('change', () => {
+      const target = document.querySelector(mobileZoneSelect.value);
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    window.addEventListener('scroll', updateTelemetry, { passive: true });
+    window.addEventListener('pointermove', (e) => { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
+
+    function fireSonar(targetZone) {
+      sonarRings.push({ x: pointer.x, y: pointer.y, r: 10, alpha: 0.95 });
+      document.querySelectorAll('.specimen-plate').forEach((card) => {
+        if (!targetZone || card.dataset.zone === targetZone) {
+          card.classList.add('is-pinged');
+          setTimeout(() => card.classList.remove('is-pinged'), 2200);
+        }
+      });
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1320, now);
+        osc.frequency.exponentialRampToValueAtTime(1260, now + 0.9);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.18, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 1.15);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 1.2);
+      } catch (e) {}
+    }
+
+    sonarBtn.addEventListener('click', () => fireSonar());
+    document.querySelectorAll('[data-ping-target]').forEach((btn) => btn.addEventListener('click', () => fireSonar(btn.dataset.pingTarget)));
+    window.addEventListener('keydown', (e) => { if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); fireSonar(); } });
+
+    lampBtn.addEventListener('click', () => {
+      lampOn = !lampOn;
+      lampBtn.setAttribute('aria-pressed', String(lampOn));
+      lampBtn.classList.toggle('is-off', !lampOn);
+      lampBtn.textContent = lampOn ? '探照灯: ON' : '探照灯: OFF（荧光）';
+    });
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    function drawOcean(ts) {
+      const t = ts * 0.001;
+      const darkFrac = Math.min(1, currentDepth / 1150);
+      const bg = ctx.createLinearGradient(0, 0, 0, height);
+      bg.addColorStop(0, `rgb(${Math.round(lerp(11, 2, darkFrac))},${Math.round(lerp(122, 6, darkFrac))},${Math.round(lerp(168, 14, darkFrac))})`);
+      bg.addColorStop(1, `rgb(${Math.round(lerp(5, 1, darkFrac))},${Math.round(lerp(48, 3, darkFrac))},${Math.round(lerp(88, 8, darkFrac))})`);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, width, height);
+
+      // Softly feathered volumetric sunlit caustics near surface (zero hard-edged trapezoids)
+      if (currentDepth < 300) {
+        const sunAlpha = (1 - currentDepth / 300) * 0.22;
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        for (let i = 0; i < 6; i++) {
+          const cx = width * (0.12 + i * 0.17) + Math.sin(t * 0.45 + i * 1.1) * 38;
+          const rg = ctx.createRadialGradient(cx, -40, 10, cx + 40, height * 0.32, height * 0.62);
+          rg.addColorStop(0, `rgba(175,242,255,${sunAlpha})`);
+          rg.addColorStop(0.5, `rgba(92,202,235,${sunAlpha * 0.35})`);
+          rg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = rg;
+          ctx.fillRect(0, 0, width, height);
+        }
+        ctx.restore();
+      }
+
+      // Smooth feathered volumetric submersible searchlight beam + radial pool (zero hard polygon edge)
+      if (lampOn && currentDepth > 120) {
+        const lampStrength = Math.min(0.42, 0.14 + (currentDepth - 120) / 1100);
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.filter = 'blur(26px)';
+        const beam = ctx.createLinearGradient(0, height * 0.15, pointer.x + 160, pointer.y + 80);
+        beam.addColorStop(0, `rgba(140,235,255,${lampStrength * 0.16})`);
+        beam.addColorStop(0.62, `rgba(175,245,255,${lampStrength * 0.38})`);
+        beam.addColorStop(1, 'rgba(175,245,255,0)');
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(-40, height * 0.08);
+        ctx.lineTo(pointer.x + 170, pointer.y - 120);
+        ctx.lineTo(pointer.x - 100, pointer.y + 170);
+        ctx.lineTo(-40, height * 0.26);
+        ctx.closePath();
+        ctx.fill();
+        ctx.filter = 'none';
+
+        const cone = ctx.createRadialGradient(pointer.x, pointer.y, 16, pointer.x, pointer.y, 290);
+        cone.addColorStop(0, `rgba(195,248,255,${lampStrength})`);
+        cone.addColorStop(0.45, `rgba(74,218,242,${lampStrength * 0.40})`);
+        cone.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = cone;
+        ctx.fillRect(0, 0, width, height);
+        ctx.restore();
+      }
+
+      // Multi-depth marine snow & bioluminescent plankton
+      particles.forEach((p) => {
+        p.y += p.vy * p.depthLayer;
+        p.x += p.vx + Math.sin(t + p.phase) * 0.16;
+        if (p.y > height) p.y = 0;
+        if (p.x > width) p.x = 0;
+        if (p.x < 0) p.x = width;
+
+        const dMouse = Math.hypot(p.x - pointer.x, p.y - pointer.y);
+        const lit = lampOn && dMouse < 260 ? (1 - dMouse / 260) * 0.85 : 0;
+        if (p.bio && currentDepth > 180) {
+          const pulse = (0.42 + 0.58 * Math.sin(t * 2.2 + p.phase)) * (lampOn ? 0.62 : 1.0);
+          ctx.fillStyle = `rgba(74,246,220,${Math.min(1, pulse + lit * 0.35)})`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (lampOn ? 1.15 : 1.65), 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = `rgba(215,238,255,${0.12 + lit * 0.52})`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+
+      for (let i = sonarRings.length - 1; i >= 0; i--) {
+        const ring = sonarRings[i];
+        ring.r += 7;
+        ring.alpha *= 0.965;
+        ctx.strokeStyle = `rgba(74,246,220,${ring.alpha})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2); ctx.stroke();
+        if (ring.alpha < 0.02) sonarRings.splice(i, 1);
+      }
+
+      requestAnimationFrame(drawOcean);
+    }
+
+    updateTelemetry();
+    requestAnimationFrame(drawOcean);
+  </script>
+</body>
+</html>

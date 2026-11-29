@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>潮汐邮局 1998 — SHIOKAZE POST 独立视觉小说专题站</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@300;400;600;700&family=Shippori+Mincho:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Sun-bleached coastal salt-paper & cyanotype Prussian navy (distinct from 06 Kama clay) */
+    :root {
+      --salt: #f7fafc;
+      --seaglass: #e6eff6;
+      --sea: #1f5c99;
+      --indigo: #122c49;
+      --post-red: #c9442b;
+      --ink: #1a2736;
+      --muted: #4b5d73;
+      --rule: #c5d6e6;
+      --scene-filter: saturate(1.06) brightness(1);
+      --scene-tint: rgba(20, 58, 102, 0.08);
+    }
+
+    body[data-tide="dusk"] {
+      --scene-filter: sepia(0.30) saturate(1.32) hue-rotate(-14deg) brightness(0.90);
+      --scene-tint: rgba(201, 68, 43, 0.25);
+    }
+
+    body[data-tide="night"] {
+      --scene-filter: brightness(0.52) contrast(1.14) saturate(0.86) hue-rotate(14deg);
+      --scene-tint: rgba(12, 28, 56, 0.50);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--salt);
+      color: var(--ink);
+      font-family: 'Noto Serif SC', 'Shippori Mincho', serif;
+      line-height: 1.75;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--post-red); outline-offset: 2px; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    /* Hero Cinema Frame — Vertical plaque placed in upper-right clear sky, unobstructed red postbox below */
+    .cinema-hero {
+      position: relative;
+      min-height: 92vh;
+      max-height: 960px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      overflow: hidden;
+      background: var(--indigo);
+      color: #ffffff;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: url('../../public/assets/shiokaze-bg.jpg') center 52%/cover no-repeat;
+      filter: var(--scene-filter);
+      transition: filter 0.7s ease;
+    }
+
+    /* Deep Prussian sea-scrim guaranteeing >= 7:1 text contrast over sunlit stones */
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to top, rgba(10, 26, 48, 0.90) 0%, rgba(10, 26, 48, 0.58) 32%, rgba(10, 26, 48, 0.08) 64%, rgba(10, 26, 48, 0.34) 100%),
+        var(--scene-tint);
+      transition: background 0.7s ease;
+    }
+
+    /* Minimal coastal corner postal index — no generic full-width SaaS navbar */
+    .postal-corner {
+      position: relative;
+      z-index: 4;
+      padding: 18px clamp(18px, 4vw, 48px) 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .airmail-rail {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      background: rgba(14, 34, 58, 0.62);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-top: 3px solid var(--post-red);
+      padding: 7px 14px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+    }
+
+    .airmail-rail a { color: rgba(255, 255, 255, 0.88); transition: color 0.15s; white-space: nowrap; }
+    .airmail-rail a:hover { color: #ffd499; }
+    .rail-sep { opacity: 0.38; }
+
+    /* Tactile Japanese vertical title slip floating cleanly in upper-right blue sky */
+    .vertical-slip {
+      position: relative;
+      background: #faf6ec;
+      color: var(--indigo);
+      padding: 20px 18px 22px;
+      border: 1px solid #d6ccba;
+      box-shadow: 0 18px 40px rgba(10, 24, 46, 0.38);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      flex-shrink: 0;
+    }
+    .vertical-slip::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(18, 44, 73, 0.18);
+      pointer-events: none;
+    }
+
+    .v-title {
+      writing-mode: vertical-rl;
+      margin: 0;
+      font-family: 'Shippori Mincho', 'Noto Serif SC', serif;
+      font-size: clamp(28px, 3.2vw, 44px);
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      line-height: 1.08;
+    }
+
+    .v-sub {
+      writing-mode: vertical-rl;
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      color: var(--muted);
+      padding-top: 6px;
+    }
+
+    .hanko {
+      width: 26px;
+      height: 26px;
+      border: 1.5px solid var(--post-red);
+      color: var(--post-red);
+      font-size: 10px;
+      display: grid;
+      place-items: center;
+      line-height: 1;
+      font-weight: 700;
+      align-self: flex-end;
+      transform: rotate(-3deg);
+    }
+
+    .slip-cancel {
+      position: absolute;
+      left: auto;
+      right: -20px;
+      bottom: -24px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(201, 68, 43, 0.68);
+      color: rgba(201, 68, 43, 0.82);
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8px;
+      text-align: center;
+      line-height: 1.25;
+      transform: rotate(-14deg);
+      background: rgba(250, 246, 236, 0.72);
+      pointer-events: none;
+    }
+
+    .hero-bottom {
+      position: relative;
+      z-index: 3;
+      padding: 0 clamp(18px, 4vw, 56px) 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 16px;
+      max-width: 600px;
+    }
+
+    .hero-kicker {
+      font-family: 'Shippori Mincho', serif;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      color: #ffd9a8;
+    }
+
+    .hero-copy {
+      margin: 0;
+      font-size: clamp(14px, 1.35vw, 16px);
+      color: rgba(255, 255, 255, 0.96);
+      line-height: 1.8;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    /* Postal airmail luggage-tag CTA (not flat Bootstrap rectangle) */
+    .postal-ticket {
+      background: var(--post-red);
+      color: #fffdf8;
+      border: none;
+      padding: 11px 22px;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+      padding-right: 28px;
+      transition: background 0.2s;
+    }
+    .postal-ticket:hover { background: #a8341e; }
+
+    .sound-btn {
+      background: rgba(18, 44, 73, 0.72);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      padding: 10px 16px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .sound-btn.is-on { background: var(--sea); border-color: #9dd0ff; }
+
+    /* Tide Clock Bar */
+    .tide-bar {
+      position: relative;
+      z-index: 4;
+      background: rgba(12, 30, 52, 0.88);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 10px clamp(18px, 4vw, 52px);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .tide-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .tide-btn {
+      background: transparent;
+      color: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      padding: 5px 11px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tide-btn.is-active { background: var(--salt); color: var(--indigo); border-color: var(--salt); font-weight: 600; }
+
+    /* Airmail red/blue decorative barber stripe separating sea-hero and stationery body */
+    .airmail-stripe {
+      height: 6px;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--post-red) 0 12px,
+        var(--salt) 12px 20px,
+        var(--sea) 20px 32px,
+        var(--salt) 32px 40px
+      );
+    }
+
+    /* Section 1: Playable Visual Novel Prologue Theater with Live Atmospheric Canvas */
+    .theater-section {
+      padding: clamp(40px, 5.5vw, 76px) clamp(18px, 4vw, 52px);
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .sec-stamp {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--post-red);
+      letter-spacing: 0.1em;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(23px, 2.8vw, 32px);
+      font-weight: 600;
+      color: var(--indigo);
+    }
+
+    .vn-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 450px;
+      background: #10243b;
+      border: 6px solid #ffffff;
+      box-shadow: 0 22px 54px rgba(18, 44, 73, 0.18), 0 0 0 1px var(--rule);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Close-up focal framing zoomed toward causeway & postbox instead of identical raw hero repeat */
+    .vn-bg {
+      position: absolute;
+      inset: -4%;
+      background: url('../../public/assets/shiokaze-bg.jpg') 66% 58%/128% no-repeat;
+      filter: var(--scene-filter);
+      transition: filter 0.7s ease, background-position 1.2s ease;
+    }
+    .vn-stage[data-scene="window"] .vn-bg {
+      background-position: 24% 48%;
+    }
+
+    /* Live shimmering sea sparkles & sunlit summer dust motes */
+    #vnAtmosCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .vn-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: linear-gradient(to top, rgba(12, 28, 50, 0.82) 0%, rgba(12, 28, 50, 0.08) 46%, rgba(12, 28, 50, 0.28) 100%);
+      pointer-events: none;
+    }
+
+    .vn-topbar {
+      position: relative;
+      z-index: 4;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      font-size: 12px;
+    }
+
+    .vn-chip {
+      background: rgba(18, 44, 73, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 4px 10px;
+    }
+
+    .vn-mini-btn {
+      background: rgba(18, 44, 73, 0.78);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 4px 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .vn-mini-btn:hover { background: var(--post-red); }
+
+    .vn-portrait-card {
+      position: absolute;
+      right: clamp(18px, 4.5%, 56px);
+      bottom: 126px;
+      width: clamp(150px, 23%, 238px);
+      aspect-ratio: 3 / 4;
+      border: 4px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 18px 36px rgba(10, 22, 42, 0.45);
+      overflow: hidden;
+      z-index: 3;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .vn-portrait-card.is-visible { opacity: 1; transform: translateY(0); }
+    .vn-portrait-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .vn-choices {
+      position: relative;
+      z-index: 6;
+      margin: auto auto 14px;
+      width: min(560px, 90%);
+      display: grid;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      background: rgba(247, 250, 252, 0.96);
+      color: var(--indigo);
+      border: 1.5px solid var(--indigo);
+      border-left: 5px solid var(--post-red);
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(10, 22, 42, 0.35);
+      transition: background 0.18s, color 0.18s, transform 0.18s;
+    }
+    .choice-btn:hover { background: var(--indigo); color: #fff; transform: translateX(4px); }
+
+    /* Compact Japanese letter-ruled translucent stationery dialogue box */
+    .vn-dialogue {
+      position: relative;
+      z-index: 5;
+      margin: 0 16px 16px;
+      background: rgba(247, 250, 252, 0.94);
+      border: 1.5px solid var(--indigo);
+      padding: 14px 20px 12px;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .vn-head-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .vn-speaker {
+      display: inline-block;
+      background: var(--indigo);
+      color: #fff;
+      padding: 1px 11px;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+    }
+    .vn-speaker.is-aoi { background: var(--sea); }
+    .vn-speaker.is-narration { background: var(--post-red); }
+
+    .vn-text {
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 28px;
+      min-height: 56px;
+      background-image: repeating-linear-gradient(to bottom, transparent 0 27px, rgba(31, 92, 153, 0.16) 27px 28px);
+      background-position: 0 2px;
+    }
+
+    .vn-next-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--post-red);
+    }
+
+    .vn-stage.ui-hidden .vn-dialogue,
+    .vn-stage.ui-hidden .vn-choices,
+    .vn-stage.ui-hidden .vn-portrait-card { opacity: 0; pointer-events: none; }
+
+    /* Section 2: Character & Cyanotype Salt-Paper Letters Box */
+    .letters-section {
+      background: var(--seaglass);
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      padding: clamp(44px, 5.5vw, 76px) clamp(18px, 4vw, 52px);
+    }
+
+    .letters-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(250px, 0.8fr) minmax(0, 1.2fr);
+      gap: clamp(22px, 4vw, 48px);
+      align-items: start;
+    }
+
+    .char-folio {
+      background: #ffffff;
+      border: 1px solid var(--rule);
+      padding: 16px;
+    }
+    .char-folio img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; margin-bottom: 14px; }
+    .char-name { font-size: 21px; font-weight: 700; color: var(--indigo); margin: 0 0 4px; }
+    .char-role { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--post-red); margin-bottom: 10px; display: block; }
+
+    .envelope-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .env-btn {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--rule);
+      padding: 11px 12px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .env-btn.is-active {
+      border: 1.5px solid var(--indigo);
+      border-top: 3px solid var(--post-red);
+      background: #ffffff;
+    }
+
+    .letter-sheet {
+      background: #ffffff;
+      border: 1px solid var(--rule);
+      padding: clamp(22px, 3vw, 34px);
+      background-image: repeating-linear-gradient(to bottom, transparent 0 33px, rgba(31, 92, 153, 0.13) 33px 34px);
+      min-height: 310px;
+    }
+
+    .letter-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; gap: 12px; }
+
+    .postmark-seal {
+      width: 78px; height: 78px; border-radius: 50%;
+      border: 2px solid var(--post-red);
+      color: var(--post-red);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 10px; line-height: 1.25;
+      transform: rotate(-12deg);
+      opacity: 0.22;
+      transition: opacity 0.35s, transform 0.35s;
+      flex-shrink: 0;
+    }
+    .postmark-seal.is-stamped { opacity: 0.94; transform: rotate(-7deg) scale(1.04); }
+
+    .letter-body { margin: 0 0 22px; font-size: 15px; line-height: 34px; }
+
+    /* Section 3: 7-Day Tide Chronicle */
+    .chapters-section {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: clamp(44px, 5.5vw, 76px) clamp(18px, 4vw, 52px);
+    }
+
+    .chapter-rail {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .day-col {
+      background: #ffffff;
+      border: 1px solid var(--rule);
+      border-top: 3px solid var(--sea);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .day-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--sea); }
+    .day-title { font-size: 15px; font-weight: 700; color: var(--indigo); }
+    .day-tide { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--post-red); }
+    .day-desc { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.55; }
+
+    footer {
+      border-top: 1px solid var(--rule);
+      background: var(--seaglass);
+      padding: 20px clamp(18px, 4vw, 52px);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 1024px) {
+      /* Preserve the wooden post office in frame on tablet */
+      .hero-bg { background-position: 26% 52%; }
+      .letters-inner { grid-template-columns: 1fr; }
+      .chapter-rail { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 680px) {
+      /* Frame post office cleanly in upper viewport & ensure Tide Bar fits above mobile fold */
+      .cinema-hero { min-height: 830px; max-height: none; }
+      .hero-bg { background-position: 22% 38%; }
+      .postal-corner { flex-direction: column; align-items: stretch; gap: 12px; }
+      .airmail-rail { justify-content: space-between; gap: 8px; padding: 6px 10px; font-size: 11px; }
+      .rail-sep { display: none; }
+      .hero-kicker { font-size: 11.5px; letter-spacing: 0.08em; text-shadow: 0 1px 6px rgba(10, 24, 46, 0.78); }
+      .vertical-slip { align-self: flex-end; padding: 14px 12px; }
+      .v-title { font-size: 26px; }
+      .slip-cancel { display: none; }
+      .vn-stage { aspect-ratio: auto; min-height: 510px; }
+      .vn-portrait-card { width: 132px; bottom: 158px; right: 14px; }
+      .envelope-tabs { grid-template-columns: 1fr; }
+      .chapter-rail { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-tide="afternoon">
+  <header class="cinema-hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="hero-scrim" aria-hidden="true"></div>
+
+    <div class="postal-corner">
+      <nav class="airmail-rail" aria-label="邮局章节索引">
+        <a href="#theater">序章试玩</a>
+        <span class="rail-sep">/</span>
+        <a href="#letters">未寄之信</a>
+        <span class="rail-sep">/</span>
+        <a href="#chapters">七日潮汐</a>
+        <span class="rail-sep">/</span>
+        <a href="../../index.html">← 总展厅</a>
+      </nav>
+
+      <div class="vertical-slip">
+        <span class="v-sub">一九九八年八月・瀬戸内海</span>
+        <h1 class="v-title">潮汐邮局</h1>
+        <span class="hanko" aria-hidden="true">白<br/>鷺</span>
+        <span class="slip-cancel" aria-hidden="true">瀬戸内<br/>98.8.14<br/>白鷺岬</span>
+      </div>
+    </div>
+
+    <div class="hero-bottom">
+      <span class="hero-kicker">1998 盛夏 · 瀬戸内海白鷺岬 · 独立视觉小说</span>
+      <p class="hero-copy">
+        只有在每月大潮退去时，石堤才会浮出海面，连通那座即将撤销的木造旧邮局。在最后的七天潮汐周期里，一位实习邮差与手捧未寄信件的少女相遇，打捞起十年前夜航渡轮的回声。
+      </p>
+      <div class="hero-actions">
+        <a href="#theater" class="postal-ticket">拆封序章试玩（多分支）</a>
+        <button type="button" class="sound-btn" id="ambientBtn" aria-pressed="false">海浪与蝉鸣音景：关</button>
+      </div>
+    </div>
+
+    <div class="tide-bar">
+      <span class="mono" id="tideReadout">TIDE -0.42m · 14:20 石堤显露（可步行渡海）</span>
+      <div class="tide-tabs" role="group" aria-label="切换潮汐时刻光影">
+        <button type="button" class="tide-btn is-active" data-tide-set="afternoon">14:20 晴夏</button>
+        <button type="button" class="tide-btn" data-tide-set="dusk">18:10 暮潮</button>
+        <button type="button" class="tide-btn" data-tide-set="night">21:40 满潮</button>
+      </div>
+    </div>
+  </header>
+  <div class="airmail-stripe" aria-hidden="true"></div>
+
+  <main>
+    <section class="theater-section" id="theater">
+      <div class="sec-head">
+        <div>
+          <span class="sec-stamp">POSTMARK 01 · PLAYABLE PROLOGUE</span>
+          <h2>退潮时的红色邮筒</h2>
+        </div>
+        <span class="mono" style="font-size:11px; color:var(--muted);">点击便签框或按空格推进 · 分支将改变潮汐时刻与解锁邮戳</span>
+      </div>
+
+      <div class="vn-stage" id="vnStage" data-scene="postbox">
+        <div class="vn-bg" aria-hidden="true"></div>
+        <canvas id="vnAtmosCanvas" width="960" height="540" aria-hidden="true"></canvas>
+        <div class="vn-vignette" aria-hidden="true"></div>
+
+        <div class="vn-topbar">
+          <span class="vn-chip mono" id="vnChapterChip">DAY 01 · 14:28 · 白鹭岬石堤</span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="vn-mini-btn" id="hideUiBtn">隐藏框</button>
+            <button type="button" class="vn-mini-btn" id="restartVnBtn">重玩序章</button>
+          </div>
+        </div>
+
+        <div class="vn-portrait-card" id="vnPortrait">
+          <img src="../../public/assets/shiokaze-aoi.jpg" alt="水濑葵站在海边邮局窗边手捧牛皮纸信封" />
+        </div>
+
+        <div class="vn-choices" id="vnChoices"></div>
+
+        <div class="vn-dialogue" id="vnDialogue" role="button" tabindex="0" aria-label="推进对话">
+          <div class="vn-head-line">
+            <span class="vn-speaker is-narration" id="vnSpeaker">旁白</span>
+            <span class="vn-next-hint" id="vnNextHint">CLICK / SPACE ▼</span>
+          </div>
+          <p class="vn-text" id="vnText"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="letters-section" id="letters">
+      <div class="letters-inner">
+        <article class="char-folio">
+          <img src="../../public/assets/shiokaze-aoi.jpg" alt="女主角水濑葵原画立绘" />
+          <h3 class="char-name">水濑 葵（Minase Aoi）</h3>
+          <span class="char-role">19 岁 · 携带 1988 年未寄出信封的访客</span>
+          <p style="margin:0; font-size:14px; color:var(--muted);">
+            趁着大潮退去独自走过石堤的少女。她怀里抱着一沓贴着昭和六十三年旧邮票的牛皮纸信封，收件地址写着早已停航的“白鹭号夜渡船”。
+          </p>
+        </article>
+
+        <div>
+          <div class="sec-head" style="margin-bottom:16px;">
+            <div>
+              <span class="sec-stamp">POSTMARK 02 · UNDELIVERED LETTERS</span>
+              <h2>未寄之信阅览匣</h2>
+            </div>
+            <span class="mono" style="font-size:11px; color:var(--muted);" id="stampCounter">已加盖白鹭岬消印：0 / 3</span>
+          </div>
+
+          <div class="envelope-tabs" role="tablist" aria-label="选择信件">
+            <button type="button" class="env-btn is-active" data-letter="0">
+              <div class="mono" style="font-size:10px; color:var(--post-red);">LETTER 01</div>
+              <div style="font-weight:700; font-size:14px;">给十年后的白鹭号</div>
+            </button>
+            <button type="button" class="env-btn" data-letter="1">
+              <div class="mono" style="font-size:10px; color:var(--sea);">LETTER 02</div>
+              <div style="font-weight:700; font-size:14px;">老邮差守屋的交接簿</div>
+            </button>
+            <button type="button" class="env-btn" data-letter="2">
+              <div class="mono" style="font-size:10px; color:var(--indigo);">LETTER 03</div>
+              <div style="font-weight:700; font-size:14px;">八月十四日停航手记</div>
+            </button>
+          </div>
+
+          <article class="letter-sheet">
+            <div class="letter-header">
+              <div>
+                <h3 style="margin:0 0 4px; color:var(--indigo);" id="letterTitle"></h3>
+                <span class="mono" style="font-size:11px; color:var(--muted);" id="letterMeta"></span>
+              </div>
+              <div class="postmark-seal" id="postmarkSeal">
+                <span>白鹭岬</span>
+                <span class="mono">98.8.14</span>
+                <span>消印済</span>
+              </div>
+            </div>
+            <p class="letter-body" id="letterBody"></p>
+            <button type="button" class="postal-ticket" id="stampBtn">加盖「白鹭岬」朱红邮戳</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapters-section" id="chapters">
+      <div class="sec-head">
+        <div>
+          <span class="sec-stamp">POSTMARK 03 · SEVEN-DAY TIDE CHRONICLE</span>
+          <h2>七日大潮章回一览</h2>
+        </div>
+        <span class="mono" style="font-size:11px; color:var(--muted);">全篇预计游玩时长 4.5 小时 · 原创多结局叙事企划</span>
+      </div>
+      <div class="chapter-rail">
+        <div class="day-col"><span class="day-num">DAY 01</span><span class="day-title">石堤浮现</span><span class="day-tide">最低潮 -0.42m</span><p class="day-desc">踏上潮湿的玄武岩石堤，接手即将撤销的无人岬木造邮局。</p></div>
+        <div class="day-col"><span class="day-num">DAY 02</span><span class="day-title">旧票与盐风</span><span class="day-tide">最低潮 -0.35m</span><p class="day-desc">在邮筒底层发现一封墨水微晕、邮戳停留在 1988 年的信。</p></div>
+        <div class="day-col"><span class="day-num">DAY 03</span><span class="day-title">渡轮汽笛</span><span class="day-tide">最低潮 -0.21m</span><p class="day-desc">暴雨将至的黄昏，远海雾中传来早已拆解的夜航渡轮长鸣。</p></div>
+        <div class="day-col"><span class="day-num">DAY 04</span><span class="day-title">停摆电波钟</span><span class="day-tide">中潮 +0.08m</span><p class="day-desc">石堤仅露出半小时，葵第一次道出写信人的真实姓名。</p></div>
+        <div class="day-col"><span class="day-num">DAY 05</span><span class="day-title">灯塔回信</span><span class="day-tide">涨潮 +0.26m</span><p class="day-desc">在阁楼的旧邮袋里，找到另一半从未投递的港口回执。</p></div>
+        <div class="day-col"><span class="day-num">DAY 06</span><span class="day-title">夏末烟火</span><span class="day-tide">大潮前夜</span><p class="day-desc">对岸渔港升起盂兰盆节花火，二人决定在满潮前封存邮局。</p></div>
+        <div class="day-col"><span class="day-num">DAY 07</span><span class="day-title">最后退潮</span><span class="day-tide">满潮封路</span><p class="day-desc">所有未寄之信各自归位，海水漫过石堤，夏天画下句点。</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>潮汐邮局 1998 · SHIOKAZE POST（原创独立视觉小说概念企划）</span>
+    <span><a href="../03-helios/index.html">← 03 HELIOS-IV</a> · <a href="../../index.html">总展厅</a> · <a href="../05-pelagic/index.html">05 深渊分层 →</a></span>
+  </footer>
+
+  <script>
+    const TIDE_INFO = {
+      afternoon: 'TIDE -0.42m · 14:20 石堤显露（可步行渡海）',
+      dusk: 'TIDE +0.18m · 18:10 暮潮渐涨（石堤半浸于琥珀夕阳）',
+      night: 'TIDE +1.12m · 21:40 满潮隔海（邮局化为海上孤灯）'
+    };
+    const tideReadout = document.getElementById('tideReadout');
+    document.querySelectorAll('[data-tide-set]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.tideSet;
+        document.body.setAttribute('data-tide', mode);
+        tideReadout.textContent = TIDE_INFO[mode];
+        document.querySelectorAll('[data-tide-set]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      });
+    });
+
+    // Live VN Stage Atmosphere Canvas (drifting sunlit dust motes + sea surface glint)
+    const atmos = document.getElementById('vnAtmosCanvas');
+    const actx = atmos.getContext('2d');
+    const motes = Array.from({ length: 36 }, (_, i) => ({
+      x: (i * 97) % 960,
+      y: (i * 61) % 420,
+      r: 1.2 + (i % 3) * 0.9,
+      vx: 0.22 + (i % 4) * 0.08,
+      vy: -0.14 - (i % 3) * 0.05,
+      p: i * 0.7
+    }));
+    function drawAtmos(ts) {
+      const t = ts * 0.001;
+      const w = atmos.width, h = atmos.height;
+      actx.clearRect(0, 0, w, h);
+      const tide = document.body.getAttribute('data-tide');
+      const col = tide === 'dusk' ? '255,214,158' : tide === 'night' ? '168,216,255' : '255,252,235';
+      motes.forEach((m) => {
+        m.x = (m.x + m.vx) % w;
+        m.y = (m.y + m.vy + h) % h;
+        const a = 0.2 + 0.45 * (0.5 + 0.5 * Math.sin(t * 1.8 + m.p));
+        actx.fillStyle = `rgba(${col},${a})`;
+        actx.beginPath(); actx.arc(m.x, m.y, m.r, 0, Math.PI * 2); actx.fill();
+      });
+      // Sea shimmer sparkles in mid-lower band
+      for (let i = 0; i < 12; i++) {
+        const sx = 90 + ((i * 83 + t * 18) % 660);
+        const sy = 310 + (i % 4) * 20;
+        const sa = Math.max(0, Math.sin(t * 2.6 + i * 1.3)) * 0.55;
+        actx.fillStyle = `rgba(${col},${sa})`;
+        actx.fillRect(sx, sy, 22, 1.6);
+      }
+      requestAnimationFrame(drawAtmos);
+    }
+    requestAnimationFrame(drawAtmos);
+
+    // Web Audio Ocean Waves & Cicada Ambience
+    const ambientBtn = document.getElementById('ambientBtn');
+    let audioCtx = null, masterGain = null, ambientOn = false;
+    ambientBtn.addEventListener('click', () => {
+      if (!ambientOn) {
+        try {
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            masterGain = audioCtx.createGain(); masterGain.gain.value = 0; masterGain.connect(audioCtx.destination);
+            const bufSize = audioCtx.sampleRate * 3;
+            const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+            const data = buf.getChannelData(0);
+            let lastOut = 0;
+            for (let i = 0; i < bufSize; i++) {
+              const white = Math.random() * 2 - 1;
+              data[i] = (lastOut + 0.03 * white) / 1.03;
+              lastOut = data[i]; data[i] *= 2.4;
+            }
+            const surf = audioCtx.createBufferSource(); surf.buffer = buf; surf.loop = true;
+            const sf = audioCtx.createBiquadFilter(); sf.type = 'lowpass'; sf.frequency.value = 340;
+            const lfo = audioCtx.createOscillator(), lg = audioCtx.createGain();
+            lfo.frequency.value = 0.14; lg.gain.value = 210;
+            lfo.connect(lg); lg.connect(sf.frequency); lfo.start();
+            surf.connect(sf); sf.connect(masterGain); surf.start();
+
+            const cicada = audioCtx.createOscillator(), cg = audioCtx.createGain();
+            cicada.type = 'sine'; cicada.frequency.value = 4350; cg.gain.value = 0.008;
+            cicada.connect(cg); cg.connect(masterGain); cicada.start();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          masterGain.gain.linearRampToValueAtTime(0.28, audioCtx.currentTime + 1.1);
+          ambientOn = true;
+          ambientBtn.classList.add('is-on');
+          ambientBtn.setAttribute('aria-pressed', 'true');
+          ambientBtn.textContent = '海浪与蝉鸣音景：开';
+        } catch (e) {}
+      } else {
+        if (masterGain && audioCtx) masterGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5);
+        ambientOn = false;
+        ambientBtn.classList.remove('is-on');
+        ambientBtn.setAttribute('aria-pressed', 'false');
+        ambientBtn.textContent = '海浪与蝉鸣音景：关';
+      }
+    });
+
+    // Playable Visual Novel Engine
+    const SCRIPT = {
+      start: {
+        speaker: '旁白', style: 'is-narration', showAoi: false, tide: 'afternoon', scene: 'postbox', chip: 'DAY 01 · 14:28 · 白鹭岬石堤',
+        text: '下午两点二十分，大潮退到石堤脚下。空气里浮着晒干的海盐味，旧木造邮局门前那只生了锈的红色邮筒，在烈日下显得格外安静。',
+        next: 's2'
+      },
+      s2: {
+        speaker: '旁白', style: 'is-narration', showAoi: true, tide: 'afternoon', scene: 'window', chip: 'DAY 01 · 14:31 · 邮局木窗边',
+        text: '推开吱呀作响的木门时，窗边已经站着一位穿藏青水手领白衬衫的女孩。海风吹起她的短发，她怀里紧紧抱着一封系着细麻绳的牛皮纸信。',
+        next: 's3'
+      },
+      s3: {
+        speaker: '水濑 葵', style: 'is-aoi', showAoi: true, tide: 'afternoon', scene: 'window', chip: 'DAY 01 · 14:32 · 邮局木窗边',
+        text: '“请问……这里就是下周要撤销的白鹭岬分所吗？我想寄一封信，不过收件人留下的地址，已经在十年前的海图上消失了。”',
+        choices: [
+          { label: '接过信封，仔细查看上面的昭和旧邮票', target: 'branchA' },
+          { label: '先为她倒一杯凉麦茶，问她为什么偏偏选今天来', target: 'branchB' }
+        ]
+      },
+      branchA: {
+        speaker: '我（实习邮差）', style: '', showAoi: true, tide: 'dusk', scene: 'window', chip: 'DAY 01 · 17:50 · 柜台旧印台',
+        text: '信封右上角贴着昭和六十三年发行的蓝鲸纪念邮票，收件栏工整地写着“白鹭号夜渡船 · 三等舱”。不知不觉间，夕阳已经把窗外的潮水染成了琥珀色。',
+        next: 'branchA2'
+      },
+      branchA2: {
+        speaker: '水濑 葵', style: 'is-aoi', showAoi: true, tide: 'dusk', scene: 'postbox', chip: 'DAY 01 · 18:10 · 琥珀暮潮',
+        text: '“只要盖上这里的消印，哪怕轮船不会靠岸，至少证明这封信来过海边吧？谢谢你愿意认真看它的地址。明天退潮时，我还会再来。”',
+        next: 'endA'
+      },
+      endA: {
+        speaker: '序章完 · 邮戳线解锁', style: 'is-narration', showAoi: true, tide: 'dusk', scene: 'postbox', chip: 'PROLOGUE CLEAR · ROUTE A',
+        text: '【序章试玩达成：记录者之印】你在夕阳中为第一封未寄之信留下了白鹭岬消印。前往下方「未寄之信阅览匣」亲手盖章，或点击右上角重玩另一分支。',
+        next: null
+      },
+      branchB: {
+        speaker: '水濑 葵', style: 'is-aoi', showAoi: true, tide: 'night', scene: 'window', chip: 'DAY 01 · 20:45 · 满潮孤灯',
+        text: '她接过玻璃杯，指尖微微发凉。“因为听说下一次满潮把石堤淹没之前，这间邮局就会永远锁上门。我不想把十年前没说完的话，一直带到新世纪。”',
+        next: 'branchB2'
+      },
+      branchB2: {
+        speaker: '旁白', style: 'is-narration', showAoi: true, tide: 'night', scene: 'postbox', chip: 'DAY 01 · 21:40 · 蓝夜满潮',
+        text: '窗外的海浪声渐渐逼近石阶，满潮的蓝夜将小小的木造邮局围成了一座浮在星光里的岛。七天的潮汐故事，就此拉开序幕。',
+        next: 'endB'
+      },
+      endB: {
+        speaker: '序章完 · 潮汐线解锁', style: 'is-narration', showAoi: true, tide: 'night', scene: 'postbox', chip: 'PROLOGUE CLEAR · ROUTE B',
+        text: '【序章试玩达成：满潮守灯人】你听见了她未曾向他人提起的秘密。前往下方「未寄之信阅览匣」可继续阅读三封馆藏信件，或点击右上角重玩。',
+        next: null
+      }
+    };
+
+    const vnStage = document.getElementById('vnStage');
+    const vnPortrait = document.getElementById('vnPortrait');
+    const vnSpeaker = document.getElementById('vnSpeaker');
+    const vnText = document.getElementById('vnText');
+    const vnChoices = document.getElementById('vnChoices');
+    const vnChapterChip = document.getElementById('vnChapterChip');
+    const vnNextHint = document.getElementById('vnNextHint');
+    const vnDialogue = document.getElementById('vnDialogue');
+
+    let curNodeKey = 'start', typingTimer = null, isTyping = false, fullLine = '';
+
+    function renderNode(key) {
+      curNodeKey = key;
+      const node = SCRIPT[key];
+      vnSpeaker.textContent = node.speaker;
+      vnSpeaker.className = `vn-speaker ${node.style}`;
+      vnChapterChip.textContent = node.chip;
+      vnStage.setAttribute('data-scene', node.scene || 'postbox');
+      vnPortrait.classList.toggle('is-visible', !!node.showAoi);
+
+      if (node.tide) {
+        document.body.setAttribute('data-tide', node.tide);
+        tideReadout.textContent = TIDE_INFO[node.tide];
+        document.querySelectorAll('[data-tide-set]').forEach((b) => b.classList.toggle('is-active', b.dataset.tideSet === node.tide));
+      }
+
+      vnChoices.innerHTML = '';
+      clearInterval(typingTimer);
+      fullLine = node.text;
+      let idx = 0; isTyping = true; vnText.textContent = '';
+      vnNextHint.textContent = node.choices ? '请选择回应…' : (node.next ? 'CLICK / SPACE ▼' : '试玩完成');
+
+      typingTimer = setInterval(() => {
+        idx += 2;
+        vnText.textContent = fullLine.slice(0, idx);
+        if (idx >= fullLine.length) finishTyping();
+      }, 22);
+    }
+
+    function finishTyping() {
+      clearInterval(typingTimer);
+      isTyping = false;
+      vnText.textContent = fullLine;
+      const node = SCRIPT[curNodeKey];
+      if (node.choices) {
+        vnChoices.innerHTML = '';
+        node.choices.forEach((ch) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'choice-btn';
+          b.textContent = `▸ ${ch.label}`;
+          b.addEventListener('click', () => renderNode(ch.target));
+          vnChoices.appendChild(b);
+        });
+      }
+    }
+
+    function advanceVn() {
+      if (vnStage.classList.contains('ui-hidden')) { vnStage.classList.remove('ui-hidden'); return; }
+      if (isTyping) { finishTyping(); return; }
+      const node = SCRIPT[curNodeKey];
+      if (node.next) renderNode(node.next);
+    }
+
+    vnDialogue.addEventListener('click', advanceVn);
+    vnDialogue.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); advanceVn(); } });
+    document.getElementById('hideUiBtn').addEventListener('click', () => vnStage.classList.toggle('ui-hidden'));
+    document.getElementById('restartVnBtn').addEventListener('click', () => { vnStage.classList.remove('ui-hidden'); renderNode('start'); });
+
+    const LETTERS = [
+      {
+        title: '给十年后的白鹭号',
+        meta: '发信人：水濑 葵 · 原定寄出日期：1988.08.14 · 昭和蓝鲸 60 円邮票',
+        body: '如果这封信真的能追上夜航渡轮，请转告三等舱靠窗的哥哥：台风过后海面蓝得像刚洗过的玻璃。我在白鹭岬的石堤上捡到一块被磨圆的绿瓷片，等你靠岸时再一起去看灯塔吧。就算渡轮改了航线，我每年退潮时都会把信放进红色的邮筒里。'
+      },
+      {
+        title: '老邮差守屋的交接簿',
+        meta: '留存人：守屋 健一（原白鹭岬分所所长）· 1998.08.07',
+        body: '新来的实习生：这间木屋下周就要正式撤编了。别的包裹我都清点完毕，唯有最下层抽屉里有三封无处投递的信，请不要按废件销毁。海边的人总把说不出口的话托付给潮汐，替他们盖上一枚清晰的白鹭岬消印，便是我们邮局最后的体面。'
+      },
+      {
+        title: '八月十四日停航手记',
+        meta: '记录自：高松港务局旧剪报 · 1988.08.15',
+        body: '昨晚二十一时许，白鹭号客轮因浓雾改靠东侧避风港，所有船客均平安登岸。因跨海大桥通车在即，该航线自本月底永久停运。旧码头留存的一只木质邮袋此后移交白鹭岬临时支局保管，至今无人认领。'
+      }
+    ];
+
+    const stamped = [false, false, false];
+    let curLetter = 0;
+    const letterTitle = document.getElementById('letterTitle');
+    const letterMeta = document.getElementById('letterMeta');
+    const letterBody = document.getElementById('letterBody');
+    const postmarkSeal = document.getElementById('postmarkSeal');
+    const stampBtn = document.getElementById('stampBtn');
+    const stampCounter = document.getElementById('stampCounter');
+
+    function showLetter(i) {
+      curLetter = i;
+      const l = LETTERS[i];
+      letterTitle.textContent = l.title;
+      letterMeta.textContent = l.meta;
+      letterBody.textContent = l.body;
+      postmarkSeal.classList.toggle('is-stamped', stamped[i]);
+      stampBtn.textContent = stamped[i] ? '已加盖「白鹭岬 98.8.14」消印 ✓' : '加盖「白鹭岬」朱红邮戳';
+      document.querySelectorAll('.env-btn').forEach((b, idx) => b.classList.toggle('is-active', idx === i));
+      stampCounter.textContent = `已加盖白鹭岬消印：${stamped.filter(Boolean).length} / 3`;
+    }
+
+    document.querySelectorAll('.env-btn').forEach((btn) => btn.addEventListener('click', () => showLetter(Number(btn.dataset.letter))));
+    stampBtn.addEventListener('click', () => { stamped[curLetter] = true; showLetter(curLetter); });
+
+    renderNode('start');
+    showLetter(0);
+  </script>
+</body>
+</html>

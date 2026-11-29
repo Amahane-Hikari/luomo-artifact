@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Art of the Web — 六个独立数字体验展</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8f7f3;
+      --ink: #161614;
+      --muted: #5b5952;
+      --rule: #d8d4c9;
+      --surface: #ffffff;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible, button:focus-visible { outline: 2px solid #b55427; outline-offset: 3px; }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 12px;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 8px 14px;
+      z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+
+    .masthead {
+      border-bottom: 1px solid var(--rule);
+      padding: 14px clamp(20px, 4vw, 56px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .masthead-id { color: var(--ink); font-weight: 500; }
+
+    .hero {
+      padding: clamp(28px, 4.2vw, 52px) clamp(20px, 4vw, 56px) clamp(24px, 3.6vw, 44px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(260px, 0.68fr);
+      gap: clamp(20px, 4vw, 56px);
+      align-items: end;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .eyebrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+      font-weight: 500;
+      font-size: clamp(42px, 5.8vw, 84px);
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+    }
+
+    h1 em {
+      font-style: italic;
+      font-weight: 400;
+      color: #635c51;
+    }
+
+    .manifesto {
+      margin: 0;
+      padding-left: 18px;
+      border-left: 1px solid var(--rule);
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 40ch;
+    }
+    .manifesto strong { color: var(--ink); font-weight: 500; }
+
+    /* Main Curatorial Catalogue */
+    .gallery-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(320px, 0.68fr);
+    }
+
+    .catalogue {
+      border-right: 1px solid var(--rule);
+    }
+
+    .work-row {
+      display: grid;
+      grid-template-columns: 56px minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+      padding: clamp(18px, 2.2vw, 26px) clamp(20px, 4vw, 52px);
+      border-bottom: 1px solid var(--rule);
+      position: relative;
+      transition: background-color 0.22s ease;
+    }
+
+    .work-row::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--row-accent, #161614);
+      transform: scaleY(0);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .work-row:hover,
+    .work-row:focus-visible,
+    .work-row.is-active {
+      background: var(--surface);
+    }
+
+    .work-row:hover::before,
+    .work-row:focus-visible::before,
+    .work-row.is-active::before {
+      transform: scaleY(1);
+    }
+
+    .work-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      border: 1px solid var(--rule);
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+    }
+    .work-row.is-active .work-num {
+      border-color: var(--row-accent);
+      color: var(--row-accent);
+      font-weight: 500;
+    }
+
+    .work-title-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 12px;
+      margin-bottom: 4px;
+    }
+
+    .work-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: clamp(20px, 2vw, 25px);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    /* Fix Latin-Extended macron alignment on KŌDŌ */
+    .work-latin-brand {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .work-en {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .work-desc {
+      margin: 0 0 9px;
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 56ch;
+    }
+
+    .work-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .ink-chips {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .chip {
+      width: 16px;
+      height: 10px;
+      border: 1px solid rgba(20, 20, 18, 0.26);
+      display: inline-block;
+    }
+
+    /* Inline thumbnail shown ONLY on mobile/tablet where side pane hides */
+    .inline-thumb {
+      display: none;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      margin-bottom: 12px;
+      border: 1px solid var(--rule);
+      overflow: hidden;
+      background: #e9e7df;
+    }
+    .inline-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .work-arrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 12px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    .work-row:hover .work-arrow,
+    .work-row.is-active .work-arrow {
+      background: var(--row-accent, var(--ink));
+      color: #fff;
+      border-color: var(--row-accent, var(--ink));
+    }
+
+    /* Sticky Right Curatorial Plate (Desktop) */
+    .preview-pane {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      padding: clamp(22px, 2.8vw, 34px) clamp(22px, 3vw, 40px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .plate-card {
+      border: 1px solid var(--rule);
+      background: var(--surface);
+    }
+
+    .preview-frame {
+      aspect-ratio: 16 / 10;
+      position: relative;
+      overflow: hidden;
+      background: #eceeeb;
+    }
+
+    .preview-canvas,
+    .preview-photo {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .preview-photo { display: none; }
+    .preview-frame.use-photo .preview-photo { display: block; }
+    .preview-frame.use-photo .preview-canvas { display: none; }
+
+    .plate-caption {
+      border-top: 1px solid var(--rule);
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+    .plate-caption strong { color: var(--ink); font-weight: 500; }
+
+    .preview-spec {
+      border-top: 1px solid var(--rule);
+      padding-top: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .spec-row {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .spec-key {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding-top: 2px;
+    }
+
+    .spec-val { color: var(--ink); line-height: 1.5; }
+
+    .enter-btn {
+      display: inline-flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 18px;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      transition: opacity 0.2s ease;
+    }
+    .enter-btn:hover { opacity: 0.88; }
+
+    .colophon {
+      border-top: 1px solid var(--rule);
+      padding: 20px clamp(20px, 4vw, 56px);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px 24px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 1024px) {
+      .hero { grid-template-columns: 1fr; gap: 16px; }
+      .manifesto { border-left: none; padding-left: 0; }
+      .gallery-shell { grid-template-columns: 1fr; }
+      .catalogue { border-right: none; }
+      /* On tablet/mobile hide sticky side pane so catalogue rows are immediately visible above fold */
+      .preview-pane { display: none; }
+      .inline-thumb { display: block; }
+    }
+
+    @media (max-width: 640px) {
+      .masthead { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .work-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 18px 20px;
+      }
+      .work-num {
+        position: absolute;
+        top: 26px;
+        left: 28px;
+        z-index: 2;
+        background: rgba(248, 247, 243, 0.92);
+        width: 32px;
+        height: 32px;
+        font-size: 11px;
+      }
+      .work-arrow {
+        justify-self: start;
+        background: var(--row-accent);
+        color: #fff;
+        border-color: var(--row-accent);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#catalogue" class="skip-link">跳至展品目录</a>
+
+  <header class="masthead">
+    <span class="masthead-id">THE ART OF THE WEB · VOL.02 CURATORIAL INDEX</span>
+    <span><a href="../" style="border-bottom:1px solid var(--rule); padding-bottom:2px;">← 返回 ARTIFACT.LUOMO.MOE 主站</a></span>
+  </header>
+
+  <section class="hero" aria-labelledby="exhibition-title">
+    <div>
+      <p class="eyebrow">CURATED MONOGRAPH / ROOMS 01 — 06</p>
+      <h1 id="exhibition-title">The Art <em>of the</em> Web</h1>
+    </div>
+    <p class="manifesto">
+      <strong>六座彼此独立的数字展厅。</strong>从京都声学机械、凸版活字校样、日冕极紫外天文台，到濑户内海夏末物语、万米深海光学剖面与龙窑柴烧器物——每件作品都从自身材质与文化语境中生长出专属的语言与交互。
+    </p>
+  </section>
+
+  <main class="gallery-shell" id="catalogue">
+    <nav class="catalogue" aria-label="六个数字体验作品列表">
+      <a class="work-row is-active" href="./works/01-kodo/index.html" data-work="0" style="--row-accent:#b56e38;">
+        <span class="work-num">01</span>
+        <div>
+          <div class="inline-thumb"><img src="./public/assets/kodo-hero.jpg" alt="KŌDŌ M-01 产品摄影预览" /></div>
+          <div class="work-title-line">
+            <span class="work-title"><span class="work-latin-brand">KŌDŌ M-01</span> 鼓動</span>
+            <span class="work-en">Hardware · Acoustic Metronome</span>
+          </div>
+          <p class="work-desc">桌面磁悬浮机械节拍器与空间声学共鸣仪。实时金属光影、黄铜砝码调速与 Web Audio 三材质声腔合成。</p>
+          <div class="work-meta">
+            <span>高端科技硬件官网</span>
+            <span class="ink-chips" aria-label="印刷色标">
+              <span class="chip" style="background:#eceeeb"></span>
+              <span class="chip" style="background:#b56e38"></span>
+              <span class="chip" style="background:#171918"></span>
+            </span>
+          </div>
+        </div>
+        <span class="work-arrow">进入展厅 →</span>
+      </a>
+
+      <a class="work-row" href="./works/02-type-tremor/index.html" data-work="1" style="--row-accent:#e6331a;">
+        <span class="work-num">02</span>
+        <div>
+          <div class="work-title-line">
+            <span class="work-title">活字震颤 <span class="work-latin-brand">TYPE TREMOR</span></span>
+            <span class="work-en">Portfolio · Kinetic Typography Lab</span>
+          </div>
+          <p class="work-desc">林见微动态字体实验室。凸版印刷校样画布、红蓝套印审校网、物理字体力场与四件可现场排印导出 SVG 的实验。</p>
+          <div class="work-meta">
+            <span>实验艺术与设计作品集</span>
+            <span class="ink-chips" aria-label="印刷色标">
+              <span class="chip" style="background:#f4f1ea"></span>
+              <span class="chip" style="background:#e6331a"></span>
+              <span class="chip" style="background:#0044ff"></span>
+            </span>
+          </div>
+        </div>
+        <span class="work-arrow">进入展厅 →</span>
+      </a>
+
+      <a class="work-row" href="./works/03-helios/index.html" data-work="2" style="--row-accent:#d9480f;">
+        <span class="work-num">03</span>
+        <div>
+          <div class="work-title-line">
+            <span class="work-title"><span class="work-latin-brand">HELIOS-IV</span> 日冕观测台</span>
+            <span class="work-en">Workbench · Solar Weather Telemetry</span>
+          </div>
+          <p class="work-desc">瑞士天文台精密仪器纸面工作台（含一键暗室红光夜视模式）。四波段日珥成像、GOES 对数耀斑刷选与活动区日志。</p>
+          <div class="work-meta">
+            <span>专业数据与科研工作台</span>
+            <span class="ink-chips" aria-label="印刷色标">
+              <span class="chip" style="background:#f5f4f0"></span>
+              <span class="chip" style="background:#d9480f"></span>
+              <span class="chip" style="background:#0b7285"></span>
+            </span>
+          </div>
+        </div>
+        <span class="work-arrow">进入展厅 →</span>
+      </a>
+
+      <a class="work-row" href="./works/04-shiokaze/index.html" data-work="3" style="--row-accent:#2563a6;">
+        <span class="work-num">04</span>
+        <div>
+          <div class="inline-thumb"><img src="./public/assets/shiokaze-bg.jpg" alt="潮汐邮局 1998 原画场景预览" /></div>
+          <div class="work-title-line">
+            <span class="work-title">潮汐邮局 1998</span>
+            <span class="work-en">Visual Novel · Shiokaze Post</span>
+          </div>
+          <p class="work-desc">1998 年濑户内海退潮时显露的无人岬邮局。日式竖排文学构图、潮汐光影切换、海浪蝉鸣音景与多分支序章试玩。</p>
+          <div class="work-meta">
+            <span>日系视觉小说专题站</span>
+            <span class="ink-chips" aria-label="印刷色标">
+              <span class="chip" style="background:#f7fafc"></span>
+              <span class="chip" style="background:#2563a6"></span>
+              <span class="chip" style="background:#c84b31"></span>
+            </span>
+          </div>
+        </div>
+        <span class="work-arrow">进入展厅 →</span>
+      </a>
+
+      <a class="work-row" href="./works/05-pelagic/index.html" data-work="4" style="--row-accent:#0a6d84;">
+        <span class="work-num">05</span>
+        <div>
+          <div class="work-title-line">
+            <span class="work-title">深渊分层 <span class="work-latin-brand">PELAGIC DESCENT</span></span>
+            <span class="work-en">Exhibition · 10,984m Vertical Dive</span>
+          </div>
+          <p class="work-desc">马里亚纳海沟垂直下潜科普展。按水下光学吸收律逐层熄灭红橙黄蓝光谱，午夜带以潜器探照灯与声纳探索深海生物。</p>
+          <div class="work-meta">
+            <span>沉浸式科普数字展览</span>
+            <span class="ink-chips" aria-label="印刷色标">
+              <span class="chip" style="background:#0b7fab"></span>
+              <span class="chip" style="background:#030812"></span>
+              <span class="chip" style="background:#4af6dc"></span>
+            </span>
+          </div>
+        </div>
+        <span class="work-arrow">进入展厅 →</span>
+      </a>
+
+      <a class="work-row" href="./works/06-kama/index.html" data-work="5" style="--row-accent:#785a42;">
+        <span class="work-num">06</span>
+        <div>
+          <div class="inline-thumb"><img src="./public/assets/kama-hero.jpg" alt="窯・KAMA 柴烧茶碗摄影预览" /></div>
+          <div class="work-title-line">
+            <span class="work-title">窯・<span class="work-latin-brand">KAMA</span> 柴烧器物志</span>
+            <span class="work-en">Craft Brand · Wood-Fired Ceramics</span>
+          </div>
+          <p class="work-desc">景德镇与备前跨界柴烧工作室。独立民艺季刊排版、18 米龙窑火路釉色实时模拟器与私人茶席配器托盘。</p>
+          <div class="work-meta">
+            <span>文化与精品生活方式品牌</span>
+            <span class="ink-chips" aria-label="印刷色标">
+              <span class="chip" style="background:#f6f2ea"></span>
+              <span class="chip" style="background:#785a42"></span>
+              <span class="chip" style="background:#221e1c"></span>
+            </span>
+          </div>
+        </div>
+        <span class="work-arrow">进入展厅 →</span>
+      </a>
+    </nav>
+
+    <aside class="preview-pane" aria-live="polite">
+      <div class="plate-card">
+        <div class="preview-frame use-photo" id="previewFrame">
+          <img class="preview-photo" id="previewPhoto" src="./public/assets/kodo-hero.jpg" alt="展品视觉预览图版" />
+          <canvas class="preview-canvas" id="previewCanvas" width="640" height="400" aria-hidden="true"></canvas>
+        </div>
+        <div class="plate-caption">
+          <strong id="previewTag">PLATE 01 · KŌDŌ M-01</strong>
+          <span id="previewMedium">STUDIO PHOTO + WEB AUDIO</span>
+        </div>
+      </div>
+
+      <div class="preview-spec">
+        <div class="spec-row">
+          <span class="spec-key">媒材 MEDIUM</span>
+          <span class="spec-val" id="specPhilosophy">喷砂阳极铝与锻打青铜棚拍、单摆光学画布与声学共鸣合成</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-key">机制 ACTION</span>
+          <span class="spec-val" id="specInteraction">拖动棚拍光源扫过金属拉丝，拨动砝码切换三材质实体声腔</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-key">版式 FORMAT</span>
+          <span class="spec-val" id="specLayout">建筑展示台座配合侧边游标卡尺刻度标尺</span>
+        </div>
+      </div>
+
+      <a class="enter-btn" id="enterBtn" href="./works/01-kodo/index.html">
+        <span id="enterLabel">步入展厅 01 · KŌDŌ M-01 鼓動</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </aside>
+  </main>
+
+  <footer class="colophon">
+    <span>本地独立多页数字展厅 · 点击任意展品进入完整交互体验</span>
+    <span>THE ART OF THE WEB · SIX AUTONOMOUS WORLDS</span>
+  </footer>
+
+  <script>
+    const WORKS = [
+      {
+        tag: 'PLATE 01 · KŌDŌ M-01',
+        medium: 'PHOTO + ACOUSTIC CANVAS',
+        photo: './public/assets/kodo-hero.jpg',
+        label: '步入展厅 01 · KŌDŌ M-01 鼓動',
+        href: './works/01-kodo/index.html',
+        philosophy: '喷砂阳极铝与锻打青铜棚拍、单摆光学画布与声学共鸣合成',
+        interaction: '拖动棚拍光源扫过金属拉丝，拨动砝码切换三材质实体声腔',
+        layout: '建筑展示台座配合侧边游标卡尺刻度标尺'
+      },
+      {
+        tag: 'PLATE 02 · TYPE TREMOR',
+        medium: 'RISOGRAPH + VARIABLE TYPE',
+        photo: null,
+        label: '步入展厅 02 · 活字震颤 TYPE TREMOR',
+        href: './works/02-type-tremor/index.html',
+        philosophy: '瑞士-东京凸版校样纸、朱红钴蓝叠印与可变字体物理力场',
+        interaction: '四件可现场输入中英文排印并一键导出矢量 SVG 的活字实验',
+        layout: '印刷裁切校样版框、吸顶审校压条与实验抽屉'
+      },
+      {
+        tag: 'PLATE 03 · HELIOS-IV',
+        medium: 'EUV TELEMETRY + LOG CANVAS',
+        photo: null,
+        label: '步入展厅 03 · HELIOS-IV 日冕观测台',
+        href: './works/03-helios/index.html',
+        philosophy: '瑞士天文台纸面仪器台帐，支持一键切换暗室红光夜视模式',
+        interaction: '四波段太阳日珥望远镜、GOES 对数耀斑刷选与活动区日志',
+        layout: '全视口多窗格齐平细线控制台'
+      },
+      {
+        tag: 'PLATE 04 · SHIOKAZE 1998',
+        medium: 'CEL ART + BRANCHING VN',
+        photo: './public/assets/shiokaze-bg.jpg',
+        label: '步入展厅 04 · 潮汐邮局 1998',
+        href: './works/04-shiokaze/index.html',
+        philosophy: '1998 濑户内海盛夏水彩原画、海盐蓝白信纸与日式竖排文学',
+        interaction: '多分支序章试玩、三时段潮汐光影切换、海浪蝉鸣音景与邮戳',
+        layout: '电影宽画幅剧场、竖排书签题字与邮票索引'
+      },
+      {
+        tag: 'PLATE 05 · PELAGIC DESCENT',
+        medium: 'OPTICAL DEPTH + SONAR AUDIO',
+        photo: null,
+        label: '步入展厅 05 · 深渊分层 10,984m',
+        href: './works/05-pelagic/index.html',
+        philosophy: '依水下光学吸收律连续演变的深海色谱与生物发光微粒空间',
+        interaction: '光谱穿透仪表、午夜带潜器探照灯与 Web Audio 主动声纳扫描',
+        layout: '10,984 米垂直刻度卷轴配合潜器压载仪表'
+      },
+      {
+        tag: 'PLATE 06 · 窯 KAMA',
+        medium: 'EDITORIAL PHOTO + KILN SIM',
+        photo: './public/assets/kama-hero.jpg',
+        label: '步入展厅 06 · 窯・KAMA 柴烧器物志',
+        href: './works/06-kama/index.html',
+        philosophy: '生宣纸留白、北窗自然光静物摄影与龙窑七十二小时柴烧质感',
+        interaction: '18 米龙窑窑位与胡麻落灰釉色实时模拟器 + 私人茶席配器',
+        layout: '独立民艺季刊跨页画册与罗马数字章节编排'
+      }
+    ];
+
+    function drawProceduralPlate(idx, ctx, w, h, t) {
+      if (idx === 1) {
+        ctx.fillStyle = '#f4f1ea';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(0,68,255,0.14)';
+        for (let x = 0; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = 0; y < h; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+        const shift = Math.sin(t * 1.6) * 10;
+        ctx.save();
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.font = '800 124px "Noto Serif SC", serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(0,68,255,0.65)';
+        ctx.fillText('活字', w / 2 - shift * 0.5, h * 0.46 + 3);
+        ctx.fillStyle = 'rgba(230,51,26,0.75)';
+        ctx.fillText('活字', w / 2 + shift * 0.5, h * 0.46 - 3);
+        ctx.fillStyle = '#0d0d0c';
+        ctx.fillText('活字', w / 2, h * 0.46);
+        ctx.restore();
+        ctx.font = '500 16px "IBM Plex Mono", monospace';
+        ctx.fillStyle = '#e6331a';
+        ctx.textAlign = 'center';
+        ctx.fillText('TYPE TREMOR // RISOGRAPH PROOF', w / 2, h * 0.8);
+      } else if (idx === 2) {
+        ctx.fillStyle = '#f5f4f0';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#cfcbc0';
+        ctx.strokeRect(20, 20, w - 40, h - 40);
+        ctx.beginPath(); ctx.moveTo(w * 0.48, 20); ctx.lineTo(w * 0.48, h - 20); ctx.stroke();
+        const cx = w * 0.25, cy = h * 0.5, r = 84;
+        const grad = ctx.createRadialGradient(cx - 12, cy - 12, 8, cx, cy, r);
+        grad.addColorStop(0, '#ffe399'); grad.addColorStop(0.55, '#d9480f'); grad.addColorStop(0.9, '#4a1806'); grad.addColorStop(1, '#120804');
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#0b7285';
+        ctx.strokeRect(cx + 14, cy - 28, 24, 24);
+        ctx.strokeStyle = '#d9480f'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < 120; i++) {
+          const x = w * 0.52 + (i / 119) * (w * 0.42);
+          const spike = Math.exp(-Math.pow((i - 76) / 7, 2)) * 105;
+          const y = h * 0.72 - spike - Math.sin(i * 0.3 + t) * 4;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      } else if (idx === 4) {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#094a6e'); g.addColorStop(0.45, '#041429'); g.addColorStop(1, '#020408');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        const r = ((t * 50) % 160) + 14;
+        ctx.strokeStyle = `rgba(74,246,220,${Math.max(0, 1 - r / 174) * 0.75})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, r, 0, Math.PI * 2); ctx.stroke();
+        for (let i = 0; i < 32; i++) {
+          const x = ((i * 97) % (w - 60)) + 30;
+          const y = ((i * 47 + t * 14) % (h - 30)) + 15;
+          ctx.fillStyle = i % 3 === 0 ? 'rgba(74,246,220,0.85)' : 'rgba(160,220,255,0.45)';
+          ctx.beginPath(); ctx.arc(x, y, i % 4 === 0 ? 2.4 : 1.3, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.font = '500 14px "IBM Plex Mono", monospace';
+        ctx.fillStyle = '#4af6dc';
+        ctx.fillText('DEPTH 3,840 M · 385 ATM · 2.1°C', 24, h - 22);
+      }
+    }
+
+    const rows = document.querySelectorAll('.work-row');
+    const previewFrame = document.getElementById('previewFrame');
+    const previewPhoto = document.getElementById('previewPhoto');
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas.getContext('2d');
+    const previewTag = document.getElementById('previewTag');
+    const previewMedium = document.getElementById('previewMedium');
+    const specPhilosophy = document.getElementById('specPhilosophy');
+    const specInteraction = document.getElementById('specInteraction');
+    const specLayout = document.getElementById('specLayout');
+    const enterBtn = document.getElementById('enterBtn');
+    const enterLabel = document.getElementById('enterLabel');
+
+    let activeIndex = 0;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function selectWork(idx) {
+      activeIndex = idx;
+      rows.forEach((r, i) => r.classList.toggle('is-active', i === idx));
+      const w = WORKS[idx];
+      previewTag.textContent = w.tag;
+      previewMedium.textContent = w.medium;
+      specPhilosophy.textContent = w.philosophy;
+      specInteraction.textContent = w.interaction;
+      specLayout.textContent = w.layout;
+      enterBtn.href = w.href;
+      enterLabel.textContent = w.label;
+      if (w.photo) {
+        previewPhoto.src = w.photo;
+        previewFrame.classList.add('use-photo');
+      } else {
+        previewFrame.classList.remove('use-photo');
+        drawProceduralPlate(idx, ctx, canvas.width, canvas.height, 0);
+      }
+    }
+
+    rows.forEach((row) => {
+      const idx = Number(row.dataset.work);
+      row.addEventListener('mouseenter', () => selectWork(idx));
+      row.addEventListener('focus', () => selectWork(idx));
+    });
+
+    function animate(ts) {
+      if (!WORKS[activeIndex].photo) {
+        drawProceduralPlate(activeIndex, ctx, canvas.width, canvas.height, ts * 0.001);
+      }
+      if (!reducedMotion) requestAnimationFrame(animate);
+    }
+
+    selectWork(0);
+    if (!reducedMotion) requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

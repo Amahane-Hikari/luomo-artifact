@@ -1,0 +1,184 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>雾山茶事</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@400;600&family=Noto+Sans+SC:wght@400;500&display=swap">
+<style>
+/* 布局：纸雕群山首屏（五层剪纸山 + 雾，滚动与鼠标视差）→ 五道工序立体书卡片 → 三款可旋转的 3D 茶盒 */
+:root{
+  --paper:#e3eae5; --ink:#1e2a25; --dim:#5a6b63; --gold:#a8792a;
+  --m1:#c9d8ce; --m2:#a9c3b5; --m3:#84a694; --m4:#5d8774; --m5:#365e4f; --sun:#f1d9a3; --card:#f2f5f2; --fog:rgba(255,255,255,.55);
+  --f-display:"ZCOOL XiaoWei","Noto Serif SC",serif; --f-body:"Noto Serif SC","Songti SC",serif; --f-ui:"Noto Sans SC","PingFang SC",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#101815; --ink:#e3ebe6; --dim:#93a59c; --gold:#d6a957;
+  --m1:#22332c; --m2:#1c2b25; --m3:#17241f; --m4:#121d19; --m5:#0c1411; --sun:#e8e2c8; --card:#18221e; --fog:rgba(180,210,200,.08); color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#101815; --ink:#e3ebe6; --dim:#93a59c; --gold:#d6a957;
+  --m1:#22332c; --m2:#1c2b25; --m3:#17241f; --m4:#121d19; --m5:#0c1411; --sun:#e8e2c8; --card:#18221e; --fog:rgba(180,210,200,.08); color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper); color:var(--ink); font:16px/1.85 var(--f-body); overflow-x:hidden}
+.wrap{max-width:1120px; margin:0 auto; padding-left:max(20px,env(safe-area-inset-left,0px)); padding-right:max(20px,env(safe-area-inset-right,0px))}
+nav{position:absolute; z-index:10; top:0; left:0; right:0; display:flex; justify-content:space-between; gap:12px; padding-block:20px;
+  padding-left:max(20px,env(safe-area-inset-left,0px)); padding-right:max(20px,env(safe-area-inset-right,0px)); font:13px/1 var(--f-ui); color:var(--dim)}
+nav a{color:var(--dim); text-decoration:none} nav a:hover,nav a:focus-visible{color:var(--gold)}
+
+.hero{position:relative; height:clamp(560px,92vh,880px); overflow:hidden; background:linear-gradient(var(--paper), var(--m1) 120%)}
+.sun{position:absolute; left:62%; top:16%; width:clamp(90px,12vw,150px); aspect-ratio:1; border-radius:50%; background:var(--sun); will-change:transform}
+.mtn{position:absolute; left:-8%; width:116%; bottom:-2px; height:78%; will-change:transform; filter:drop-shadow(0 -4px 6px rgba(0,0,0,.14))}
+.mtn svg{display:block; width:100%; height:100%}
+.fog{position:absolute; width:60%; height:120px; border-radius:50%; background:var(--fog); filter:blur(24px); will-change:transform}
+.title{position:absolute; left:0; right:0; top:22%; text-align:center; will-change:transform}
+.title .seal{display:inline-block; font:13px/1 var(--f-ui); letter-spacing:.3em; color:var(--gold); border:1px solid var(--gold); padding:6px 10px 6px 14px}
+.title h1{font:400 clamp(64px,12vw,148px)/1 var(--f-display); margin:22px 0 14px; letter-spacing:.14em}
+.title p{margin:0 auto; max-width:22em; color:var(--dim); padding-inline:16px}
+
+section{padding-block:72px}
+.head{display:flex; justify-content:space-between; align-items:end; gap:20px; flex-wrap:wrap; margin-bottom:36px}
+h2{font:400 clamp(34px,5vw,54px)/1.1 var(--f-display); margin:0; letter-spacing:.1em}
+.head p{margin:0; color:var(--dim); max-width:26em}
+
+.steps{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:18px}
+.pop{perspective:900px; min-width:0}
+.pop .base{position:relative; background:var(--card); border-radius:4px; padding:120px 18px 20px; box-shadow:0 18px 30px -18px rgba(20,40,30,.35);
+  transform-style:preserve-3d; transform:rotateX(18deg); transform-origin:50% 100%}
+.pop .stand{position:absolute; left:50%; top:24px; width:86px; height:96px; margin-left:-43px; transform-origin:50% 100%; transform-style:preserve-3d; will-change:transform}
+.pop .stand::before{content:""; position:absolute; inset:0; background:var(--c,var(--m4)); clip-path:var(--clip); filter:drop-shadow(0 6px 4px rgba(0,0,0,.2))}
+.pop .stand::after{content:""; position:absolute; left:10%; right:10%; bottom:-2px; height:2px; background:rgba(0,0,0,.18)}
+.pop .no{font:500 12px/1 var(--f-ui); color:var(--gold); letter-spacing:.2em}
+.pop h3{font:400 28px/1.2 var(--f-display); margin:8px 0 6px; letter-spacing:.12em}
+.pop p{margin:0; font-size:14px; line-height:1.7; color:var(--dim)}
+
+.boxes{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px}
+.prod{display:grid; justify-items:center; gap:14px; text-align:center; min-width:0}
+.box-scene{width:150px; height:210px; perspective:800px; margin-block:30px 10px; cursor:grab; touch-action:pan-y}
+.box{position:relative; width:100%; height:100%; transform-style:preserve-3d; transform:rotateX(-12deg) rotateY(-30deg)}
+.face{position:absolute; display:grid; place-items:center; color:#f3efe2; font-family:var(--f-display); backface-visibility:hidden}
+.fr,.bk{width:150px; height:210px}
+.lf,.rt{width:90px; height:210px; left:30px}
+.tp,.bt{width:150px; height:90px; top:60px}
+.fr{transform:translateZ(45px)} .bk{transform:rotateY(180deg) translateZ(45px)}
+.rt{transform:rotateY(90deg) translateZ(75px)} .lf{transform:rotateY(-90deg) translateZ(75px)}
+.tp{transform:rotateX(90deg) translateZ(105px)} .bt{transform:rotateX(-90deg) translateZ(105px)}
+.fr{writing-mode:vertical-rl; font-size:34px; letter-spacing:.2em; border:6px solid rgba(255,255,255,.08)}
+.fr::after{content:""; position:absolute; bottom:18px; width:22px; height:22px; background:var(--gold); border-radius:2px}
+.rt,.lf{font:12px/1.6 var(--f-ui); writing-mode:vertical-rl; letter-spacing:.2em; opacity:.9}
+.prod h3{margin:0; font:400 24px/1.3 var(--f-display); letter-spacing:.12em}
+.prod .meta{font:13px/1.6 var(--f-ui); color:var(--dim)}
+.prod .price{font:500 15px/1 var(--f-ui); color:var(--gold); font-variant-numeric:tabular-nums}
+footer{padding-block:36px 60px; color:var(--dim); font:12px/1.8 var(--f-ui); border-top:1px solid color-mix(in srgb, var(--ink) 15%, transparent)}
+
+@media (max-width:900px){ .steps{grid-template-columns:repeat(2,minmax(0,1fr))} .steps .pop:last-child{grid-column:1/-1} .boxes{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<nav><a href="./" onclick="if(history.length>1){history.back();return false}">← 纵深实验室</a><span>雾山茶园 · 品牌故事</span></nav>
+
+<header class="hero" id="hero">
+  <div class="sun" data-s=".75" data-m="6"></div>
+  <div class="mtn" data-s=".62" data-m="10" data-c="--m1" data-h="62" data-seed="3"></div>
+  <div class="fog" style="left:-10%;top:52%" data-s=".55" data-m="30"></div>
+  <div class="mtn" data-s=".5" data-m="16" data-c="--m2" data-h="54" data-seed="7"></div>
+  <div class="title" data-s=".42" data-m="8">
+    <span class="seal">海拔 900 米 · 云雾高山茶</span>
+    <h1>雾山茶事</h1>
+    <p>山腰常年有雾，日照短，茶芽长得慢，氨基酸留得多。我们只做春茶。</p>
+  </div>
+  <div class="mtn" data-s=".34" data-m="24" data-c="--m3" data-h="40" data-seed="11"></div>
+  <div class="fog" style="right:-12%;top:64%" data-s=".3" data-m="40"></div>
+  <div class="mtn" data-s=".18" data-m="34" data-c="--m4" data-h="30" data-seed="19"></div>
+  <div class="mtn" data-s=".05" data-m="48" data-c="--m5" data-h="20" data-seed="23"></div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="h-steps">
+    <div class="head"><h2 id="h-steps">一片叶子的五道工序</h2><p>每张卡片都是立体书的一页，滚到屏幕中间时纸片会立起来。</p></div>
+    <div class="steps">
+      <div class="pop"><div class="base"><div class="stand" style="--c:var(--m3);--clip:polygon(50% 0,80% 30%,70% 100%,30% 100%,20% 30%)"></div><div class="no">01</div><h3>采摘</h3><p>清明前后，一芽一叶初展，清晨露水干后上山。</p></div></div>
+      <div class="pop"><div class="base"><div class="stand" style="--c:var(--m4);--clip:polygon(0 70%,20% 40%,50% 55%,80% 35%,100% 70%,100% 100%,0 100%)"></div><div class="no">02</div><h3>萎凋</h3><p>竹匾摊晾 6 到 10 小时，鲜叶失水变软，青气散去。</p></div></div>
+      <div class="pop"><div class="base"><div class="stand" style="--c:var(--gold);--clip:polygon(15% 30%,85% 30%,75% 100%,25% 100%)"></div><div class="no">03</div><h3>杀青</h3><p>铁锅 200℃ 以上快速翻炒，用高温停住酶的活性。</p></div></div>
+      <div class="pop"><div class="base"><div class="stand" style="--c:var(--m5);--clip:polygon(10% 60%,30% 30%,50% 60%,70% 30%,90% 60%,90% 100%,10% 100%)"></div><div class="no">04</div><h3>揉捻</h3><p>揉破叶片细胞，让茶汁附在表面，叶片卷成细条。</p></div></div>
+      <div class="pop"><div class="base"><div class="stand" style="--c:var(--m2);--clip:circle(45% at 50% 55%)"></div><div class="no">05</div><h3>干燥</h3><p>低温慢烘，把含水量降到 6% 以下，香气才稳定。</p></div></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-box">
+    <div class="head"><h2 id="h-box">今年的三款春茶</h2><p>茶盒是真正的 3D 盒子。在盒子上横向拖动，可以转过去看侧面的产地信息。</p></div>
+    <div class="boxes">
+      <div class="prod"><div class="box-scene"><div class="box" style="--bc:#3f6b58">
+        <div class="face fr">明前毛峰</div><div class="face bk">雾山</div><div class="face rt">采于三月廿八 · 一芽一叶</div><div class="face lf">净含量 50 克</div><div class="face tp"></div><div class="face bt"></div></div></div>
+        <h3>明前毛峰</h3><div class="meta">清明前采 · 嫩香 · 汤色嫩绿</div><div class="price">¥ 168 / 50 g</div></div>
+      <div class="prod"><div class="box-scene"><div class="box" style="--bc:#55707f">
+        <div class="face fr">雨前云雾</div><div class="face bk">雾山</div><div class="face rt">采于四月十五 · 一芽二叶</div><div class="face lf">净含量 100 克</div><div class="face tp"></div><div class="face bt"></div></div></div>
+        <h3>雨前云雾</h3><div class="meta">谷雨前采 · 栗香 · 耐泡</div><div class="price">¥ 128 / 100 g</div></div>
+      <div class="prod"><div class="box-scene"><div class="box" style="--bc:#7a5d3a">
+        <div class="face fr">高山炒青</div><div class="face bk">雾山</div><div class="face rt">采于五月初 · 锅炒</div><div class="face lf">净含量 150 克</div><div class="face tp"></div><div class="face bt"></div></div></div>
+        <h3>高山炒青</h3><div class="meta">春末采 · 炒米香 · 口粮茶</div><div class="price">¥ 88 / 150 g</div></div>
+    </div>
+  </section>
+  <footer>雾山茶事 · 视差与 3D 变换示例页 · 品牌与价格为虚构内容</footer>
+</main>
+
+<script>
+(function(){
+  // 剪纸山脊：确定性随机 + 平滑噪声
+  function rng(s){ return ()=>{ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+  function ridge(seed,h){
+    const r=rng(seed), W=1200, H=400, pts=[], n=9;
+    const ctrl=[]; for(let i=0;i<=n;i++) ctrl.push(H - (h/100)*H*(.55+.45*r()));
+    for(let x=0;x<=W;x+=12){
+      const t=x/W*n, i=Math.floor(t), f=t-i, a=ctrl[i], b=ctrl[Math.min(n,i+1)];
+      const s=f*f*(3-2*f); pts.push([x, a+(b-a)*s + Math.sin(x*.05+seed)*4]);
+    }
+    return 'M0 '+H+' L'+pts.map(p=>p[0]+' '+p[1].toFixed(1)).join(' L')+' L'+W+' '+H+' Z';
+  }
+  document.querySelectorAll('.mtn').forEach(m=>{
+    m.innerHTML='<svg viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true"><path fill="var('+m.dataset.c+')" d="'+ridge(+m.dataset.seed,+m.dataset.h)+'"/></svg>';
+  });
+
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const els=[...document.querySelectorAll('#hero [data-s]')];
+  const stands=[...document.querySelectorAll('.stand')];
+  let tx=0,mx=0,ty=0,my=0;
+  addEventListener('pointermove',e=>{ tx=e.clientX/innerWidth*2-1; ty=e.clientY/innerHeight*2-1; },{passive:true});
+  function render(){
+    mx+=(tx-mx)*.05; my+=(ty-my)*.05;
+    const sy=scrollY, vh=innerHeight;
+    if(sy<vh*1.2) els.forEach(el=>{
+      const s=+el.dataset.s, m=reduce?0:+el.dataset.m;
+      el.style.transform='translate3d('+(-mx*m).toFixed(1)+'px,'+(sy*s - my*m*.4).toFixed(1)+'px,0)';
+    });
+    stands.forEach(st=>{
+      const r=st.parentElement.getBoundingClientRect();
+      const t=Math.min(1,Math.max(0,(vh*.95-r.top)/(vh*.45)));
+      st.style.transform='rotateX('+(-18+ (1-t)*62).toFixed(1)+'deg)';
+    });
+    if(!reduce) requestAnimationFrame(render);
+  }
+  render(); if(reduce){ addEventListener('scroll',render,{passive:true}); }
+
+  // 3D 茶盒：颜色、自动缓转、拖动
+  document.querySelectorAll('.box').forEach((box,i)=>{
+    box.querySelectorAll('.face').forEach(f=>{
+      const isSide=f.classList.contains('lf')||f.classList.contains('rt');
+      const isCap=f.classList.contains('tp')||f.classList.contains('bt');
+      f.style.background='color-mix(in srgb, '+getComputedStyle(box).getPropertyValue('--bc')+' '+(isCap?70:isSide?85:100)+'%, black)';
+    });
+    let ry=-30+i*8, vel=reduce?0:.12, drag=false, lx=0;
+    const scene=box.parentElement;
+    scene.addEventListener('pointerdown',e=>{ drag=true; lx=e.clientX; scene.setPointerCapture(e.pointerId); scene.style.cursor='grabbing'; });
+    scene.addEventListener('pointermove',e=>{ if(!drag) return; const d=e.clientX-lx; lx=e.clientX; ry+=d*.6; vel=d*.3; });
+    const up=()=>{ drag=false; scene.style.cursor=''; };
+    scene.addEventListener('pointerup',up); scene.addEventListener('pointercancel',up);
+    (function spin(){
+      if(!drag){ vel+= ((reduce?0:.12)-vel)*.03; ry+=vel; }
+      box.style.transform='rotateX(-12deg) rotateY('+ry.toFixed(2)+'deg)';
+      requestAnimationFrame(spin);
+    })();
+  });
+})();
+</script>
+</body>
+</html>

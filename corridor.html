@@ -1,0 +1,162 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>海岸线十帧</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;500;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* 布局：固定 3D 展廊，滚动把镜头沿 Z 轴推进，作品左右交错挂墙；底部 HUD 显示当前作品信息 */
+:root{
+  --wall:#d6d9db; --floor:#b9bdc0; --ink:#1c1f23; --dim:#5f666d; --brass:#94702a; --mat:#f7f7f5; --frame:#1d1f22;
+  --f-display:"Noto Serif SC","Songti SC",serif; --f-mono:"DM Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --wall:#14171a; --floor:#0c0e10; --ink:#e6e8ea; --dim:#8b939b; --brass:#d1a85a; --mat:#e9e8e4; --frame:#050607; color-scheme:dark}}
+:root[data-theme="dark"]{--wall:#14171a; --floor:#0c0e10; --ink:#e6e8ea; --dim:#8b939b; --brass:#d1a85a; --mat:#e9e8e4; --frame:#050607; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--wall); color:var(--ink); font:16px/1.6 var(--f-display); overflow-x:hidden}
+#spacer{width:1px}
+.viewport{position:fixed; inset:0; perspective:900px; perspective-origin:50% 42%; overflow:hidden;
+  background:linear-gradient(var(--wall) 0 58%, var(--floor) 100%)}
+.cam{position:absolute; inset:0; transform-style:preserve-3d}
+.world{position:absolute; left:50%; top:50%; width:0; height:0; transform-style:preserve-3d}
+.floor{position:absolute; left:-900px; top:0; width:1800px; height:var(--depth); transform-origin:50% 0;
+  transform:translate3d(0,260px,0) rotateX(90deg) translateY(-100%);
+  background:repeating-linear-gradient(0deg, transparent 0 238px, color-mix(in srgb, var(--ink) 12%, transparent) 238px 240px),
+             linear-gradient(90deg, transparent 30%, color-mix(in srgb, var(--ink) 5%, transparent) 50%, transparent 70%)}
+.item{position:absolute; left:0; top:0; transform-style:preserve-3d; will-change:transform,opacity}
+.piece{width:var(--w); margin-left:calc(var(--w) / -2); margin-top:calc(var(--w) * -0.62)}
+.frame{background:var(--frame); padding:10px; box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+.mat{background:var(--mat); padding:9%}
+.art{position:relative; aspect-ratio:4/3; overflow:hidden; background:var(--sky)}
+.art::before{content:""; position:absolute; inset:-6%; background:var(--glow,transparent); transform:translate(var(--px,0),var(--py,0))}
+.art::after{content:""; position:absolute; inset:-6% -6% -2%; background:var(--land); clip-path:var(--shape); transform:translate(calc(var(--px,0) * -1.6), calc(var(--py,0) * -1.6))}
+.plate{margin-top:14px; font:11px/1.5 var(--f-mono); color:var(--dim); letter-spacing:.04em; text-align:center}
+.plate b{display:block; font:500 14px/1.4 var(--f-display); color:var(--ink); letter-spacing:.12em}
+.title-card{width:min(720px,88vw); margin-left:calc(min(720px,88vw) / -2); margin-top:-160px; text-align:center}
+.title-card .eyebrow{font:12px/1 var(--f-mono); letter-spacing:.3em; color:var(--brass); text-transform:uppercase}
+.title-card h1{font-weight:300; font-size:clamp(48px,9vw,112px); line-height:1.05; margin:18px 0 14px; letter-spacing:.12em; text-wrap:balance}
+.title-card p{margin:0 auto; max-width:26em; color:var(--dim)}
+.title-card .scroll{margin-top:26px; font:12px/1 var(--f-mono); letter-spacing:.2em; color:var(--brass)}
+
+nav{position:fixed; z-index:5; top:0; left:0; right:0; display:flex; justify-content:space-between; gap:12px; padding-block:18px;
+  padding-left:max(20px,env(safe-area-inset-left,0px)); padding-right:max(20px,env(safe-area-inset-right,0px));
+  font:12px/1 var(--f-mono); letter-spacing:.1em; color:var(--dim); padding-top:calc(18px + env(safe-area-inset-top,0px))}
+nav a{color:var(--dim); text-decoration:none} nav a:hover,nav a:focus-visible{color:var(--brass)}
+.hud{position:fixed; z-index:5; left:0; right:0; bottom:0; display:grid; grid-template-columns:auto 1fr auto; gap:20px; align-items:end;
+  padding-left:max(20px,env(safe-area-inset-left,0px)); padding-right:max(20px,env(safe-area-inset-right,0px));
+  padding-top:18px; padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(transparent, color-mix(in srgb, var(--wall) 85%, transparent) 40%)}
+.count{font:500 34px/1 var(--f-mono); color:var(--brass); font-variant-numeric:tabular-nums}
+.count small{font-size:14px; color:var(--dim)}
+.cap{min-width:0}
+.cap b{display:block; font-weight:500; font-size:18px; letter-spacing:.1em}
+.cap span{font:12px/1.6 var(--f-mono); color:var(--dim)}
+.track{width:min(220px,30vw); height:2px; background:color-mix(in srgb, var(--ink) 15%, transparent); position:relative; margin-bottom:10px}
+.track i{position:absolute; inset:0; background:var(--brass); transform-origin:0 50%; transform:scaleX(0)}
+@media (max-width:640px){ .hud{grid-template-columns:auto 1fr} .track{grid-column:1/-1; width:100%; margin:0} }
+</style>
+</head>
+<body>
+<nav><a href="./" onclick="if(history.length>1){history.back();return false}">← 纵深实验室</a><span>影展 · 东南沿海 · 2026</span></nav>
+<div class="viewport" aria-hidden="false">
+  <div class="cam" id="cam">
+    <div class="world" id="world">
+      <div class="floor" id="floor"></div>
+      <div class="item" data-z="0" data-x="0" data-ry="0">
+        <div class="title-card">
+          <div class="eyebrow">Photography · 10 frames</div>
+          <h1>海岸线十帧</h1>
+          <p>一次从舟山到汕尾的沿海行。十张照片挂在一条走廊里，往下滚动就是往前走。</p>
+          <div class="scroll">滚动进入展廊 ↓</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="hud" aria-live="polite">
+  <div class="count" id="count">00<small> / 10</small></div>
+  <div class="cap" id="cap"><b>入口</b><span>向下滚动开始参观</span></div>
+  <div class="track"><i id="track"></i></div>
+</div>
+<div id="spacer"></div>
+
+<script>
+(function(){
+  const works=[
+    {t:'晨雾渡口',p:'浙江 舟山',e:'f/8 · 1/250 s · ISO 100 · 35 mm',sky:'linear-gradient(#cfd8de,#e9e4dc 70%)',glow:'radial-gradient(circle at 70% 55%, #fff6e0 0 8%, transparent 30%)',land:'#55626b',shape:'polygon(0 78%,18% 76%,22% 70%,26% 76%,60% 77%,64% 64%,66% 77%,100% 75%,100% 100%,0 100%)'},
+    {t:'盐田',p:'福建 霞浦',e:'f/11 · 1/125 s · ISO 100 · 50 mm',sky:'linear-gradient(#f0b27a,#f6d9a9 45%,#9fb4c4 46%,#c9d6de)',glow:'radial-gradient(circle at 30% 30%, #fff1c7 0 6%, transparent 25%)',land:'#3f4a52',shape:'polygon(0 70%,30% 70%,30% 72%,58% 72%,58% 69%,100% 69%,100% 71%,62% 71%,62% 74%,0 74%,0 100%,100% 100%,100% 77%,0 77%)'},
+    {t:'正午灯塔',p:'福建 平潭',e:'f/16 · 1/500 s · ISO 100 · 28 mm',sky:'linear-gradient(#2f6fb8,#8ec1e8 80%)',glow:'radial-gradient(circle at 80% 15%, #ffffff 0 5%, transparent 22%)',land:'#e9ecee',shape:'polygon(0 80%,40% 78%,46% 78%,47% 40%,48.5% 34%,50% 40%,51% 78%,100% 82%,100% 100%,0 100%)'},
+    {t:'台风前夜',p:'福建 东山',e:'f/4 · 1/60 s · ISO 800 · 24 mm',sky:'linear-gradient(#2a2f3a,#6b6f7a 45%,#c48e62 70%,#3a3e46)',glow:'radial-gradient(ellipse at 50% 68%, #f2b277 0 10%, transparent 45%)',land:'#151820',shape:'polygon(0 72%,12% 70%,20% 74%,40% 71%,60% 75%,80% 70%,100% 73%,100% 100%,0 100%)'},
+    {t:'渔港夜色',p:'广东 南澳',e:'f/2 · 1/30 s · ISO 3200 · 35 mm',sky:'linear-gradient(#0b1530,#1d2b52 60%,#3b3354)',glow:'radial-gradient(circle at 25% 72%, #ffcc66 0 2%, transparent 10%), radial-gradient(circle at 60% 74%, #ff8f5a 0 1.5%, transparent 9%), radial-gradient(circle at 82% 70%, #9fd4ff 0 1.5%, transparent 8%)',land:'#070a14',shape:'polygon(0 74%,10% 74%,10% 66%,14% 66%,14% 74%,48% 74%,48% 60%,50% 52%,52% 60%,52% 74%,100% 74%,100% 100%,0 100%)'},
+    {t:'退潮滩涂',p:'广东 汕头',e:'f/5.6 · 1/320 s · ISO 200 · 85 mm',sky:'linear-gradient(#e7c3b0,#d9a2a0 40%,#8b8fb0)',glow:'radial-gradient(ellipse at 50% 85%, rgba(255,230,210,.9) 0 18%, transparent 50%)',land:'#4b4559',shape:'polygon(0 66%,100% 64%,100% 68%,70% 70%,72% 74%,40% 72%,44% 78%,10% 76%,14% 84%,0 84%)'},
+    {t:'防波堤',p:'广东 汕尾',e:'f/8 · 2 s · ISO 50 · 24 mm',sky:'linear-gradient(#b7c4cc,#dfe5e8 60%,#c3cdd2)',glow:'linear-gradient(transparent 60%, rgba(255,255,255,.6) 66%, transparent 72%)',land:'#2d3439',shape:'polygon(0 92%,30% 82%,60% 72%,85% 66%,88% 64%,89% 66%,100% 64%,100% 68%,62% 76%,34% 88%,10% 100%,0 100%)'},
+    {t:'红树林',p:'广东 惠州',e:'f/4 · 1/200 s · ISO 400 · 50 mm',sky:'linear-gradient(#d4e2d4,#a8c4b0 70%)',glow:'radial-gradient(circle at 40% 20%, rgba(255,255,240,.8) 0 10%, transparent 40%)',land:'#244436',shape:'polygon(0 60%,8% 52%,16% 58%,24% 48%,34% 56%,44% 46%,54% 55%,64% 47%,74% 56%,84% 50%,100% 58%,100% 100%,0 100%)'},
+    {t:'黄昏码头',p:'广东 深圳',e:'f/9 · 1/160 s · ISO 100 · 35 mm',sky:'linear-gradient(#ff9a5c,#f7c48d 40%,#6b84a6)',glow:'radial-gradient(circle at 50% 62%, #ffe7b0 0 6%, transparent 24%)',land:'#262b38',shape:'polygon(0 70%,20% 70%,20% 50%,22% 44%,24% 50%,24% 70%,70% 70%,72% 58%,90% 58%,92% 70%,100% 70%,100% 100%,0 100%)'},
+    {t:'最后一班渡轮',p:'广东 珠海',e:'f/2.8 · 1/15 s · ISO 1600 · 50 mm',sky:'linear-gradient(#1c2340,#4d4672 55%,#c27b6e)',glow:'radial-gradient(ellipse at 60% 70%, rgba(255,214,150,.8) 0 6%, transparent 30%)',land:'#0e101b',shape:'polygon(0 76%,30% 76%,36% 70%,64% 70%,66% 64%,72% 64%,74% 70%,78% 76%,100% 76%,100% 100%,0 100%)'}
+  ];
+  const SP=720, START=700;
+  const world=document.getElementById('world'), cam=document.getElementById('cam');
+  const narrow=()=>innerWidth<700;
+  works.forEach((w,i)=>{
+    const side=i%2?1:-1;
+    const el=document.createElement('div'); el.className='item';
+    el.dataset.z=START+i*SP; el.dataset.side=side;
+    el.innerHTML='<div class="piece"><div class="frame"><div class="mat"><div class="art"></div></div></div><div class="plate"><b>'+w.t+'</b>'+w.p+' · '+w.e+'</div></div>';
+    const art=el.querySelector('.art');
+    art.style.setProperty('--sky',w.sky); art.style.setProperty('--glow',w.glow); art.style.setProperty('--land',w.land); art.style.setProperty('--shape',w.shape);
+    world.appendChild(el);
+  });
+  const items=[...world.querySelectorAll('.item')];
+  const arts=[...world.querySelectorAll('.art')];
+  const DEPTH=START+(works.length-1)*SP+500, RATE=1.35;
+  document.getElementById('floor').style.setProperty('--depth',(DEPTH+2000)+'px');
+  const spacer=document.getElementById('spacer');
+  function size(){
+    spacer.style.height=(innerHeight + DEPTH/RATE)+'px';
+    const wpx=narrow()?Math.min(innerWidth*.44,240):Math.min(innerWidth*.26,340);
+    items.forEach(el=>el.style.setProperty('--w',wpx+'px'));
+  }
+  size(); addEventListener('resize',size);
+
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let z=0, tx=0, ty=0, mx=0, my=0, last=-2;
+  addEventListener('pointermove',e=>{ tx=e.clientX/innerWidth*2-1; ty=e.clientY/innerHeight*2-1; },{passive:true});
+  const count=document.getElementById('count'), cap=document.getElementById('cap'), track=document.getElementById('track');
+  function render(){
+    const target=scrollY*RATE;
+    z += reduce ? target-z : (target-z)*.09;
+    mx += (tx-mx)*.05; my += (ty-my)*.05;
+    cam.style.transform='rotateY('+(mx*4)+'deg) rotateX('+(-my*2.5)+'deg)';
+    world.style.transform='translateZ('+z.toFixed(1)+'px)';
+    const off=narrow()?innerWidth*.3:Math.min(innerWidth*.24,330);
+    let best=-1, bestD=1e9;
+    items.forEach((el,i)=>{
+      const iz=+el.dataset.z, side=+el.dataset.side||0;
+      const eff=z-iz;
+      let op=1;
+      if(eff>220) op=Math.max(0,1-(eff-220)/220);
+      if(eff<-3600) op=Math.max(0,1-(-eff-3600)/1200);
+      el.style.opacity=op.toFixed(3);
+      el.style.visibility=op<=0?'hidden':'visible';
+      const x=side*off, ry=side*-24;
+      el.style.transform='translate3d('+x+'px,0,'+(-iz)+'px) rotateY('+ry+'deg)';
+      if(i>0){ const d=Math.abs(eff+420); if(d<bestD && eff<300){ bestD=d; best=i-1; } }
+    });
+    arts.forEach(a=>{ a.style.setProperty('--px',(mx*-6)+'px'); a.style.setProperty('--py',(my*-4)+'px'); });
+    const idx = z<START-560 ? -1 : best;
+    if(idx!==last){
+      last=idx;
+      if(idx<0){ count.innerHTML='00<small> / 10</small>'; cap.innerHTML='<b>入口</b><span>向下滚动开始参观</span>'; }
+      else { const w=works[idx]; count.innerHTML=String(idx+1).padStart(2,'0')+'<small> / 10</small>'; cap.innerHTML='<b>'+w.t+'</b><span>'+w.p+' · '+w.e+'</span>'; }
+    }
+    track.style.transform='scaleX('+Math.min(1,z/DEPTH)+')';
+    requestAnimationFrame(render);
+  }
+  render();
+})();
+</script>
+</body>
+</html>
