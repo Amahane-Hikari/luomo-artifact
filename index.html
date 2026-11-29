@@ -3,71 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="二十二件独立网页作品：三期共十八件数字体验（含由 Gemini 4 Neon xHigh 生成的《六物工坊》），以及四个探索视差和 CSS 3D 的页面。">
+<meta name="description" content="二十二件独立网页作品：四期专题入口，涵盖实时三维图形、交互实验与 CSS 3D 纵深页面。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2315181c'/%3E%3Crect x='14' y='14' width='36' height='36' rx='6' fill='none' stroke='%237590ff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23eef0f2'/%3E%3C/svg%3E">
 <style>*{box-sizing:border-box}html,body{margin:0}body{font-family:system-ui,sans-serif}</style>
-<title>网页作品集 · 纵深实验室与 The Art of the Web</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap">
+<title>网页作品集 · artifact.luomo.moe</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* 布局：标题 + 两期精选数字体验展厅 + 2×2 可倾斜纵深卡片 */
 :root{
   --bg:#eef0f2; --surface:#ffffff; --ink:#15181c; --dim:#5c636c; --line:#d5d9de; --accent:#2b56f0;
+  --badge-bg:rgba(43,86,240,.08); --badge-border:rgba(43,86,240,.22);
   --f-head:"Space Grotesk","Noto Sans SC",system-ui,sans-serif; --f-body:"Noto Sans SC","PingFang SC",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1013; --surface:#161a1f; --ink:#e7eaee; --dim:#8c95a0; --line:#262c33; --accent:#7590ff; color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0d1013; --surface:#161a1f; --ink:#e7eaee; --dim:#8c95a0; --line:#262c33; --accent:#7590ff; color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1013; --surface:#161a1f; --ink:#e7eaee; --dim:#8c95a0; --line:#262c33; --accent:#7590ff; --badge-bg:rgba(117,144,255,.12); --badge-border:rgba(117,144,255,.28); color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1013; --surface:#161a1f; --ink:#e7eaee; --dim:#8c95a0; --line:#262c33; --accent:#7590ff; --badge-bg:rgba(117,144,255,.12); --badge-border:rgba(117,144,255,.28); color-scheme:dark}
 body{background:var(--bg); color:var(--ink); font:15px/1.7 var(--f-body)}
 .wrap{max-width:1120px; margin:0 auto; padding-block:48px 64px; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px))}
 header{display:grid; grid-template-columns:1fr minmax(0,26em); gap:24px; align-items:end; margin-bottom:40px}
 h1{font:700 clamp(40px,6vw,72px)/1 var(--f-head); margin:0; letter-spacing:-.01em}
 header p{margin:0; color:var(--dim)}
 .kicker{font:12px/1 var(--f-mono); color:var(--accent); letter-spacing:.14em; text-transform:uppercase; margin-bottom:14px}
-.series-stack{display:grid; gap:20px; margin-bottom:56px}
+.series-stack{display:grid; gap:20px}
 .series{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:28px; align-items:center; padding:20px; color:inherit; text-decoration:none; background:var(--surface); border:1px solid var(--line); border-radius:16px; transition:border-color .2s, box-shadow .2s}
 .series:hover{border-color:var(--accent)}
 .series:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
 .series-copy{padding:8px}
-.series-copy h2{font:700 clamp(28px,3.7vw,44px)/1.1 var(--f-head); margin:10px 0 12px}
+.series-meta{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px}
+.use{font:12px/1 var(--f-mono); color:var(--accent); letter-spacing:.06em}
+.model-badge{display:inline-flex; align-items:center; font:500 11.5px/1.2 var(--f-mono); padding:4px 9px; border-radius:999px; background:var(--badge-bg); border:1px solid var(--badge-border); color:var(--ink); letter-spacing:.02em}
+.series-copy h2{font:700 clamp(28px,3.7vw,44px)/1.1 var(--f-head); margin:12px 0 12px}
 .series-copy p{margin:0 0 18px; color:var(--dim)}
 .series-link{font:700 14px/1.4 var(--f-body); color:var(--accent)}
 .series-thumbs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px}
+.series-thumbs.is-two-col{grid-template-columns:repeat(2,minmax(0,1fr))}
 .series-thumbs img{display:block; width:100%; aspect-ratio:16/10; object-fit:cover; object-position:50% 0; border-radius:6px; border:1px solid rgba(128,128,128,.16)}
 .series-thumbs.is-centered img{object-position:50% 50%}
-.section-heading{display:grid; grid-template-columns:1fr minmax(0,26em); gap:24px; align-items:end; margin-bottom:22px}
-.section-heading h2{font:700 clamp(28px,4vw,44px)/1.1 var(--f-head); margin:0}
-.section-heading p{margin:0; color:var(--dim)}
-.grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px}
-.card{display:block; color:inherit; text-decoration:none; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px;
-  transform-style:preserve-3d; transform:perspective(900px); transition:transform .6s cubic-bezier(.2,.8,.2,1), border-color .2s; min-width:0}
-.card:hover{transition-duration:.08s, .2s; border-color:var(--accent)}
-.card:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
-.mini{position:relative; height:200px; border-radius:10px; overflow:hidden; transform-style:preserve-3d; background:var(--bgm)}
-.mini > i{position:absolute; display:block; transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.body{padding:18px 8px 6px; transform:translateZ(30px)}
-.body h2{font:700 22px/1.3 var(--f-head); margin:0 0 4px}
-.use{font:12px/1 var(--f-mono); color:var(--accent); letter-spacing:.06em}
-.body p{margin:8px 0 12px; color:var(--dim)}
-.tags{display:flex; flex-wrap:wrap; gap:6px}
-.tags span{font:12px/1 var(--f-mono); padding:6px 8px; border:1px solid var(--line); border-radius:6px; color:var(--dim)}
 .note{margin-top:32px; color:var(--dim); font-size:13px}
-
-/* 迷你场景 */
-.m1{--bgm:radial-gradient(circle at 70% 20%, #18244a, #060a18 70%)}
-.m1 .a{inset:0; background:radial-gradient(circle,#fff 0 1px,transparent 1.5px) 0 0/26px 22px; opacity:.5}
-.m1 .b{left:50%; top:50%; width:200px; height:200px; margin:-100px; border-radius:50%; border:1px solid rgba(156,196,255,.35); box-shadow:0 0 0 30px rgba(156,196,255,.04), 0 0 0 60px rgba(156,196,255,.03)}
-.m1 .c{left:50%; top:50%; width:46px; height:46px; margin:-23px; border-radius:50%; background:radial-gradient(circle at 40% 35%,#fff6df,#ffc46b 45%,#ff8a3d)}
-.m2{--bgm:linear-gradient(135deg,#dfe3e7,#c4cad1)}
-.m2 i{left:18%; right:18%; top:34%; height:32%; border-radius:6px}
-.m2 .a{background:#5f6873} .m2 .b{background:#12493f} .m2 .c{background:repeating-linear-gradient(90deg,#fbfbf9 0 16px,#cfd2d6 16px 18px); }
-.m3{--bgm:linear-gradient(#d6d9db 60%,#b9bdc0)}
-.m3 i{top:30%; width:22%; aspect-ratio:4/3; background:#1d1f22; padding:6px; box-shadow:inset 0 0 0 6px #1d1f22}
-.m3 .a{left:12%; background:linear-gradient(#f0b27a,#9fb4c4)} .m3 .b{left:39%; background:linear-gradient(#2f6fb8,#8ec1e8)} .m3 .c{left:66%; background:linear-gradient(#0b1530,#3b3354)}
-.m4{--bgm:linear-gradient(#e3eae5,#c9d8ce)}
-.m4 i{left:-10%; right:-10%; bottom:0}
-.m4 .a{height:70%; background:#a9c3b5; clip-path:polygon(0 40%,20% 20%,40% 45%,60% 10%,80% 40%,100% 25%,100% 100%,0 100%)}
-.m4 .b{height:50%; background:#5d8774; clip-path:polygon(0 50%,25% 20%,45% 50%,70% 15%,100% 45%,100% 100%,0 100%)}
-.m4 .c{height:28%; background:#365e4f; clip-path:polygon(0 40%,30% 10%,55% 50%,80% 20%,100% 50%,100% 100%,0 100%)}
-@media (max-width:760px){ header,.series,.section-heading{grid-template-columns:1fr} .grid{grid-template-columns:1fr} .series-stack{margin-bottom:44px} .series{gap:20px; padding:14px} }
-@media (prefers-reduced-motion:reduce){ .card,.mini > i{transition:none} }
+@media (max-width:760px){ header,.series{grid-template-columns:1fr} .series{gap:20px; padding:14px} }
 </style>
 </head>
 <body>
@@ -75,15 +46,18 @@ header p{margin:0; color:var(--dim)}
 <div class="wrap">
   <header>
     <div><div class="kicker">Web Experiments × 22</div><h1>网页作品集</h1></div>
-    <p>二十二件独立网页作品：三期共十八件关于物理材质、光学折射、化学显影、声音与器物的数字体验，以及四个探索视差与 CSS 3D 的页面。</p>
+    <p>四组共二十二件独立网页数字体验，探索实时三维图形、物理材质、光学折射、化学显影、空间声律与原生 CSS 3D 纵深交互。</p>
   </header>
   <main>
     <div class="series-stack">
       <a class="series" href="six-matters/">
         <div class="series-copy">
-          <span class="use">精选系列 VOL.03 / 06 WORKS · NEW · 由 GEMINI 4 NEON XHIGH 生成</span>
+          <div class="series-meta">
+            <span class="use">精选系列 VOL.03 / 06 WORKS · NEW</span>
+            <span class="model-badge">Gemini 4 Neon xHigh 生成</span>
+          </div>
           <h2>六物工坊 · Six Matters</h2>
-          <p>六件由 Gemini 4 Neon xHigh 生成的实时三维与物理媒介实验：风蚀沉积岩碑、色散焦散水池、XPBD 折痕棉纸、银盐暗房显影、磁流体尖峰对峙与曲率赋格声律场。</p>
+          <p>六件实时三维与物理媒介实验：风蚀沉积岩碑、色散焦散水池、XPBD 折痕棉纸、银盐暗房显影、磁流体尖峰对峙与曲率赋格声律场。</p>
           <span class="series-link">进入第三期展厅 <span aria-hidden="true">↗</span></span>
         </div>
         <div class="series-thumbs is-centered" aria-hidden="true">
@@ -98,9 +72,12 @@ header p{margin:0; color:var(--dim)}
 
       <a class="series" href="art-of-the-web-2/">
         <div class="series-copy">
-          <span class="use">精选系列 VOL.02 / 06 WORKS</span>
+          <div class="series-meta">
+            <span class="use">精选系列 VOL.02 / 06 WORKS</span>
+            <span class="model-badge">Gemini 4 Neon xHigh 生成</span>
+          </div>
           <h2>The Art of the Web · II</h2>
-          <p>六件全新独立体验：京都声学节拍机械、凸版活字实验台、日冕极紫外天文台、濑户内海潮汐邮局、万米深海光学剖面与十八米龙窑柴烧志。</p>
+          <p>六件独立体验：京都声学节拍机械、凸版活字实验台、日冕极紫外天文台、濑户内海潮汐邮局、万米深海光学剖面与十八米龙窑柴烧志。</p>
           <span class="series-link">进入第二期展厅 <span aria-hidden="true">↗</span></span>
         </div>
         <div class="series-thumbs" aria-hidden="true">
@@ -115,7 +92,10 @@ header p{margin:0; color:var(--dim)}
 
       <a class="series" href="art-of-the-web/">
         <div class="series-copy">
-          <span class="use">精选系列 VOL.01 / 06 WORKS</span>
+          <div class="series-meta">
+            <span class="use">精选系列 VOL.01 / 06 WORKS</span>
+            <span class="model-badge">Claude Fable 5.2 Max 生成</span>
+          </div>
           <h2>The Art of the Web</h2>
           <p>六件作品把网页变成一盏灯、一张纸、一台地震工作台、一座黄昏站台、一块声学振动板和一匹染布。</p>
           <span class="series-link">浏览第一期作品 <span aria-hidden="true">↗</span></span>
@@ -129,55 +109,29 @@ header p{margin:0; color:var(--dim)}
           <img src="art-of-the-web/assets/thumbs/06-chenqing.jpg" alt="">
         </div>
       </a>
+
+      <a class="series" href="depth-lab.html">
+        <div class="series-copy">
+          <div class="series-meta">
+            <span class="use">专题系列 PARALLAX × 3D / 04 WORKS</span>
+            <span class="model-badge">Opus 5.5 Medium 生成</span>
+          </div>
+          <h2>纵深实验室</h2>
+          <p>四个仅用原生 CSS 3D 变换与轻量脚本实现纵深感的网页实验：英仙座之夜、K68 分层结构、海岸线十帧与雾山茶事。</p>
+          <span class="series-link">进入纵深实验室 <span aria-hidden="true">↗</span></span>
+        </div>
+        <div class="series-thumbs is-two-col is-centered" aria-hidden="true">
+          <img src="assets/depth-lab-thumbs/01-observatory.jpg" alt="">
+          <img src="assets/depth-lab-thumbs/02-keyboard.jpg" alt="">
+          <img src="assets/depth-lab-thumbs/03-corridor.jpg" alt="">
+          <img src="assets/depth-lab-thumbs/04-tea.jpg" alt="">
+        </div>
+      </a>
     </div>
 
-    <section aria-labelledby="depth-title">
-      <div class="section-heading">
-        <div><div class="kicker">Parallax × 3D Transform</div><h2 id="depth-title">纵深实验室</h2></div>
-        <p>四个用途不同的网页，都只用原生 CSS 3D 变换和少量 JavaScript 实现纵深感。把指针移到卡片上预览视差，点击打开完整页面。</p>
-      </div>
-  <div class="grid">
-    <a class="card m1" href="observatory.html" data-tilt>
-      <div class="mini"><i class="a" data-z="10"></i><i class="b" data-z="40"></i><i class="c" data-z="80"></i></div>
-      <div class="body"><span class="use">活动落地页</span><h2>英仙座之夜</h2><p>流星雨观测夜的报名页。三层星空随鼠标和滚动以不同速率移动，首屏是可随视角倾斜的 3D 轨道仪。</p>
-        <div class="tags"><span>多层背景视差</span><span>preserve-3d 轨道</span><span>卡片倾斜</span></div></div>
-    </a>
-    <a class="card m2" href="keyboard.html" data-tilt>
-      <div class="mini"><i class="a" data-z="10"></i><i class="b" data-z="45"></i><i class="c" data-z="85"></i></div>
-      <div class="body"><span class="use">产品介绍页</span><h2>K68 分层结构</h2><p>机械键盘的爆炸视图。粘性舞台里，滚动进度直接映射为六个图层之间的 Z 轴间距和观察角度。</p>
-        <div class="tags"><span>滚动驱动 translateZ</span><span>sticky 舞台</span><span>图层联动清单</span></div></div>
-    </a>
-    <a class="card m3" href="corridor.html" data-tilt>
-      <div class="mini"><i class="a" data-z="20"></i><i class="b" data-z="60"></i><i class="c" data-z="100"></i></div>
-      <div class="body"><span class="use">作品集 / 影展</span><h2>海岸线十帧</h2><p>摄影作品挂在一条 3D 走廊两侧，滚动就是沿 Z 轴向前走。画面里的天空和前景也有各自的微视差。</p>
-        <div class="tags"><span>摄像机推进</span><span>距离淡入淡出</span><span>画内双层视差</span></div></div>
-    </a>
-    <a class="card m4" href="tea.html" data-tilt>
-      <div class="mini"><i class="a" data-z="10"></i><i class="b" data-z="45"></i><i class="c" data-z="90"></i></div>
-      <div class="body"><span class="use">品牌叙事页</span><h2>雾山茶事</h2><p>剪纸风格的群山层层叠叠，标题夹在山与山之间。工序卡片像立体书一样立起，茶盒可以拖动旋转。</p>
-        <div class="tags"><span>剪纸层视差</span><span>立体书翻折</span><span>可拖动 3D 盒</span></div></div>
-    </a>
-  </div>
-  <p class="note">所有页面都支持手机宽度，并在系统开启“减少动态效果”时停用持续动画。</p>
-    </section>
+    <p class="note">所有专题均支持桌面与移动端浏览，并在系统开启“减少动态效果”时停用持续动画。</p>
   </main>
 </div>
-
-<script>
-(function(){
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll('[data-tilt]').forEach(card=>{
-    const layers=[...card.querySelectorAll('.mini > i')];
-    card.addEventListener('pointermove',e=>{
-      if(reduce||e.pointerType!=='mouse') return;
-      const r=card.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
-      card.style.transform='perspective(900px) rotateX('+(-y*10)+'deg) rotateY('+(x*12)+'deg)';
-      layers.forEach(l=>{ const z=+l.dataset.z; l.style.transform='translate3d('+(x*z*.5)+'px,'+(y*z*.4)+'px,0)'; });
-    });
-    card.addEventListener('pointerleave',()=>{ card.style.transform=''; layers.forEach(l=>l.style.transform=''); });
-  });
-})();
-</script>
 
 </body>
 </html>

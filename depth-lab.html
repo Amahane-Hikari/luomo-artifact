@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="纵深实验室：四个仅用原生 CSS 3D 变换和少量 JavaScript 实现纵深感的网页实验，由 Opus 5.5 Medium 生成。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2315181c'/%3E%3Crect x='14' y='14' width='36' height='36' rx='6' fill='none' stroke='%237590ff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23eef0f2'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}html,body{margin:0}body{font-family:system-ui,sans-serif}</style>
+<title>纵深实验室 · Parallax × 3D Transform</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#eef0f2; --surface:#ffffff; --ink:#15181c; --dim:#5c636c; --line:#d5d9de; --accent:#2b56f0;
+  --badge-bg:rgba(43,86,240,.08); --badge-border:rgba(43,86,240,.22);
+  --f-head:"Space Grotesk","Noto Sans SC",system-ui,sans-serif; --f-body:"Noto Sans SC","PingFang SC",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1013; --surface:#161a1f; --ink:#e7eaee; --dim:#8c95a0; --line:#262c33; --accent:#7590ff; --badge-bg:rgba(117,144,255,.12); --badge-border:rgba(117,144,255,.28); color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1013; --surface:#161a1f; --ink:#e7eaee; --dim:#8c95a0; --line:#262c33; --accent:#7590ff; --badge-bg:rgba(117,144,255,.12); --badge-border:rgba(117,144,255,.28); color-scheme:dark}
+body{background:var(--bg); color:var(--ink); font:15px/1.7 var(--f-body)}
+.wrap{max-width:1120px; margin:0 auto; padding-block:36px 64px; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px))}
+.topbar{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px}
+.back-link{display:inline-flex; align-items:center; gap:6px; font:500 13px/1 var(--f-mono); color:var(--ink); text-decoration:none; padding:8px 14px; border:1px solid var(--line); border-radius:999px; background:var(--surface); transition:border-color .2s, color .2s}
+.back-link:hover{border-color:var(--accent); color:var(--accent)}
+.model-badge{display:inline-flex; align-items:center; font:500 12px/1.2 var(--f-mono); padding:6px 12px; border-radius:999px; background:var(--badge-bg); border:1px solid var(--badge-border); color:var(--ink)}
+header{display:grid; grid-template-columns:1fr minmax(0,26em); gap:24px; align-items:end; margin-bottom:32px}
+h1{font:700 clamp(34px,5vw,56px)/1.05 var(--f-head); margin:0; letter-spacing:-.01em}
+header p{margin:0; color:var(--dim)}
+.kicker{font:12px/1 var(--f-mono); color:var(--accent); letter-spacing:.14em; text-transform:uppercase; margin-bottom:12px}
+.grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px}
+.card{display:block; color:inherit; text-decoration:none; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px;
+  transform-style:preserve-3d; transform:perspective(900px); transition:transform .6s cubic-bezier(.2,.8,.2,1), border-color .2s; min-width:0}
+.card:hover{transition-duration:.08s, .2s; border-color:var(--accent)}
+.card:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+.mini{position:relative; height:200px; border-radius:10px; overflow:hidden; transform-style:preserve-3d; background:var(--bgm)}
+.mini > i{position:absolute; display:block; transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.body{padding:18px 8px 6px; transform:translateZ(30px)}
+.body h2{font:700 22px/1.3 var(--f-head); margin:0 0 4px}
+.use{font:12px/1 var(--f-mono); color:var(--accent); letter-spacing:.06em}
+.body p{margin:8px 0 12px; color:var(--dim)}
+.tags{display:flex; flex-wrap:wrap; gap:6px}
+.tags span{font:12px/1 var(--f-mono); padding:6px 8px; border:1px solid var(--line); border-radius:6px; color:var(--dim)}
+.note{margin-top:32px; color:var(--dim); font-size:13px}
+
+/* 迷你场景 */
+.m1{--bgm:radial-gradient(circle at 70% 20%, #18244a, #060a18 70%)}
+.m1 .a{inset:0; background:radial-gradient(circle,#fff 0 1px,transparent 1.5px) 0 0/26px 22px; opacity:.5}
+.m1 .b{left:50%; top:50%; width:200px; height:200px; margin:-100px; border-radius:50%; border:1px solid rgba(156,196,255,.35); box-shadow:0 0 0 30px rgba(156,196,255,.04), 0 0 0 60px rgba(156,196,255,.03)}
+.m1 .c{left:50%; top:50%; width:46px; height:46px; margin:-23px; border-radius:50%; background:radial-gradient(circle at 40% 35%,#fff6df,#ffc46b 45%,#ff8a3d)}
+.m2{--bgm:linear-gradient(135deg,#dfe3e7,#c4cad1)}
+.m2 i{left:18%; right:18%; top:34%; height:32%; border-radius:6px}
+.m2 .a{background:#5f6873} .m2 .b{background:#12493f} .m2 .c{background:repeating-linear-gradient(90deg,#fbfbf9 0 16px,#cfd2d6 16px 18px)}
+.m3{--bgm:linear-gradient(#d6d9db 60%,#b9bdc0)}
+.m3 i{top:30%; width:22%; aspect-ratio:4/3; background:#1d1f22; padding:6px; box-shadow:inset 0 0 0 6px #1d1f22}
+.m3 .a{left:12%; background:linear-gradient(#f0b27a,#9fb4c4)} .m3 .b{left:39%; background:linear-gradient(#2f6fb8,#8ec1e8)} .m3 .c{left:66%; background:linear-gradient(#0b1530,#3b3354)}
+.m4{--bgm:linear-gradient(#e3eae5,#c9d8ce)}
+.m4 i{left:-10%; right:-10%; bottom:0}
+.m4 .a{height:70%; background:#a9c3b5; clip-path:polygon(0 40%,20% 20%,40% 45%,60% 10%,80% 40%,100% 25%,100% 100%,0 100%)}
+.m4 .b{height:50%; background:#5d8774; clip-path:polygon(0 50%,25% 20%,45% 50%,70% 15%,100% 45%,100% 100%,0 100%)}
+.m4 .c{height:28%; background:#365e4f; clip-path:polygon(0 40%,30% 10%,55% 50%,80% 20%,100% 50%,100% 100%,0 100%)}
+@media (max-width:760px){ header,.grid{grid-template-columns:1fr} }
+@media (prefers-reduced-motion:reduce){ .card,.mini > i{transition:none} }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="topbar" aria-label="导航">
+    <a class="back-link" href="./">← 返回网页作品集总览</a>
+    <span class="model-badge">由 Opus 5.5 Medium 生成</span>
+  </nav>
+  <header>
+    <div><div class="kicker">Parallax × 3D Transform · 04 Works</div><h1>纵深实验室</h1></div>
+    <p>四个用途不同的网页，都只用原生 CSS 3D 变换和少量 JavaScript 实现纵深感。把指针移到卡片上预览视差，点击打开完整页面。</p>
+  </header>
+  <main>
+    <div class="grid">
+      <a class="card m1" href="observatory.html" data-tilt>
+        <div class="mini"><i class="a" data-z="10"></i><i class="b" data-z="40"></i><i class="c" data-z="80"></i></div>
+        <div class="body"><span class="use">活动落地页</span><h2>英仙座之夜</h2><p>流星雨观测夜的报名页。三层星空随鼠标和滚动以不同速率移动，首屏是可随视角倾斜的 3D 轨道仪。</p>
+          <div class="tags"><span>多层背景视差</span><span>preserve-3d 轨道</span><span>卡片倾斜</span></div></div>
+      </a>
+      <a class="card m2" href="keyboard.html" data-tilt>
+        <div class="mini"><i class="a" data-z="10"></i><i class="b" data-z="45"></i><i class="c" data-z="85"></i></div>
+        <div class="body"><span class="use">产品介绍页</span><h2>K68 分层结构</h2><p>机械键盘的爆炸视图。粘性舞台里，滚动进度直接映射为六个图层之间的 Z 轴间距和观察角度。</p>
+          <div class="tags"><span>滚动驱动 translateZ</span><span>sticky 舞台</span><span>图层联动清单</span></div></div>
+      </a>
+      <a class="card m3" href="corridor.html" data-tilt>
+        <div class="mini"><i class="a" data-z="20"></i><i class="b" data-z="60"></i><i class="c" data-z="100"></i></div>
+        <div class="body"><span class="use">作品集 / 影展</span><h2>海岸线十帧</h2><p>摄影作品挂在一条 3D 走廊两侧，滚动就是沿 Z 轴向前走。画面里的天空和前景也有各自的微视差。</p>
+          <div class="tags"><span>摄像机推进</span><span>距离淡入淡出</span><span>画内双层视差</span></div></div>
+      </a>
+      <a class="card m4" href="tea.html" data-tilt>
+        <div class="mini"><i class="a" data-z="10"></i><i class="b" data-z="45"></i><i class="c" data-z="90"></i></div>
+        <div class="body"><span class="use">品牌叙事页</span><h2>雾山茶事</h2><p>剪纸风格的群山层层叠叠，标题夹在山与山之间。工序卡片像立体书一样立起，茶盒可以拖动旋转。</p>
+          <div class="tags"><span>剪纸层视差</span><span>立体书翻折</span><span>可拖动 3D 盒</span></div></div>
+      </a>
+    </div>
+    <p class="note">本专题四件作品由 Opus 5.5 Medium 生成，所有页面均支持手机宽度，并在系统开启“减少动态效果”时停用持续动画。</p>
+  </main>
+</div>
+
+<script>
+(function(){
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-tilt]').forEach(card=>{
+    const layers=[...card.querySelectorAll('.mini > i')];
+    card.addEventListener('pointermove',e=>{
+      if(reduce||e.pointerType!=='mouse') return;
+      const r=card.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+      card.style.transform='perspective(900px) rotateX('+(-y*10)+'deg) rotateY('+(x*12)+'deg)';
+      layers.forEach(l=>{ const z=+l.dataset.z; l.style.transform='translate3d('+(x*z*.5)+'px,'+(y*z*.4)+'px,0)'; });
+    });
+    card.addEventListener('pointerleave',()=>{ card.style.transform=''; layers.forEach(l=>l.style.transform=''); });
+  });
+})();
+</script>
+
+</body>
+</html>
