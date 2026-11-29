@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="十六件独立网页作品：两期共十二件数字体验，以及四个探索视差和 CSS 3D 的页面。">
+<meta name="description" content="二十二件独立网页作品：三期共十八件数字体验（含由 Gemini 4 Neon xHigh 生成的《六物工坊》），以及四个探索视差和 CSS 3D 的页面。">
 <style>*{box-sizing:border-box}html,body{margin:0}body{font-family:system-ui,sans-serif}</style>
 <title>网页作品集 · 纵深实验室与 The Art of the Web</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap">
@@ -31,6 +31,7 @@ header p{margin:0; color:var(--dim)}
 .series-link{font:700 14px/1.4 var(--f-body); color:var(--accent)}
 .series-thumbs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px}
 .series-thumbs img{display:block; width:100%; aspect-ratio:16/10; object-fit:cover; object-position:50% 0; border-radius:6px; border:1px solid rgba(128,128,128,.16)}
+.series-thumbs.is-centered img{object-position:50% 50%}
 .section-heading{display:grid; grid-template-columns:1fr minmax(0,26em); gap:24px; align-items:end; margin-bottom:22px}
 .section-heading h2{font:700 clamp(28px,4vw,44px)/1.1 var(--f-head); margin:0}
 .section-heading p{margin:0; color:var(--dim)}
@@ -73,14 +74,31 @@ header p{margin:0; color:var(--dim)}
 
 <div class="wrap">
   <header>
-    <div><div class="kicker">Web Experiments × 16</div><h1>网页作品集</h1></div>
-    <p>十六件独立网页作品：两期共十二件关于光、纸、声音、深海与器物的数字体验，以及四个探索视差与 CSS 3D 的页面。</p>
+    <div><div class="kicker">Web Experiments × 22</div><h1>网页作品集</h1></div>
+    <p>二十二件独立网页作品：三期共十八件关于物理材质、光学折射、化学显影、声音与器物的数字体验，以及四个探索视差与 CSS 3D 的页面。</p>
   </header>
   <main>
     <div class="series-stack">
+      <a class="series" href="six-matters/">
+        <div class="series-copy">
+          <span class="use">精选系列 VOL.03 / 06 WORKS · NEW · 由 GEMINI 4 NEON XHIGH 生成</span>
+          <h2>六物工坊 · Six Matters</h2>
+          <p>六件由 Gemini 4 Neon xHigh 生成的实时三维与物理媒介实验：风蚀沉积岩碑、色散焦散水池、XPBD 折痕棉纸、银盐暗房显影、磁流体尖峰对峙与曲率赋格声律场。</p>
+          <span class="series-link">进入第三期展厅 <span aria-hidden="true">↗</span></span>
+        </div>
+        <div class="series-thumbs is-centered" aria-hidden="true">
+          <img src="six-matters/assets/thumbs/01-aeolian-strata.jpg" alt="">
+          <img src="six-matters/assets/thumbs/02-caustic-basin.jpg" alt="">
+          <img src="six-matters/assets/thumbs/03-crease-memory.jpg" alt="">
+          <img src="six-matters/assets/thumbs/04-silver-halide.jpg" alt="">
+          <img src="six-matters/assets/thumbs/05-ferrofluid-dish.jpg" alt="">
+          <img src="six-matters/assets/thumbs/06-geodesic-fugue.jpg" alt="">
+        </div>
+      </a>
+
       <a class="series" href="art-of-the-web-2/">
         <div class="series-copy">
-          <span class="use">精选系列 VOL.02 / 06 WORKS · NEW</span>
+          <span class="use">精选系列 VOL.02 / 06 WORKS</span>
           <h2>The Art of the Web · II</h2>
           <p>六件全新独立体验：京都声学节拍机械、凸版活字实验台、日冕极紫外天文台、濑户内海潮汐邮局、万米深海光学剖面与十八米龙窑柴烧志。</p>
           <span class="series-link">进入第二期展厅 <span aria-hidden="true">↗</span></span>

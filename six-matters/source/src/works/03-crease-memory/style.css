@@ -1,0 +1,201 @@
+.crease-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #5b5e63;
+  color: #f4efe7;
+  font-family: 'Iowan Old Style', 'Palatino Linotype', 'Songti SC', 'Noto Serif SC', Georgia, serif;
+  user-select: none;
+  touch-action: none;
+}
+
+.crease-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+
+.crease-root[data-tool='score-m'] .crease-canvas,
+.crease-root[data-tool='score-v'] .crease-canvas {
+  cursor: crosshair;
+}
+
+.crease-root.is-grabbing .crease-canvas {
+  cursor: grabbing;
+}
+
+.crease-overlay-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.crease-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 20px 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.crease-chip {
+  pointer-events: auto;
+  background: rgba(247, 243, 236, 0.82);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(36, 31, 27, 0.16);
+  color: #241f1b;
+  padding: 7px 14px;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.crease-chip:hover {
+  background: rgba(255, 252, 247, 0.96);
+  border-color: rgba(201, 65, 39, 0.55);
+}
+
+.crease-brand {
+  text-align: center;
+}
+
+.crease-kicker {
+  font-family: 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  color: rgba(244, 239, 231, 0.72);
+}
+
+.crease-title {
+  margin: 2px 0 0;
+  font-size: clamp(18px, 2.2vw, 24px);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: #faf6ef;
+}
+
+.crease-memory-tag {
+  position: absolute;
+  left: 26px;
+  top: 84px;
+  pointer-events: none;
+  z-index: 3;
+  font-family: 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(36, 31, 27, 0.64);
+  background: rgba(247, 243, 236, 0.72);
+  border-left: 2px solid #c94127;
+  padding: 6px 10px;
+}
+
+.crease-bottom {
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  bottom: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 14px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.crease-guide {
+  max-width: 330px;
+  font-family: 'Segoe UI Variable', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: rgba(36, 31, 27, 0.74);
+  background: rgba(247, 243, 236, 0.76);
+  backdrop-filter: blur(8px);
+  padding: 8px 12px;
+  border-left: 2px solid #c94127;
+  transition: opacity 400ms ease;
+}
+
+.crease-toolbar {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.crease-seg {
+  display: inline-flex;
+  background: rgba(247, 243, 236, 0.85);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(36, 31, 27, 0.16);
+}
+
+.crease-btn {
+  border: 0;
+  border-right: 1px solid rgba(36, 31, 27, 0.12);
+  background: transparent;
+  padding: 8px 12px;
+  font-family: 'Segoe UI Variable', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;
+  font-size: 12.5px;
+  cursor: pointer;
+  color: rgba(36, 31, 27, 0.78);
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.crease-btn:last-child {
+  border-right: 0;
+}
+
+.crease-btn:hover {
+  background: rgba(36, 31, 27, 0.06);
+  color: #241f1b;
+}
+
+.crease-btn[aria-pressed='true'] {
+  background: #c94127;
+  color: #fbf7f2;
+}
+
+@media (max-width: 768px) {
+  .crease-top {
+    padding: 14px 16px;
+  }
+  .crease-memory-tag {
+    left: 14px;
+    top: 66px;
+    font-size: 10px;
+  }
+  .crease-bottom {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .crease-guide {
+    max-width: none;
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .crease-toolbar {
+    justify-content: flex-start;
+  }
+  .crease-btn {
+    padding: 7px 9px;
+    font-size: 11.5px;
+  }
+}

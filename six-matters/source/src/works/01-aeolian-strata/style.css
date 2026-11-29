@@ -1,0 +1,243 @@
+.aeolian-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #efeae1;
+  color: #24211d;
+  font-family: 'Iowan Old Style', 'Palatino Linotype', 'Songti SC', 'Noto Serif SC', Georgia, serif;
+  user-select: none;
+  touch-action: none;
+}
+
+.aeolian-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+.aeolian-root[data-mode='orbit'] .aeolian-canvas {
+  cursor: grab;
+}
+
+.aeolian-root[data-mode='orbit'].is-dragging .aeolian-canvas {
+  cursor: grabbing;
+}
+
+.aeolian-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 20px 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.aeolian-back,
+.aeolian-sound {
+  pointer-events: auto;
+  background: rgba(246, 242, 234, 0.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(36, 33, 29, 0.16);
+  color: #24211d;
+  padding: 7px 14px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.aeolian-back:hover,
+.aeolian-sound:hover {
+  background: rgba(246, 242, 234, 0.96);
+  border-color: rgba(36, 33, 29, 0.42);
+}
+
+.aeolian-title-block {
+  text-align: center;
+  pointer-events: none;
+}
+
+.aeolian-index {
+  font-family: 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.56;
+}
+
+.aeolian-title {
+  margin: 2px 0 0;
+  font-size: clamp(18px, 2.2vw, 24px);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.aeolian-mass-ruler {
+  position: absolute;
+  right: 26px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.aeolian-ruler-label {
+  font-family: 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.aeolian-ruler-track {
+  width: 3px;
+  height: 160px;
+  background: rgba(36, 33, 29, 0.12);
+  position: relative;
+}
+
+.aeolian-ruler-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #8f4730;
+  transition: height 140ms ease-out;
+}
+
+.aeolian-mass-value {
+  font-family: 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #24211d;
+}
+
+.aeolian-dock {
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  bottom: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.aeolian-hint {
+  max-width: 340px;
+  font-family: 'Segoe UI Variable', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: rgba(36, 33, 29, 0.72);
+  background: rgba(246, 242, 234, 0.68);
+  backdrop-filter: blur(8px);
+  border-left: 2px solid #8f4730;
+  padding: 8px 12px;
+  transition: opacity 400ms ease;
+}
+
+.aeolian-controls {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.aeolian-group {
+  display: inline-flex;
+  background: rgba(246, 242, 234, 0.78);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(36, 33, 29, 0.16);
+}
+
+.aeolian-btn {
+  border: 0;
+  border-right: 1px solid rgba(36, 33, 29, 0.12);
+  background: transparent;
+  padding: 8px 13px;
+  font-family: 'Segoe UI Variable', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;
+  font-size: 12.5px;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  color: rgba(36, 33, 29, 0.76);
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.aeolian-btn:last-child {
+  border-right: 0;
+}
+
+.aeolian-btn:hover {
+  background: rgba(36, 33, 29, 0.06);
+  color: #24211d;
+}
+
+.aeolian-btn[aria-pressed='true'] {
+  background: #24211d;
+  color: #f4efe6;
+}
+
+@media (max-width: 768px) {
+  .aeolian-top {
+    padding: 14px 16px;
+  }
+  .aeolian-mass-ruler {
+    right: auto;
+    left: 14px;
+    top: 66px;
+    transform: none;
+    flex-direction: row;
+    align-items: center;
+    background: rgba(246, 242, 234, 0.84);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(36, 33, 29, 0.14);
+    padding: 5px 10px;
+    gap: 8px;
+  }
+  .aeolian-ruler-track {
+    width: 48px;
+    height: 4px;
+  }
+  .aeolian-ruler-fill {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: auto;
+    width: 100%;
+  }
+  .aeolian-dock {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .aeolian-hint {
+    max-width: none;
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .aeolian-controls {
+    justify-content: flex-start;
+  }
+  .aeolian-btn {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+}

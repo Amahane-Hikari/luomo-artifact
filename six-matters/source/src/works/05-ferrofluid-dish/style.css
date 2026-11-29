@@ -1,0 +1,240 @@
+.ferro-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #cfd5dc;
+  color: #161a20;
+  font-family: 'Segoe UI Variable', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;
+  user-select: none;
+  touch-action: none;
+}
+
+.ferro-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+.ferro-root.is-hover-pole .ferro-canvas {
+  cursor: grab;
+}
+
+.ferro-root.is-drag-pole .ferro-canvas {
+  cursor: grabbing;
+}
+
+.ferro-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 20px 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.ferro-chip {
+  pointer-events: auto;
+  background: rgba(238, 241, 245, 0.78);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(22, 26, 32, 0.18);
+  color: #161a20;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.ferro-chip:hover {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(22, 26, 32, 0.45);
+}
+
+.ferro-brand {
+  text-align: center;
+}
+
+.ferro-sub {
+  font-family: 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+  color: rgba(22, 26, 32, 0.56);
+}
+
+.ferro-title {
+  margin: 2px 0 0;
+  font-size: clamp(18px, 2vw, 23px);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+
+.ferro-gauge {
+  position: absolute;
+  left: 26px;
+  top: 84px;
+  pointer-events: none;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 12px;
+  background: rgba(238, 241, 245, 0.76);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(22, 26, 32, 0.14);
+  font-family: 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+}
+
+.ferro-gauge-k {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  opacity: 0.6;
+}
+
+.ferro-gauge-v {
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ferro-gauge-poles {
+  display: flex;
+  gap: 5px;
+  margin-top: 3px;
+}
+
+.ferro-pole-dot {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.ferro-pole-dot.is-n {
+  background: #d14334;
+}
+
+.ferro-pole-dot.is-s {
+  background: #2d6ab8;
+}
+
+.ferro-pole-dot.is-selected {
+  outline: 2px solid #161a20;
+  outline-offset: 1px;
+}
+
+.ferro-footer {
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  bottom: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 14px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.ferro-hint {
+  max-width: 340px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: rgba(22, 26, 32, 0.78);
+  background: rgba(238, 241, 245, 0.78);
+  backdrop-filter: blur(8px);
+  border-left: 2px solid #161a20;
+  padding: 8px 12px;
+  transition: opacity 400ms ease;
+}
+
+.ferro-controls {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ferro-group {
+  display: inline-flex;
+  background: rgba(238, 241, 245, 0.84);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(22, 26, 32, 0.18);
+}
+
+.ferro-btn {
+  border: 0;
+  border-right: 1px solid rgba(22, 26, 32, 0.14);
+  background: transparent;
+  color: #161a20;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.ferro-btn:last-child {
+  border-right: 0;
+}
+
+.ferro-btn:hover {
+  background: rgba(22, 26, 32, 0.08);
+}
+
+.ferro-btn[aria-pressed='true'] {
+  background: #161a20;
+  color: #eef1f5;
+}
+
+.ferro-btn.is-n[aria-pressed='true'] {
+  background: #d14334;
+  color: #fff;
+}
+
+.ferro-btn.is-s[aria-pressed='true'] {
+  background: #2d6ab8;
+  color: #fff;
+}
+
+@media (max-width: 768px) {
+  .ferro-header {
+    padding: 14px 16px;
+  }
+  .ferro-gauge {
+    left: 14px;
+    top: 66px;
+    padding: 6px 9px;
+  }
+  .ferro-footer {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .ferro-hint {
+    max-width: none;
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .ferro-controls {
+    justify-content: flex-start;
+  }
+  .ferro-btn {
+    padding: 7px 9px;
+    font-size: 11.5px;
+  }
+}

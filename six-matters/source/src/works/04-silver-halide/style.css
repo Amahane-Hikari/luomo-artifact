@@ -1,0 +1,304 @@
+.halide-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #120304;
+  color: #f4b7b2;
+  font-family: 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+  user-select: none;
+  touch-action: none;
+  transition: background 650ms ease, color 650ms ease;
+}
+
+.halide-root[data-stage='fixed'] {
+  background: #ece8df;
+  color: #1c1b19;
+}
+
+.halide-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+
+.halide-root[data-stage='develop'] .halide-canvas {
+  cursor: move;
+}
+
+.halide-root[data-stage='fixed'] .halide-canvas {
+  cursor: default;
+}
+
+.halide-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 20px 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.halide-chip {
+  pointer-events: auto;
+  background: rgba(24, 5, 7, 0.76);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(235, 76, 66, 0.34);
+  color: inherit;
+  padding: 7px 13px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.halide-root[data-stage='fixed'] .halide-chip {
+  background: rgba(245, 241, 234, 0.84);
+  border-color: rgba(28, 27, 25, 0.22);
+}
+
+.halide-chip:hover {
+  border-color: currentColor;
+}
+
+.halide-title-box {
+  text-align: center;
+}
+
+.halide-sub {
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  opacity: 0.65;
+}
+
+.halide-title {
+  margin: 2px 0 0;
+  font-family: 'Segoe UI Variable', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;
+  font-size: clamp(18px, 2vw, 23px);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+
+/* Darkroom mechanical LED timer readout */
+.halide-timer {
+  position: absolute;
+  left: 26px;
+  top: 84px;
+  z-index: 4;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  background: rgba(22, 4, 6, 0.8);
+  border: 1px solid rgba(235, 76, 66, 0.28);
+}
+
+.halide-root[data-stage='fixed'] .halide-timer {
+  background: rgba(246, 243, 236, 0.86);
+  border-color: rgba(28, 27, 25, 0.16);
+}
+
+.halide-timer-stage {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  opacity: 0.72;
+}
+
+.halide-timer-digits {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: #ff473a;
+}
+
+.halide-root[data-stage='fixed'] .halide-timer-digits {
+  color: #1c1b19;
+  font-size: 16px;
+}
+
+.halide-timer-meta {
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+/* Drying line for fixed archival prints */
+.halide-gallery {
+  position: absolute;
+  right: 26px;
+  top: 84px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+  pointer-events: auto;
+}
+
+.halide-gallery-label {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  opacity: 0.62;
+}
+
+.halide-prints {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.halide-thumb {
+  width: 66px;
+  height: 66px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  object-fit: cover;
+  background: #141413;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.halide-root[data-stage='fixed'] .halide-thumb {
+  border-color: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+}
+
+.halide-bottom {
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  bottom: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 14px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.halide-instruction {
+  max-width: 350px;
+  font-family: 'Segoe UI Variable', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.55;
+  padding: 8px 12px;
+  background: rgba(24, 5, 7, 0.76);
+  border-left: 2px solid #e3372d;
+}
+
+.halide-root[data-stage='fixed'] .halide-instruction {
+  background: rgba(246, 243, 236, 0.86);
+  border-left-color: #1c1b19;
+}
+
+.halide-controls {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.halide-group {
+  display: inline-flex;
+  background: rgba(24, 5, 7, 0.82);
+  border: 1px solid rgba(235, 76, 66, 0.34);
+}
+
+.halide-root[data-stage='fixed'] .halide-group {
+  background: rgba(246, 243, 236, 0.9);
+  border-color: rgba(28, 27, 25, 0.2);
+}
+
+.halide-btn {
+  border: 0;
+  border-right: 1px solid rgba(235, 76, 66, 0.22);
+  background: transparent;
+  color: inherit;
+  padding: 9px 14px;
+  font-family: 'Segoe UI Variable', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.halide-root[data-stage='fixed'] .halide-btn {
+  border-right-color: rgba(28, 27, 25, 0.14);
+}
+
+.halide-btn:last-child {
+  border-right: 0;
+}
+
+.halide-btn:hover {
+  background: rgba(235, 76, 66, 0.16);
+}
+
+.halide-root[data-stage='fixed'] .halide-btn:hover {
+  background: rgba(28, 27, 25, 0.08);
+}
+
+.halide-btn[aria-pressed='true'],
+.halide-btn.is-primary {
+  background: #d92d25;
+  color: #fff3f2;
+}
+
+.halide-root[data-stage='fixed'] .halide-btn.is-primary {
+  background: #1c1b19;
+  color: #f3efe6;
+}
+
+.halide-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .halide-top {
+    padding: 14px 16px;
+  }
+  .halide-timer {
+    left: 14px;
+    top: 64px;
+    padding: 7px 10px;
+  }
+  .halide-timer-digits {
+    font-size: 20px;
+  }
+  .halide-gallery {
+    right: 14px;
+    top: 64px;
+  }
+  .halide-thumb {
+    width: 46px;
+    height: 46px;
+  }
+  .halide-bottom {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .halide-instruction {
+    max-width: none;
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .halide-controls {
+    justify-content: flex-start;
+  }
+  .halide-btn {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}

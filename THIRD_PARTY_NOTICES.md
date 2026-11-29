@@ -2,7 +2,11 @@
 
 ## Three.js
 
-本项目包含 Three.js r170，用于「晷」和「可见之声」。Three.js 按 MIT 许可发布，版权声明和完整许可见 [vendor/three.LICENSE](vendor/three.LICENSE)。
+本项目包含 Three.js r170（用于「晷」和「可见之声」）以及 Three.js `0.183.2`（打包于 `six-matters/` 中，用于「折痕记忆」和「曲率赋格」）。Three.js 按 MIT 许可发布，版权声明和完整许可见 [vendor/three.LICENSE](vendor/three.LICENSE)。
+
+## 六物工坊 / SIX MATTERS（`six-matters/`）
+
+`six-matters/` 系列的六件实时数字体验作品、展厅入口、着色器、物理求解器、程序化音频与文档均由 **Gemini 4 Neon xHigh** 独立构思与生成，运行时无外部字体、CDN 或远程资源依赖，按本项目 MIT 许可发布。
 
 ## 字体
 

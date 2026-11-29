@@ -1,0 +1,196 @@
+.fugue-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #f3f1eb;
+  color: #1f2226;
+  font-family: 'Segoe UI Variable', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;
+  user-select: none;
+  touch-action: none;
+}
+
+.fugue-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+.fugue-overlay-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.fugue-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 20px 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.fugue-chip {
+  pointer-events: auto;
+  background: rgba(247, 245, 240, 0.84);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(31, 34, 38, 0.16);
+  color: #1f2226;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.fugue-chip:hover {
+  background: #ffffff;
+  border-color: rgba(31, 34, 38, 0.45);
+}
+
+.fugue-chip[aria-pressed='true'] {
+  background: #1f2226;
+  color: #f3f1eb;
+}
+
+.fugue-brand {
+  text-align: center;
+}
+
+.fugue-kicker {
+  font-family: 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+  color: rgba(31, 34, 38, 0.54);
+}
+
+.fugue-title {
+  margin: 2px 0 0;
+  font-size: clamp(18px, 2vw, 23px);
+  font-weight: 400;
+  letter-spacing: 0.16em;
+}
+
+.fugue-score {
+  position: absolute;
+  right: 26px;
+  top: 84px;
+  pointer-events: none;
+  z-index: 3;
+  padding: 8px 12px;
+  background: rgba(247, 245, 240, 0.8);
+  border: 1px solid rgba(31, 34, 38, 0.14);
+  font-family: 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: right;
+  color: rgba(31, 34, 38, 0.72);
+}
+
+.fugue-bottom {
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  bottom: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 14px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.fugue-hint {
+  max-width: 345px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: rgba(31, 34, 38, 0.76);
+  background: rgba(247, 245, 240, 0.82);
+  backdrop-filter: blur(8px);
+  border-left: 2px solid #b8883b;
+  padding: 8px 12px;
+  transition: opacity 400ms ease;
+}
+
+.fugue-controls {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.fugue-group {
+  display: inline-flex;
+  background: rgba(247, 245, 240, 0.88);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(31, 34, 38, 0.16);
+}
+
+.fugue-btn {
+  border: 0;
+  border-right: 1px solid rgba(31, 34, 38, 0.12);
+  background: transparent;
+  color: rgba(31, 34, 38, 0.8);
+  padding: 8px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.fugue-btn:last-child {
+  border-right: 0;
+}
+
+.fugue-btn:hover {
+  background: rgba(31, 34, 38, 0.06);
+  color: #1f2226;
+}
+
+.fugue-btn[aria-pressed='true'] {
+  background: #1f2226;
+  color: #f3f1eb;
+}
+
+@media (max-width: 768px) {
+  .fugue-top {
+    padding: 14px 16px;
+  }
+  .fugue-score {
+    right: 14px;
+    top: 66px;
+    font-size: 10px;
+    padding: 6px 9px;
+  }
+  .fugue-bottom {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .fugue-hint {
+    max-width: none;
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .fugue-controls {
+    justify-content: flex-start;
+  }
+  .fugue-btn {
+    padding: 7px 9px;
+    font-size: 11.5px;
+  }
+}
