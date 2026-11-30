@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="GPT-6.2 Astra Ultra"><link rel="icon" href="data:,"><title>拍频室 · Beat Chamber — Afterform</title><link rel="stylesheet" href="../../assets/base.css"><link rel="stylesheet" href="./style.css">
+<main><nav><a href="../../#catalog">← 余态展览</a><div class="nav-notes"><span>声学仪器研究　/　06</span><span class="author-credit">作者 <span lang="en">GPT-6.2 Astra Ultra</span></span></div></nav>
+<header><h1>Beat Chamber<span>拍频室</span></h1><p>给两条正弦波调音，<br>截下它们交会的一刻。</p></header>
+<div class="machine"><div class="display"><div class="screen"><canvas id="scope" aria-label="实时相位线谱，横轴为基准音，纵轴为第二振荡器"></canvas><div class="screenhead"><span>XY &nbsp; / &nbsp; LIVE</span><span id="readout"></span></div><div class="screentail"><span>PHASE PORTRAIT</span><span id="plates"></span></div></div></div>
+<div class="controls"><div class="section-label"><b>01</b> 振荡频比 <span>RATIO</span></div>
+<div class="ratios" role="group" aria-label="振荡频比"><button data-p="1" data-q="1">1:1</button><button data-p="3" data-q="2" aria-pressed="true">3:2</button><button data-p="4" data-q="3">4:3</button><button data-p="5" data-q="4">5:4</button></div>
+<div class="section-label"><b>02</b> 微调频偏 <span>DETUNE</span></div>
+<div class="tuner"><div class="knob" aria-hidden="true"><i></i></div><output for="fine" id="freq"></output></div>
+<label class="sr" for="fine">微调频偏，单位赫兹</label><input id="fine" type="range" min="-120" max="120" value="12" step="1"><div class="ends"><span>−1.20 Hz</span><button id="zero">归零</button><span>+1.20 Hz</span></div>
+<div class="section-label"><b>03</b> 相位留样 <span>MEMORY</span></div>
+<div class="memory"><button id="hold">＋ 截取线谱</button><button id="erase">清除</button></div>
+<div class="footknobs"><button id="sound" aria-pressed="false"><i></i> 启用声音</button><button id="reset">复位 ↺</button></div>
+</div></div>
+<footer><span>XY 双轴示波器</span><p id="message" aria-live="polite">频偏越接近零，线谱开合越慢。留样最多保留三张。</p></footer></main><script type="module" src="main.js"></script></html>

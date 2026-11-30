@@ -1,0 +1,164 @@
+{
+  "late-light": {
+    "desktop": {
+      "frames": 573,
+      "meanMs": 16.67,
+      "p95Ms": 16.8,
+      "fps": 60,
+      "scale": 0.85,
+      "width": 1224,
+      "height": 765
+    },
+    "tablet": {
+      "frames": 575,
+      "meanMs": 16.67,
+      "p95Ms": 16.7,
+      "fps": 60,
+      "scale": 0.66,
+      "width": 760,
+      "height": 1014
+    },
+    "phone": {
+      "frames": 575,
+      "meanMs": 16.67,
+      "p95Ms": 16.7,
+      "fps": 60,
+      "scale": 0.66,
+      "width": 386,
+      "height": 836
+    }
+  },
+  "drawn-light": {
+    "desktop": {
+      "frames": 575,
+      "meanMs": 16.67,
+      "p95Ms": 16.8,
+      "fps": 60,
+      "width": 1440,
+      "height": 900
+    },
+    "tablet": {
+      "frames": 575,
+      "meanMs": 16.67,
+      "p95Ms": 16.7,
+      "fps": 60,
+      "width": 1344,
+      "height": 1792
+    },
+    "phone": {
+      "frames": 575,
+      "meanMs": 16.67,
+      "p95Ms": 16.8,
+      "fps": 60,
+      "width": 683,
+      "height": 1477
+    }
+  },
+  "snow-letter": {
+    "desktop": {
+      "frames": 575,
+      "meanMs": 16.67,
+      "p95Ms": 16.7,
+      "fps": 60,
+      "width": 1440,
+      "height": 900
+    },
+    "tablet": {
+      "frames": 550,
+      "meanMs": 19.58,
+      "p95Ms": 33.4,
+      "fps": 51.1,
+      "width": 1229,
+      "height": 1638
+    },
+    "phone": {
+      "frames": 575,
+      "meanMs": 16.67,
+      "p95Ms": 16.8,
+      "fps": 60,
+      "width": 624,
+      "height": 1350
+    }
+  },
+  "taut": {
+    "desktop": {
+      "frames": 573,
+      "meanMs": 16.67,
+      "p95Ms": 16.7,
+      "fps": 60,
+      "width": 1440,
+      "height": 900
+    },
+    "tablet": {
+      "frames": 575,
+      "meanMs": 16.67,
+      "p95Ms": 16.8,
+      "fps": 60,
+      "width": 1344,
+      "height": 1792
+    },
+    "phone": {
+      "frames": 575,
+      "meanMs": 16.67,
+      "p95Ms": 16.7,
+      "fps": 60,
+      "width": 683,
+      "height": 1477
+    }
+  },
+  "slow-stone": {
+    "desktop": {
+      "frames": 550,
+      "meanMs": 17.22,
+      "p95Ms": 16.8,
+      "fps": 58.1,
+      "width": 1440,
+      "height": 900,
+      "particles": 64000
+    },
+    "tablet": {
+      "frames": 574,
+      "meanMs": 16.67,
+      "p95Ms": 16.7,
+      "fps": 60,
+      "width": 1075,
+      "height": 1434,
+      "particles": 38000
+    },
+    "phone": {
+      "frames": 576,
+      "meanMs": 16.67,
+      "p95Ms": 16.8,
+      "fps": 60,
+      "width": 546,
+      "height": 1182,
+      "particles": 38000
+    }
+  },
+  "hang": {
+    "desktop": {
+      "frames": 577,
+      "meanMs": 16.67,
+      "p95Ms": 16.7,
+      "fps": 60,
+      "width": 1440,
+      "height": 900
+    },
+    "tablet": {
+      "frames": 577,
+      "meanMs": 16.67,
+      "p95Ms": 16.8,
+      "fps": 60,
+      "width": 1025,
+      "height": 1366
+    },
+    "phone": {
+      "frames": 578,
+      "meanMs": 16.67,
+      "p95Ms": 16.8,
+      "fps": 60,
+      "width": 585,
+      "height": 1266
+    }
+  }
+}

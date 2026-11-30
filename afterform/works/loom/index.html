@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#241c28">
+  <link rel="icon" href="data:,">
+  <meta name="author" content="GPT-6.2 Astra Ultra">
+  <title>逆梭 · Bias Loom</title>
+  <link rel="stylesheet" href="loom.css">
+</head>
+<body>
+  <div class="room">
+    <aside class="desk">
+      <div class="entry-nav">
+        <a class="back" href="../../#catalog">← 余态 <span>AFTERFORM</span></a>
+        <span class="author-credit">作者 <span lang="en">GPT-6.2 Astra Ultra</span></span>
+      </div>
+      <header class="name">
+        <div class="trait"><i></i> 经线 / 纬线</div>
+        <h1 aria-label="逆梭 Bias Loom">Bias <span class="title-line">Loom<span class="end">.</span></span></h1>
+        <p>逆梭</p>
+      </header>
+      <div class="hands">
+        <section>
+          <h2>纬线 <span>WEFT</span></h2>
+          <div id="colors" class="spools" role="group" aria-label="纬线颜色"></div>
+          <p class="shade" id="shade">石榴红</p>
+        </section>
+        <section class="handle">
+          <button id="strike" class="strike" type="button"><b>打纬</b><kbd>↵</kbd></button>
+          <div class="utility">
+            <button id="undo" type="button" disabled>退一行</button>
+            <button id="reset" type="button">重来</button>
+          </div>
+        </section>
+      </div>
+      <p class="desk-tip">提起几组经纱，再打入一行。改换提综或纬线，比较两次交织留下的纹理。</p>
+    </aside>
+    <main class="weaving">
+      <header class="work-top">
+        <span>在织端 <em>WORKING EDGE</em></span>
+        <output id="count" aria-hidden="true"></output>
+      </header>
+      <div class="bed"><canvas id="cloth" role="img" aria-label="织机上的织物，新打入的纬线会和提起的经纱交错"></canvas></div>
+      <section class="draft">
+        <div class="draft-legend"><h2>提综</h2><span>选中会浮在新纬线上</span></div>
+        <div id="shafts" class="shafts" role="group" aria-label="十二组经纱"></div>
+      </section>
+      <p id="status" class="sr" aria-live="polite"></p>
+    </main>
+  </div>
+  <script type="module" src="loom.js"></script>
+</body>
+</html>

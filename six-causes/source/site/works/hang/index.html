@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="Claude Opus 5.5 Max">
+<title>倒悬 · 六种因果</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23b9c2c9'/%3E%3Cpath d='M4 6c4 20 20 20 24 0' fill='none' stroke='%233a2a1c' stroke-width='2.4'/%3E%3Cpath d='M4 28c4-16 20-16 24 0' fill='none' stroke='%23c98a3c' stroke-width='2.4'/%3E%3C/svg%3E">
+<style>
+  :root { --ink: #1f2a36; --dim: rgba(31,42,54,.62); --line: rgba(31,42,54,.3); --accent: #8a5a24; --panel: rgba(238,240,240,.72); }
+  body.standing { --ink: #fdf3e2; --dim: rgba(253,243,226,.72); --line: rgba(253,243,226,.36); --accent: #ffd28f; --panel: rgba(38,26,16,.42); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #b6bfc6; color: var(--ink);
+    font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif; -webkit-user-select: none; user-select: none; }
+  canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; cursor: grab; }
+  canvas#view:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+  .draft { font-family: "Gill Sans", "Gill Sans MT", "Century Gothic", "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: .22em; }
+  header { position: fixed; top: max(22px, env(safe-area-inset-top)); left: 28px; pointer-events: none; transition: color .8s; }
+  h1 { font-size: 38px; font-weight: 400; letter-spacing: .5em; border-bottom: 1px solid var(--line); padding-bottom: 6px; display: inline-block; }
+  .en { font-size: 11px; margin-top: 8px; color: var(--dim); }
+  blockquote { margin-top: 16px; font-size: 13px; line-height: 2; letter-spacing: .08em; color: var(--dim); max-width: 19em; }
+  blockquote small { display: block; font-size: 11px; opacity: .85; }
+  body.standing blockquote { display: none; }
+  body.standing header { text-shadow: 0 1px 12px rgba(0,0,0,.55); }
+  .corner { position: fixed; top: max(24px, env(safe-area-inset-top)); right: 28px; display: flex; align-items: baseline; gap: 16px; pointer-events: none; z-index: 3; }
+  .by { font-size: 11px; letter-spacing: .06em; color: var(--dim); white-space: nowrap; }
+  a.back { color: var(--dim); text-decoration: none; font-size: 13px; letter-spacing: .26em; padding: 6px 0; pointer-events: auto; }
+  a.back:hover, a.back:focus-visible { color: var(--ink); }
+  body.standing a.back, body.standing .by { text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+  .panel { position: fixed; background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  #plan-panel { left: 28px; bottom: 26px; width: 248px; padding: 12px 14px 14px; }
+  #plan-panel h2 { font-size: 11px; font-weight: 400; display: flex; justify-content: space-between; color: var(--dim); margin-bottom: 6px; }
+  #plan { width: 100%; aspect-ratio: 1; display: block; touch-action: manipulation; }
+  #plan path { cursor: pointer; }
+  .row { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  button { font: inherit; font-size: 13px; letter-spacing: .12em; background: transparent; color: var(--ink); border: 1px solid var(--line); padding: 6px 10px; min-height: 34px; cursor: pointer; }
+  @media (hover: hover) { button:hover { border-color: var(--ink); } }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button[aria-pressed="true"] { background: var(--ink); color: #eef0f0; }
+  body.standing button[aria-pressed="true"] { color: #2a1d10; }
+  label.slider { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--dim); width: 100%; }
+  label.slider input { flex: 1; accent-color: var(--accent); }
+  #flip { position: fixed; right: 28px; bottom: 26px; width: 150px; height: 150px; border-radius: 50%; background: var(--panel); border: 1px solid var(--ink); font-size: 26px; letter-spacing: .3em; padding-left: .3em; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  #flip span { display: block; font-size: 10px; letter-spacing: .3em; margin-top: 6px; color: var(--dim); }
+  #stand-panel { left: 50%; transform: translateX(-50%); bottom: max(20px, env(safe-area-inset-bottom)); display: none; gap: 10px; align-items: center; padding: 10px 14px; width: max-content; max-width: calc(100vw - 24px); flex-wrap: wrap; justify-content: center; }
+  #stand-panel label.slider { width: 230px; }
+  body.standing #stand-panel { display: flex; }
+  body.standing #plan-panel, body.standing #flip, body.flipping #plan-panel, body.flipping #flip { display: none; }
+  #forward { display: none; }
+  .hint { position: fixed; left: 50%; top: 26px; transform: translateX(-50%); width: max-content; max-width: min(56vw, 620px, max(240px, calc(100vw - 580px))); text-align: center; font-size: 14px; letter-spacing: .14em; line-height: 1.8; opacity: 0; transition: opacity 1s; pointer-events: none; }
+  body.standing .hint { top: auto; bottom: 96px; text-shadow: 0 1px 10px rgba(0,0,0,.7); }
+  .hint.on { opacity: 1; }
+  .sound-row { display: flex; gap: 4px; }
+  @media (pointer: coarse) { body.standing #forward { display: inline-block; } }
+  @media (orientation: portrait) {
+    header { left: 18px; } h1 { font-size: 28px; } blockquote { display: none; }
+    .corner { right: 18px; }
+    #plan-panel { left: 10px; right: 10px; width: auto; bottom: 10px; display: grid; grid-template-columns: 42vw 1fr; column-gap: 10px; padding: 10px; }
+    #plan-panel h2 { grid-column: 1 / -1; }
+    #plan { max-width: 210px; grid-row: span 3; }
+    .row { margin-top: 0; align-content: center; }
+    button { font-size: 12px; padding: 5px 7px; min-height: 32px; letter-spacing: .04em; }
+    #flip { right: 14px; bottom: calc(42vw + 66px); width: 92px; height: 92px; font-size: 18px; }
+    #flip span { display: none; }
+    .hint { top: 100px; max-width: 86vw; font-size: 12px; }
+    body.standing .hint { bottom: 150px; }
+    #stand-panel label.slider { width: 100%; }
+    #stand-panel { width: calc(100vw - 20px); }
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    header { top: 8px; left: 14px; } h1 { font-size: 22px; padding-bottom: 2px; } .en, blockquote { display: none; }
+    .corner { top: 8px; right: 14px; } .by { display: none; }
+    #plan-panel { left: 8px; bottom: 6px; width: 300px; display: grid; grid-template-columns: 124px 1fr; column-gap: 8px; padding: 6px 8px; }
+    #plan-panel h2 { display: none; }
+    #plan { grid-row: span 3; width: 124px; }
+    .row { margin-top: 0; align-content: center; }
+    button { font-size: 11px; padding: 3px 6px; min-height: 28px; letter-spacing: .02em; }
+    label.slider { font-size: 11px; }
+    #flip { right: 14px; bottom: 12px; width: 84px; height: 84px; font-size: 17px; } #flip span { display: none; }
+    .hint { top: 8px; font-size: 12px; max-width: 52vw; }
+    #stand-panel { bottom: 4px; padding: 4px 10px; gap: 6px; }
+    body.standing .hint { bottom: 54px; }
+  }
+  @media (max-width: 440px) { .corner { gap: 10px; } .by { font-size: 10px; letter-spacing: 0; } }
+  @media (max-width: 339px) { .by { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .hint, header { transition: none; } }
+</style>
+</head>
+<body>
+  <canvas id="view" tabindex="0" aria-label="倒悬：一张悬挂的链网，翻转后成为石拱。悬挂时：拖动旋转，点节点挂铅坠，F 翻转。站立时：拖动环顾，点地面或 WASD 行走，V 切换远观，B 回到悬挂。"></canvas>
+  <header>
+    <h1>倒悬</h1>
+    <div class="en draft">Hang to Stand</div>
+    <blockquote>垂下的链，翻过来便是能站住的拱。<small>胡克 1675 年以字谜记下的发现</small></blockquote>
+  </header>
+  <div class="corner"><span class="by">由 Claude Opus 5.5 Max 生成</span><a class="back" href="../../">← 六种因果</a></div>
+  <div class="hint" id="hint" aria-live="polite"></div>
+
+  <section class="panel" id="plan-panel" aria-label="平面与链网">
+    <h2><span>平面</span><span class="draft">Plan</span></h2>
+    <svg id="plan" viewBox="-112 -112 224 224" role="group" aria-label="平面图：点外圈增减支点，点格子开窗"></svg>
+    <div class="row" role="group" aria-label="预设">
+      <button data-preset="six" aria-pressed="true">六足</button>
+      <button data-preset="four" aria-pressed="false">四角</button>
+      <button data-preset="three" aria-pressed="false">三足坠心</button>
+    </div>
+    <div class="row">
+      <label class="slider">垂度 <input id="slack" type="range" min="1060" max="1340" value="1250" aria-label="链的垂度"></label>
+    </div>
+    <div class="row">
+      <button id="b-clear-weights">取下铅坠</button>
+      <button id="b-sound-h" aria-pressed="false">声 关</button>
+    </div>
+  </section>
+
+  <button id="flip" aria-label="翻转">翻转<span class="draft">Invert</span></button>
+
+  <section class="panel" id="stand-panel" aria-label="站立">
+    <label class="slider">时辰 <input id="hour" type="range" min="650" max="1750" value="1030" aria-label="太阳时辰"> <span id="hour-value">10:30</span></label>
+    <button id="forward">向前</button>
+    <button id="b-view" aria-pressed="false">远观</button>
+    <button id="b-back">回到悬挂</button>
+    <button id="b-sound-s" aria-pressed="false">声 关</button>
+  </section>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

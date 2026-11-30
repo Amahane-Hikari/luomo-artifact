@@ -1,0 +1,797 @@
+{
+  "late-light": {
+    "desktop": {
+      "checks": [
+        {
+          "label": "开场 3 米/秒，灯已点亮",
+          "ok": true,
+          "actual": "c=3 lampOn=true"
+        },
+        {
+          "label": "拖动地面后灯位置改变",
+          "ok": true,
+          "actual": "位移 7.04 米"
+        },
+        {
+          "label": "按\"灯\"后熄灭",
+          "ok": true,
+          "actual": "lampOn=false"
+        },
+        {
+          "label": "点按产生闪光",
+          "ok": true,
+          "actual": "flashes=1"
+        },
+        {
+          "label": "凝固时世界时间不走",
+          "ok": true,
+          "actual": "23.2 → 23.2"
+        },
+        {
+          "label": "快速拖动超过光速（启用多解扫描）",
+          "ok": true,
+          "actual": "灯速 9 m/s，光速 2 m/s"
+        },
+        {
+          "label": "重来后回到初始（世界时间归零、无闪光）",
+          "ok": true,
+          "actual": "t=0.5 flashes=0 c=3"
+        }
+      ],
+      "errors": [],
+      "fps": {
+        "frames": 2165,
+        "meanMs": 16.67,
+        "p95Ms": 16.7,
+        "fps": 60,
+        "scale": 0.85,
+        "width": 1224,
+        "height": 765
+      },
+      "at": "2026-11-29T19:24:08.072Z"
+    },
+    "tablet": {
+      "checks": [
+        {
+          "label": "开场 3 米/秒，灯已点亮",
+          "ok": true,
+          "actual": "c=3 lampOn=true"
+        },
+        {
+          "label": "拖动地面后灯位置改变",
+          "ok": true,
+          "actual": "位移 2.94 米"
+        },
+        {
+          "label": "按\"灯\"后熄灭",
+          "ok": true,
+          "actual": "lampOn=false"
+        },
+        {
+          "label": "点按产生闪光",
+          "ok": true,
+          "actual": "flashes=1"
+        },
+        {
+          "label": "凝固时世界时间不走",
+          "ok": true,
+          "actual": "23.08 → 23.08"
+        },
+        {
+          "label": "快速拖动超过光速（启用多解扫描）",
+          "ok": true,
+          "actual": "灯速 9 m/s，光速 2 m/s"
+        },
+        {
+          "label": "重来后回到初始（世界时间归零、无闪光）",
+          "ok": true,
+          "actual": "t=0.5 flashes=0 c=3"
+        }
+      ],
+      "errors": [],
+      "fps": {
+        "frames": 2151,
+        "meanMs": 19.72,
+        "p95Ms": 16.7,
+        "fps": 50.7,
+        "scale": 0.66,
+        "width": 760,
+        "height": 1014
+      },
+      "at": "2026-11-29T19:24:44.267Z"
+    },
+    "phone": {
+      "checks": [
+        {
+          "label": "开场 3 米/秒，灯已点亮",
+          "ok": true,
+          "actual": "c=3 lampOn=true"
+        },
+        {
+          "label": "拖动地面后灯位置改变",
+          "ok": true,
+          "actual": "位移 1.64 米"
+        },
+        {
+          "label": "按\"灯\"后熄灭",
+          "ok": true,
+          "actual": "lampOn=false"
+        },
+        {
+          "label": "点按产生闪光",
+          "ok": true,
+          "actual": "flashes=1"
+        },
+        {
+          "label": "凝固时世界时间不走",
+          "ok": true,
+          "actual": "23.1 → 23.1"
+        },
+        {
+          "label": "快速拖动超过光速（启用多解扫描）",
+          "ok": true,
+          "actual": "灯速 9 m/s，光速 2 m/s"
+        },
+        {
+          "label": "重来后回到初始（世界时间归零、无闪光）",
+          "ok": true,
+          "actual": "t=0.5 flashes=0 c=3"
+        }
+      ],
+      "errors": [],
+      "fps": {
+        "frames": 2152,
+        "meanMs": 19.17,
+        "p95Ms": 16.7,
+        "fps": 52.2,
+        "scale": 0.66,
+        "width": 386,
+        "height": 836
+      },
+      "at": "2026-11-29T19:25:21.923Z"
+    }
+  },
+  "drawn-light": {
+    "desktop": {
+      "checks": [
+        {
+          "label": "求解器收敛",
+          "ok": true,
+          "actual": "残差 0.0013"
+        },
+        {
+          "label": "焦散图与墨稿相关系数 > 0.95",
+          "ok": true,
+          "actual": "r=1"
+        },
+        {
+          "label": "手绘图形被光拼出（相关系数）",
+          "ok": true,
+          "actual": "r=0.999 残差 0.0008"
+        },
+        {
+          "label": "按压玻璃扰乱光图，松手后自行复原",
+          "ok": true,
+          "actual": "相关系数 前 0.999 按住 0.965 松手后 0.999"
+        },
+        {
+          "label": "看光路切换到侧视",
+          "ok": true,
+          "actual": "bench=1"
+        }
+      ],
+      "errors": [],
+      "fps": {
+        "frames": 1401,
+        "meanMs": 16.67,
+        "p95Ms": 16.8,
+        "fps": 60,
+        "width": 1440,
+        "height": 900
+      },
+      "at": "2026-11-29T19:25:59.204Z"
+    },
+    "tablet": {
+      "checks": [
+        {
+          "label": "求解器收敛",
+          "ok": true,
+          "actual": "残差 0.0013"
+        },
+        {
+          "label": "焦散图与墨稿相关系数 > 0.95",
+          "ok": true,
+          "actual": "r=1"
+        },
+        {
+          "label": "手绘图形被光拼出（相关系数）",
+          "ok": true,
+          "actual": "r=0.999 残差 0.0008"
+        },
+        {
+          "label": "按压玻璃扰乱光图，松手后自行复原",
+          "ok": true,
+          "actual": "相关系数 前 0.999 按住 0.968 松手后 0.999"
+        },
+        {
+          "label": "看光路切换到侧视",
+          "ok": true,
+          "actual": "bench=1"
+        }
+      ],
+      "errors": [],
+      "fps": {
+        "frames": 1387,
+        "meanMs": 19.3,
+        "p95Ms": 16.8,
+        "fps": 51.8,
+        "width": 1344,
+        "height": 1792
+      },
+      "at": "2026-11-29T19:26:22.634Z"
+    },
+    "phone": {
+      "checks": [
+        {
+          "label": "求解器收敛",
+          "ok": true,
+          "actual": "残差 0.0013"
+        },
+        {
+          "label": "焦散图与墨稿相关系数 > 0.95",
+          "ok": true,
+          "actual": "r=1"
+        },
+        {
+          "label": "手绘图形被光拼出（相关系数）",
+          "ok": true,
+          "actual": "r=0.999 残差 0.0007"
+        },
+        {
+          "label": "按压玻璃扰乱光图，松手后自行复原",
+          "ok": true,
+          "actual": "相关系数 前 0.999 按住 0.968 松手后 0.999"
+        },
+        {
+          "label": "看光路切换到侧视",
+          "ok": true,
+          "actual": "bench=1"
+        }
+      ],
+      "errors": [],
+      "fps": {
+        "frames": 1380,
+        "meanMs": 18.61,
+        "p95Ms": 16.8,
+        "fps": 53.7,
+        "width": 683,
+        "height": 1477
+      },
+      "at": "2026-11-29T19:26:47.574Z"
+    }
+  },
+  "snow-letter": {
+    "desktop": {
+      "checks": [
+        {
+          "label": "在天气图上拖动后天气改变",
+          "ok": true,
+          "actual": "天气 (0.14, 0.12)"
+        },
+        {
+          "label": "冰晶随时间长大",
+          "ok": true,
+          "actual": "半径 187 格，阶段 growing"
+        },
+        {
+          "label": "落下后可读信回放",
+          "ok": true,
+          "actual": "阶段 replay"
+        },
+        {
+          "label": "落下的雪收进信匣",
+          "ok": true,
+          "actual": "信匣 1 封"
+        },
+        {
+          "label": "另起一片后从冰核重新开始",
+          "ok": true,
+          "actual": "阶段 growing 半径 9"
+        }
+      ],
+      "errors": [],
+      "fps": {
+        "frames": 2960,
+        "meanMs": 16.67,
+        "p95Ms": 16.7,
+        "fps": 60,
+        "width": 1440,
+        "height": 900
+      },
+      "at": "2026-11-29T19:27:12.076Z"
+    },
+    "tablet": {
+      "checks": [
+        {
+          "label": "在天气图上拖动后天气改变",
+          "ok": true,
+          "actual": "天气 (0.14, 0.12)"
+        },
+        {
+          "label": "冰晶随时间长大",
+          "ok": true,
+          "actual": "半径 171 格，阶段 growing"
+        },
+        {
+          "label": "落下后可读信回放",
+          "ok": true,
+          "actual": "阶段 replay"
+        },
+        {
+          "label": "落下的雪收进信匣",
+          "ok": true,
+          "actual": "信匣 2 封"
+        },
+        {
+          "label": "另起一片后从冰核重新开始",
+          "ok": true,
+          "actual": "阶段 growing 半径 9"
+        }
+      ],
+      "errors": [],
+      "fps": {
+        "frames": 2936,
+        "meanMs": 16.67,
+        "p95Ms": 16.7,
+        "fps": 60,
+        "width": 1229,
+        "height": 1638
+      },
+      "at": "2026-11-29T19:28:01.492Z"
+    },
+    "phone": {
+      "checks": [
+        {
+          "label": "在天气图上拖动后天气改变",
+          "ok": true,
+          "actual": "天气 (0.14, 0.12)"
+        },
+        {
+          "label": "冰晶随时间长大",
+          "ok": true,
+          "actual": "半径 114 格，阶段 growing"
+        },
+        {
+          "label": "落下后可读信回放",
+          "ok": true,
+          "actual": "阶段 replay"
+        },
+        {
+          "label": "落下的雪收进信匣",
+          "ok": true,
+          "actual": "信匣 3 封"
+        },
+        {
+          "label": "另起一片后从冰核重新开始",
+          "ok": true,
+          "actual": "阶段 growing 半径 9"
+        }
+      ],
+      "errors": [],
+      "fps": {
+        "frames": 2936,
+        "meanMs": 16.67,
+        "p95Ms": 16.8,
+        "fps": 60,
+        "width": 624,
+        "height": 1350
+      },
+      "at": "2026-11-29T19:28:52.419Z"
+    }
+  },
+  "taut": {
+    "desktop": {
+      "checks": [
+        {
+          "label": "首次操作后声音启动",
+          "ok": true,
+          "actual": "audio=true"
+        },
+        {
+          "label": "扫弦拨响多根弦",
+          "ok": true,
+          "actual": "振动中 6 根"
+        },
+        {
+          "label": "拉节点时音高随几何变化",
+          "ok": true,
+          "actual": "最大偏移 2.26 半音"
+        },
+        {
+          "label": "剪断两根弦",
+          "ok": true,
+          "actual": "cut=2"
+        },
+        {
+          "label": "接回后恢复原音高",
+          "ok": true,
+          "actual": "cut=0 最大偏差 0.01 半音"
+        },
+        {
+          "label": "切换结构",
+          "ok": true,
+          "actual": "kind=tower"
+        }
+      ],
+      "errors": [],
+      "fps": {
+        "frames": 1079,
+        "meanMs": 16.67,
+        "p95Ms": 16.8,
+        "fps": 60,
+        "width": 1440,
+        "height": 900
+      },
+      "at": "2026-11-29T19:29:43.227Z"
+    },
+    "tablet": {
+      "checks": [
+        {
+          "label": "首次操作后声音启动",
+          "ok": true,
+          "actual": "audio=true"
+        },
+        {
+          "label": "扫弦拨响多根弦",
+          "ok": true,
+          "actual": "振动中 7 根"
+        },
+        {
+          "label": "拉节点时音高随几何变化",
+          "ok": true,
+          "actual": "最大偏移 3.02 半音"
+        },
+        {
+          "label": "剪断两根弦",
+          "ok": true,
+          "actual": "cut=2"
+        },
+        {
+          "label": "接回后恢复原音高",
+          "ok": true,
+          "actual": "cut=0 最大偏差 0.01 半音"
+        },
+        {
+          "label": "切换结构",
+          "ok": true,
+          "actual": "kind=tower"
+        }
+      ],
+      "errors": [],
+      "fps": {
+        "frames": 1050,
+        "meanMs": 19.72,
+        "p95Ms": 16.8,
+        "fps": 50.7,
+        "width": 1344,
+        "height": 1792
+      },
+      "at": "2026-11-29T19:30:01.348Z"
+    },
+    "phone": {
+      "checks": [
+        {
+          "label": "首次操作后声音启动",
+          "ok": true,
+          "actual": "audio=true"
+        },
+        {
+          "label": "扫弦拨响多根弦",
+          "ok": true,
+          "actual": "振动中 8 根"
+        },
+        {
+          "label": "拉节点时音高随几何变化",
+          "ok": true,
+          "actual": "最大偏移 2.62 半音"
+        },
+        {
+          "label": "剪断两根弦",
+          "ok": true,
+          "actual": "cut=2"
+        },
+        {
+          "label": "接回后恢复原音高",
+          "ok": true,
+          "actual": "cut=0 最大偏差 0.02 半音"
+        },
+        {
+          "label": "切换结构",
+          "ok": true,
+          "actual": "kind=tower"
+        }
+      ],
+      "errors": [],
+      "fps": {
+        "frames": 1047,
+        "meanMs": 18.61,
+        "p95Ms": 16.8,
+        "fps": 53.7,
+        "width": 683,
+        "height": 1477
+      },
+      "at": "2026-11-29T19:30:20.742Z"
+    }
+  },
+  "slow-stone": {
+    "desktop": {
+      "checks": [
+        {
+          "label": "静置时无凝实、无数值异常",
+          "ok": true,
+          "actual": "凝实粒子 0，NaN 0"
+        },
+        {
+          "label": "缓慢搅动保持液态（五次采样）",
+          "ok": true,
+          "actual": "呈石色粒子最多 0"
+        },
+        {
+          "label": "猛划瞬间大量凝实，停手后化回液体",
+          "ok": true,
+          "actual": "猛划时 12131，2.5 秒后 0"
+        },
+        {
+          "label": "低处落球沉入",
+          "ok": true,
+          "actual": "球高 5.15（液面约 12.6）"
+        },
+        {
+          "label": "高处落球弹起（撞击瞬间成壳）",
+          "ok": true,
+          "actual": "竖直速度序列 -0.8 -1.62 -2.57 1.93 1.02 -1.59 0.08 0 0"
+        },
+        {
+          "label": "重新注满后无球、液面复位",
+          "ok": true,
+          "actual": "球 0"
+        }
+      ],
+      "errors": [],
+      "fps": {
+        "frames": 1291,
+        "meanMs": 16.67,
+        "p95Ms": 16.7,
+        "fps": 60,
+        "width": 1440,
+        "height": 900,
+        "particles": 64000
+      },
+      "at": "2026-11-29T19:30:39.390Z"
+    },
+    "tablet": {
+      "checks": [
+        {
+          "label": "静置时无凝实、无数值异常",
+          "ok": true,
+          "actual": "凝实粒子 0，NaN 0"
+        },
+        {
+          "label": "缓慢搅动保持液态（五次采样）",
+          "ok": true,
+          "actual": "呈石色粒子最多 0"
+        },
+        {
+          "label": "猛划瞬间大量凝实，停手后化回液体",
+          "ok": true,
+          "actual": "猛划时 21094，2.5 秒后 0"
+        },
+        {
+          "label": "低处落球沉入",
+          "ok": true,
+          "actual": "球高 5.15（液面约 8.8）"
+        },
+        {
+          "label": "高处落球弹起（撞击瞬间成壳）",
+          "ok": true,
+          "actual": "竖直速度序列 -0.83 -1.65 -2.44 -0.41 1.4 -1.63 -1.63 0.02 0"
+        },
+        {
+          "label": "重新注满后无球、液面复位",
+          "ok": true,
+          "actual": "球 0"
+        }
+      ],
+      "errors": [],
+      "fps": {
+        "frames": 1286,
+        "meanMs": 18.47,
+        "p95Ms": 16.7,
+        "fps": 54.1,
+        "width": 1075,
+        "height": 1434,
+        "particles": 38000
+      },
+      "at": "2026-11-29T19:31:00.973Z"
+    },
+    "phone": {
+      "checks": [
+        {
+          "label": "静置时无凝实、无数值异常",
+          "ok": true,
+          "actual": "凝实粒子 0，NaN 0"
+        },
+        {
+          "label": "缓慢搅动保持液态（五次采样）",
+          "ok": true,
+          "actual": "呈石色粒子最多 0"
+        },
+        {
+          "label": "猛划瞬间大量凝实，停手后化回液体",
+          "ok": true,
+          "actual": "猛划时 20336，2.5 秒后 0"
+        },
+        {
+          "label": "低处落球沉入",
+          "ok": true,
+          "actual": "球高 5.15（液面约 8.8）"
+        },
+        {
+          "label": "高处落球弹起（撞击瞬间成壳）",
+          "ok": true,
+          "actual": "竖直速度序列 -0.83 -1.65 -2.44 -0.4 1.36 -1.66 -1.63 -0.03 0"
+        },
+        {
+          "label": "重新注满后无球、液面复位",
+          "ok": true,
+          "actual": "球 0"
+        }
+      ],
+      "errors": [],
+      "fps": {
+        "frames": 1286,
+        "meanMs": 18.05,
+        "p95Ms": 16.8,
+        "fps": 55.4,
+        "width": 546,
+        "height": 1182,
+        "particles": 38000
+      },
+      "at": "2026-11-29T19:31:23.298Z"
+    }
+  },
+  "hang": {
+    "desktop": {
+      "checks": [
+        {
+          "label": "链网垂下并稳定",
+          "ok": true,
+          "actual": "高 3.86 米 动能 0.00027"
+        },
+        {
+          "label": "点平面外圈增加支点",
+          "ok": true,
+          "actual": "支点节点 12 → 14"
+        },
+        {
+          "label": "点平面格子开窗",
+          "ok": true,
+          "actual": "窗格 4"
+        },
+        {
+          "label": "翻转完成进入站立阶段",
+          "ok": true,
+          "actual": "phase=stand"
+        },
+        {
+          "label": "按 W 前进",
+          "ok": true,
+          "actual": "移动 1.89 米"
+        },
+        {
+          "label": "回到悬挂可继续修改",
+          "ok": true,
+          "actual": "phase=hang"
+        }
+      ],
+      "errors": [],
+      "fps": {
+        "frames": 1676,
+        "meanMs": 16.67,
+        "p95Ms": 16.8,
+        "fps": 60,
+        "width": 1440,
+        "height": 900
+      },
+      "at": "2026-11-29T19:31:45.461Z"
+    },
+    "tablet": {
+      "checks": [
+        {
+          "label": "链网垂下并稳定",
+          "ok": true,
+          "actual": "高 3.87 米 动能 0.00041"
+        },
+        {
+          "label": "点平面外圈增加支点",
+          "ok": true,
+          "actual": "支点节点 12 → 14"
+        },
+        {
+          "label": "点平面格子开窗",
+          "ok": true,
+          "actual": "窗格 4"
+        },
+        {
+          "label": "翻转完成进入站立阶段",
+          "ok": true,
+          "actual": "phase=stand"
+        },
+        {
+          "label": "点地面走过去",
+          "ok": true,
+          "actual": "移动 3.15 米"
+        },
+        {
+          "label": "回到悬挂可继续修改",
+          "ok": true,
+          "actual": "phase=hang"
+        }
+      ],
+      "errors": [],
+      "fps": {
+        "frames": 1593,
+        "meanMs": 16.67,
+        "p95Ms": 16.7,
+        "fps": 60,
+        "width": 1025,
+        "height": 1366
+      },
+      "at": "2026-11-29T19:32:13.514Z"
+    },
+    "phone": {
+      "checks": [
+        {
+          "label": "链网垂下并稳定",
+          "ok": true,
+          "actual": "高 3.87 米 动能 0.00045"
+        },
+        {
+          "label": "点平面外圈增加支点",
+          "ok": true,
+          "actual": "支点节点 12 → 14"
+        },
+        {
+          "label": "点平面格子开窗",
+          "ok": true,
+          "actual": "窗格 4"
+        },
+        {
+          "label": "翻转完成进入站立阶段",
+          "ok": true,
+          "actual": "phase=stand"
+        },
+        {
+          "label": "点地面走过去",
+          "ok": true,
+          "actual": "移动 3.15 米"
+        },
+        {
+          "label": "回到悬挂可继续修改",
+          "ok": true,
+          "actual": "phase=hang"
+        }
+      ],
+      "errors": [],
+      "fps": {
+        "frames": 1583,
+        "meanMs": 16.67,
+        "p95Ms": 16.8,
+        "fps": 60,
+        "width": 585,
+        "height": 1266
+      },
+      "at": "2026-11-29T19:32:42.447Z"
+    }
+  }
+}

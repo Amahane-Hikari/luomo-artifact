@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="Claude Opus 5.5 Max">
+<title>引光 · 六种因果</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23171310'/%3E%3Cpath d='M7 25C10 9 22 9 25 25' fill='none' stroke='%23ffd9a0' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: dark; --bg: #100d0b; --ivory: #efe5d2; --dim: rgba(239,229,210,.56); --brass: #c9a169; --line: rgba(201,161,105,.28); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ivory);
+    font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif; -webkit-user-select: none; user-select: none; }
+  canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; cursor: crosshair; }
+  canvas#view:focus-visible { box-shadow: inset 0 0 0 2px var(--brass); }
+  .serif-num { font-family: "Didot", "Bodoni 72", "Bodoni MT", "Times New Roman", serif; font-variant-numeric: lining-nums tabular-nums; }
+  header { position: fixed; top: max(22px, env(safe-area-inset-top)); left: 28px; pointer-events: none; }
+  h1 { font-weight: 400; font-size: 32px; letter-spacing: .42em; }
+  .en { font-family: "Didot", "Bodoni 72", serif; font-style: italic; font-size: 13px; color: var(--brass); letter-spacing: .14em; margin-top: 4px; }
+  header p { margin-top: 14px; font-size: 13px; color: var(--dim); letter-spacing: .12em; line-height: 1.9; }
+  .corner { position: fixed; top: max(24px, env(safe-area-inset-top)); right: 28px; display: flex; align-items: baseline; gap: 16px; pointer-events: none; }
+  .by { font-size: 11px; letter-spacing: .06em; color: var(--dim); white-space: nowrap; }
+  a.back { color: var(--dim); text-decoration: none; font-size: 13px; letter-spacing: .28em; padding: 6px 0; pointer-events: auto; }
+  a.back:hover, a.back:focus-visible { color: var(--ivory); }
+  .readout { position: fixed; right: 28px; top: 70px; text-align: right; font-size: 12px; color: var(--dim); line-height: 2; pointer-events: none; letter-spacing: .06em; }
+  .readout b { font-weight: 400; color: var(--brass); font-size: 17px; margin-left: 4px; }
+  #inset { position: fixed; left: 28px; bottom: 96px; width: min(290px, 24vw); aspect-ratio: 1; border: 1px solid var(--line); pointer-events: none; }
+  #inset span { position: absolute; left: 0; top: -24px; white-space: nowrap; font-size: 12px; color: var(--dim); letter-spacing: .12em; }
+  #inset em { position: absolute; left: 8px; bottom: 6px; font-style: normal; font-size: 11px; color: var(--brass); letter-spacing: .1em; opacity: .85; }
+  body.bench #inset { opacity: 0; }
+  .hint { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); width: max-content; max-width: min(92vw, 640px); text-align: center; font-size: 14px; letter-spacing: .14em; opacity: 0; transition: opacity 1s; pointer-events: none; text-shadow: 0 0 10px #000, 0 0 3px #000; }
+  .hint.on { opacity: .95; }
+  .tools { position: fixed; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px 18px; padding: 0 12px; }
+  .group { display: flex; align-items: center; gap: 2px; }
+  .group > .label { font-size: 11px; color: var(--dim); margin-right: 6px; letter-spacing: .16em; }
+  button { background: transparent; color: var(--dim); border: 1px solid transparent; font: inherit; font-size: 13px; letter-spacing: .14em; padding: 7px 10px; min-width: 38px; min-height: 38px; cursor: pointer; border-radius: 2px; }
+  @media (hover: hover) { button:hover { color: var(--ivory); } }
+  button[aria-pressed="true"] { color: var(--ivory); border-color: var(--line); background: rgba(201,161,105,.09); }
+  button:focus-visible, input:focus-visible { outline: 1px solid var(--brass); outline-offset: 2px; }
+  .dot { display: inline-block; border-radius: 50%; background: currentColor; vertical-align: middle; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 150px; height: 30px; background: transparent; cursor: pointer; }
+  input[type=range]::-webkit-slider-runnable-track { height: 1px; background: linear-gradient(90deg, var(--line) 0 54.5%, var(--brass) 54.5% 56.5%, var(--line) 56.5%); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 11px; height: 19px; margin-top: -9px; background: var(--ivory); border-radius: 1px; box-shadow: 0 0 0 3px var(--bg); }
+  #d-value { font-size: 15px; color: var(--brass); width: 3.4em; display: inline-block; }
+  @media (orientation: portrait) {
+    header { left: 18px; } h1 { font-size: 24px; } header p { display: none; }
+    .corner { right: 18px; }
+    .readout { right: 18px; top: 58px; font-size: 11px; line-height: 1.7; } .readout b { font-size: 13px; }
+    #inset { left: 16px; bottom: 150px; width: min(38vw, 24vh, 230px); }
+    .hint { bottom: auto; top: 112px; font-size: 13px; line-height: 1.6; }
+    .tools { gap: 2px 10px; }
+    button { padding: 5px 7px; font-size: 12px; letter-spacing: .06em; min-height: 36px; min-width: 34px; }
+    input[type=range] { width: 118px; }
+    .group > .label { margin-right: 2px; }
+  }
+  @media (max-width: 760px) and (orientation: landscape) { #inset { bottom: 70px; width: 22vw; } }
+  @media (orientation: landscape) and (max-height: 520px) {
+    header { top: 10px; left: 16px; } h1 { font-size: 22px; } .en { font-size: 11px; } header p { display: none; }
+    .corner { top: 10px; right: 16px; } .by { display: none; }
+    .readout { top: 44px; right: 16px; font-size: 11px; line-height: 1.6; } .readout b { font-size: 13px; }
+    #inset { left: 16px; bottom: 50px; width: min(22vw, 42vh); }
+    #inset span { font-size: 10px; top: -18px; } #inset em { display: none; }
+    .hint { bottom: 46px; font-size: 12px; }
+    .tools { bottom: 4px; gap: 2px 8px; }
+    button { min-height: 32px; padding: 3px 7px; font-size: 12px; }
+  }
+  @media (max-width: 440px) { .corner { gap: 10px; } .by { font-size: 10px; letter-spacing: 0; } }
+  @media (max-width: 339px) { .by { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .hint { transition: none; } }
+
+  /* 全宽底栏只让控件接收指针 */
+  .tools { pointer-events: none; }
+  .tools button, .tools input, .tools .group { pointer-events: auto; }
+</style>
+</head>
+<body>
+  <canvas id="view" tabindex="0" aria-label="引光：在纸上画出光要去的地方，玻璃实时改变形状。键盘：方向键移笔，空格落笔/抬笔，1 2 3 示例，C 熔平，B 看光路，E 橡皮。"></canvas>
+  <header>
+    <h1>引光</h1>
+    <div class="en">Drawn Light</div>
+    <p>你画的不是线，<br>是光要去的地方。</p>
+  </header>
+  <div class="corner"><span class="by">由 Claude Opus 5.5 Max 生成</span><a class="back" href="../../">← 六种因果</a></div>
+  <div class="readout" aria-live="polite">
+    <div id="status">玻璃平整</div>
+    <div>最大起伏<b class="serif-num" id="relief">0.00</b> %</div>
+    <div>偏差<b class="serif-num" id="err">0.000</b></div>
+  </div>
+  <div id="inset" aria-hidden="true"><span>玻璃（起伏放大 2 倍）· 可按压</span><em>按住它，看光逃开</em></div>
+  <div class="hint" id="hint" aria-live="polite"></div>
+  <nav class="tools" aria-label="工具">
+    <div class="group" role="group" aria-label="笔">
+      <button id="t-draw" aria-pressed="true">画</button>
+      <button id="t-erase" aria-pressed="false">擦</button>
+      <button data-size="0" aria-label="细笔" aria-pressed="false"><span class="dot" style="width:4px;height:4px"></span></button>
+      <button data-size="1" aria-label="中笔" aria-pressed="true"><span class="dot" style="width:8px;height:8px"></span></button>
+      <button data-size="2" aria-label="粗笔" aria-pressed="false"><span class="dot" style="width:14px;height:14px"></span></button>
+    </div>
+    <div class="group" role="group" aria-label="示例">
+      <span class="label">示例</span>
+      <button data-preset="moon">月</button>
+      <button data-preset="light">光</button>
+      <button data-preset="swallow">燕</button>
+      <button id="b-clear">熔平</button>
+    </div>
+    <div class="group">
+      <span class="label">纸距</span>
+      <input id="distance" type="range" min="0" max="1800" value="1000" aria-label="纸与玻璃的距离（1 为设计距离）">
+      <span class="serif-num" id="d-value">1.00</span>
+    </div>
+    <div class="group">
+      <button id="b-bench" aria-pressed="false">看光路</button>
+      <button id="b-sound" aria-pressed="false">声 关</button>
+    </div>
+  </nav>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

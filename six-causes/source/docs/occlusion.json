@@ -1,0 +1,146 @@
+{
+  "hub@desktop#1": {
+    "total": 7,
+    "bad": []
+  },
+  "late-light@desktop#1": {
+    "total": 8,
+    "bad": []
+  },
+  "drawn-light@desktop#1": {
+    "total": 13,
+    "bad": []
+  },
+  "snow-letter@desktop#1": {
+    "total": 7,
+    "bad": []
+  },
+  "snow-letter@desktop#2": {
+    "total": 8,
+    "bad": []
+  },
+  "taut@desktop#1": {
+    "total": 8,
+    "bad": []
+  },
+  "slow-stone@desktop#1": {
+    "total": 6,
+    "bad": []
+  },
+  "hang@desktop#1": {
+    "total": 10,
+    "bad": []
+  },
+  "hang@desktop#2": {
+    "total": 5,
+    "bad": []
+  },
+  "hub@tablet#1": {
+    "total": 7,
+    "bad": []
+  },
+  "late-light@tablet#1": {
+    "total": 8,
+    "bad": []
+  },
+  "drawn-light@tablet#1": {
+    "total": 13,
+    "bad": []
+  },
+  "snow-letter@tablet#1": {
+    "total": 8,
+    "bad": []
+  },
+  "snow-letter@tablet#2": {
+    "total": 9,
+    "bad": []
+  },
+  "taut@tablet#1": {
+    "total": 8,
+    "bad": []
+  },
+  "slow-stone@tablet#1": {
+    "total": 6,
+    "bad": []
+  },
+  "hang@tablet#1": {
+    "total": 10,
+    "bad": []
+  },
+  "hang@tablet#2": {
+    "total": 6,
+    "bad": []
+  },
+  "hub@phone#1": {
+    "total": 7,
+    "bad": []
+  },
+  "late-light@phone#1": {
+    "total": 8,
+    "bad": []
+  },
+  "drawn-light@phone#1": {
+    "total": 13,
+    "bad": []
+  },
+  "snow-letter@phone#1": {
+    "total": 9,
+    "bad": []
+  },
+  "snow-letter@phone#2": {
+    "total": 10,
+    "bad": []
+  },
+  "taut@phone#1": {
+    "total": 8,
+    "bad": []
+  },
+  "slow-stone@phone#1": {
+    "total": 6,
+    "bad": []
+  },
+  "hang@phone#1": {
+    "total": 10,
+    "bad": []
+  },
+  "hang@phone#2": {
+    "total": 6,
+    "bad": []
+  },
+  "hub@landscape#1": {
+    "total": 7,
+    "bad": []
+  },
+  "late-light@landscape#1": {
+    "total": 8,
+    "bad": []
+  },
+  "drawn-light@landscape#1": {
+    "total": 13,
+    "bad": []
+  },
+  "snow-letter@landscape#1": {
+    "total": 10,
+    "bad": []
+  },
+  "snow-letter@landscape#2": {
+    "total": 11,
+    "bad": []
+  },
+  "taut@landscape#1": {
+    "total": 8,
+    "bad": []
+  },
+  "slow-stone@landscape#1": {
+    "total": 6,
+    "bad": []
+  },
+  "hang@landscape#1": {
+    "total": 10,
+    "bad": []
+  },
+  "hang@landscape#2": {
+    "total": 6,
+    "bad": []
+  }
+}

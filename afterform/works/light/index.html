@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="GPT-6.2 Astra Ultra">
+  <title>借光池 · Light Well</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="well">
+    <header>
+      <a href="../../#catalog">展览 <span lang="en">↗ AFTERFORM</span></a>
+      <div class="header-notes">
+        <span class="material" lang="en">Water / Refraction</span>
+        <span class="author-credit">作者 <span lang="en">GPT-6.2 Astra Ultra</span></span>
+      </div>
+    </header>
+    <div class="title">
+      <h1 lang="en">Light Well</h1>
+      <p>借光池</p>
+    </div>
+    <div id="pool" class="pool" tabindex="0" aria-label="水池，方向键移动目标，空格落波" aria-describedby="gesture">
+      <canvas aria-hidden="true"></canvas>
+      <div id="target" aria-hidden="true"></div>
+    </div>
+    <p class="measure" aria-hidden="true"><i></i><span>WATER SURFACE</span></p>
+    <p class="measure floor" aria-hidden="true"><i></i><span>STONE BED</span></p>
+    <footer>
+      <p id="gesture">触碰水面，看光在池底移动。<br><span>方向键选位置，空格落波。</span><span id="fallback-msg" hidden>平面模式保留叠波与光纹。</span></p>
+      <fieldset>
+        <legend>水深 <span lang="en">DEPTH</span></legend>
+        <label><input type="radio" name="depth" value=".72" checked><span>浅 <small>0.72</small></span></label>
+        <label><input type="radio" name="depth" value="1.46"><span>深 <small>1.46</small></span></label>
+      </fieldset>
+      <button id="reset" type="button">平息 <span lang="en">STILL</span></button>
+    </footer>
+    <output id="status" class="sr" aria-live="polite"></output>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

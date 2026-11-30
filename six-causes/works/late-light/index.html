@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="Claude Opus 5.5 Max">
+<title>迟光 · 六种因果</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ffb35c'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%237b5cff' stroke-width='1.5'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: dark; --ink: #ebe4d8; --dim: rgba(235,228,216,.58); --line: rgba(235,228,216,.22); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #050404; color: var(--ink);
+    font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif; -webkit-user-select: none; user-select: none; }
+  canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; outline: none; }
+  canvas#view:focus-visible { box-shadow: inset 0 0 0 2px rgba(255,190,120,.7); }
+  .num { font-family: "Avenir Next", "Futura", "Century Gothic", system-ui, sans-serif; font-weight: 300; font-variant-numeric: tabular-nums; }
+  header { position: fixed; top: max(22px, env(safe-area-inset-top)); left: 28px; pointer-events: none; text-shadow: 0 0 10px rgba(0,0,0,.75), 0 0 2px rgba(0,0,0,.6); }   /* 灯照亮天花板时仍看得清 */
+  h1 { font-weight: 400; font-size: 34px; letter-spacing: .5em; line-height: 1; }
+  .en { font-family: "Avenir Next", "Futura", sans-serif; font-weight: 300; font-size: 10px; letter-spacing: .52em; color: var(--dim); margin-top: 10px; }
+  .speed-readout { margin-top: 18px; font-size: 13px; color: var(--dim); letter-spacing: .12em; }
+  .speed-readout b { font-weight: 300; color: var(--ink); font-size: 26px; letter-spacing: 0; margin: 0 4px; }
+  .corner { position: fixed; top: max(24px, env(safe-area-inset-top)); right: 28px; display: flex; align-items: baseline; gap: 16px; pointer-events: none; }
+  .by { font-size: 11px; letter-spacing: .06em; color: var(--dim); white-space: nowrap; text-shadow: 0 0 8px rgba(0,0,0,.8); }
+  a.back { color: var(--dim); text-decoration: none; font-size: 13px; letter-spacing: .3em; padding: 6px 0; text-shadow: 0 0 8px rgba(0,0,0,.8); pointer-events: auto; }
+  a.back:hover, a.back:focus-visible { color: var(--ink); }
+  .speed { position: fixed; right: 30px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 11px; color: var(--dim); pointer-events: auto; }
+  .speed input { writing-mode: vertical-lr; direction: rtl; width: 22px; height: min(38vh, 300px); }
+  input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+  input[type=range]::-webkit-slider-runnable-track { background: var(--line); border-radius: 1px; }
+  .speed input::-webkit-slider-runnable-track { width: 1px; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: var(--ink); border: 3px solid #050404; box-shadow: 0 0 0 1px var(--ink); }
+  .speed input::-webkit-slider-thumb { margin-left: -6px; }
+  input[type=range]:focus-visible { outline: 1px solid var(--ink); outline-offset: 6px; }
+  footer { position: fixed; left: 0; right: 0; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: none; padding: 0 16px; }
+  .hint { min-height: 22px; font-size: 14px; letter-spacing: .14em; text-align: center; opacity: 0; transition: opacity 1.2s ease; text-shadow: 0 0 12px #000, 0 0 4px #000; }
+  .hint.on { opacity: .92; }
+  .ruler { width: min(720px, 100%); position: relative; }
+  .ruler canvas { width: 100%; height: 30px; display: block; }
+  .ruler .ticks { display: flex; justify-content: space-between; font-size: 10px; color: var(--dim); margin-top: 4px; letter-spacing: .08em; }
+  .ruler .cap { position: absolute; top: -18px; left: 0; font-size: 11px; color: var(--dim); letter-spacing: .14em; }
+  .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 0; pointer-events: auto; }
+  .controls button { background: none; border: 0; border-left: 1px solid var(--line); color: var(--dim); font: inherit; font-size: 13px; letter-spacing: .2em; padding: 8px 16px; cursor: pointer; min-height: 40px; }
+  .controls button:first-child { border-left: 0; }
+  @media (hover: hover) { .controls button:hover { color: var(--ink); } }
+  .controls button[aria-pressed="true"] { color: var(--ink); text-shadow: 0 0 10px rgba(255,200,140,.75); }
+  .controls button:focus-visible { outline: 1px solid var(--ink); outline-offset: -4px; }
+  #probe { position: fixed; left: 0; top: 0; pointer-events: none; font-size: 12px; letter-spacing: .08em; padding: 4px 0 0 14px; transform: translate(-200px,-200px); text-shadow: 0 0 8px #000, 0 0 3px #000; white-space: nowrap; }
+  #probe i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+  svg#hand { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .frozen-tag { position: fixed; top: 22px; left: 50%; transform: translateX(-50%); font-size: 12px; letter-spacing: .5em; color: var(--dim); opacity: 0; transition: opacity .5s; pointer-events: none; white-space: nowrap; }
+  body.frozen .frozen-tag { opacity: 1; }
+  body.frozen canvas#view { cursor: grab; }
+  @media (max-width: 700px) {
+    header { left: 18px; } h1 { font-size: 26px; } .speed-readout { margin-top: 10px; } .speed-readout b { font-size: 20px; }
+    .corner { right: 18px; }
+    .speed { position: static; transform: none; flex-direction: row; width: min(340px, 100%); pointer-events: auto; order: -1; }
+    .speed input { writing-mode: horizontal-tb; direction: ltr; height: 22px; width: auto; flex: 1; }
+    .speed input::-webkit-slider-runnable-track { height: 1px; width: auto; }
+    .speed input::-webkit-slider-thumb { margin: -6px 0 0 0; }
+    .controls button { padding: 6px 10px; font-size: 12px; letter-spacing: .1em; }
+    .hint { font-size: 13px; }
+    .ruler { margin-top: 14px; }
+    .frozen-tag { top: 120px; }
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    header { top: 10px; } h1 { font-size: 22px; } .en { display: none; }
+    .speed-readout { margin-top: 4px; } .speed-readout b { font-size: 17px; }
+    .corner { top: 12px; } .by { display: none; }
+    .speed input { height: 30vh; }
+    footer { gap: 4px; bottom: 6px; }
+    .ruler { width: min(420px, 50vw); } .ruler .cap { display: none; } .ruler canvas { height: 18px; }
+    .controls button { min-height: 30px; padding: 3px 9px; font-size: 12px; }
+    .hint { font-size: 12px; }
+  }
+  @media (max-width: 440px) { .corner { gap: 10px; } .by { font-size: 10px; letter-spacing: 0; } }
+  @media (max-width: 339px) { .by { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .hint, .frozen-tag { transition: none; } }
+</style>
+</head>
+<body>
+  <canvas id="view" tabindex="0" aria-label="迟光：一间光速极慢的厅堂。拖动地面移动灯；点按闪光；方向键移灯，空格开关灯，F 凝固时间，R 重来。"></canvas>
+  <svg id="hand" aria-hidden="true">
+    <line id="hand-line" stroke="rgba(235,228,216,.28)" stroke-dasharray="2 4" stroke-width="1"></line>
+    <ellipse id="hand-floor" fill="none" stroke="rgba(235,228,216,.35)" stroke-width="1"></ellipse>
+    <circle id="hand-ring" r="10" fill="none" stroke="rgba(235,228,216,.7)" stroke-width="1"></circle>
+  </svg>
+  <header>
+    <h1>迟光</h1>
+    <div class="en">BELATED LIGHT</div>
+    <div class="speed-readout">光速 <b class="num" id="c-value">3.0</b> 米 / 秒</div>
+  </header>
+  <div class="corner"><span class="by">由 Claude Opus 5.5 Max 生成</span><a class="back" href="../../">← 六种因果</a></div>
+  <div class="frozen-tag" aria-live="polite">时间凝固 · 拖动环视</div>
+  <div id="probe" aria-live="off"></div>
+  <footer>
+    <div class="hint" id="hint" aria-live="polite"></div>
+    <label class="speed" title="光速">
+      <span class="num">快</span>
+      <input id="speed" type="range" min="0" max="1000" value="350" aria-label="光速（米每秒）">
+      <span class="num">慢</span>
+    </label>
+    <div class="ruler">
+      <span class="cap">此刻，离灯 <span class="num">d</span> 米处看到的颜色</span>
+      <canvas id="ruler" width="1440" height="60" aria-label="光的时间尺"></canvas>
+      <div class="ticks num"><span>0</span><span>6 m</span><span>12 m</span><span>18 m</span><span>24 m</span></div>
+    </div>
+    <div class="controls" role="group" aria-label="控制">
+      <button id="b-lamp" aria-pressed="true">灯 亮</button>
+      <button id="b-flash">闪光</button>
+      <button id="b-freeze" aria-pressed="false">凝固</button>
+      <button id="b-eye" aria-pressed="false" title="把光从物体到眼睛的时间也算进去">眼也等光</button>
+      <button id="b-sound" aria-pressed="false">声 关</button>
+      <button id="b-reset">重来</button>
+    </div>
+  </footer>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,704 @@
+{
+  "flow": {
+    "late-light@desktop": [
+      {
+        "label": "从入口进入，画面在运行",
+        "ok": true,
+        "actual": "帧 76 → 125"
+      },
+      {
+        "label": "返回入口，并标记看过",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "再次进入照常运行",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "历史前进回到作品后仍在运行",
+        "ok": true,
+        "actual": "帧 188 → 236（导航类型 navigate）"
+      },
+      {
+        "label": "全程无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "drawn-light@desktop": [
+      {
+        "label": "从入口进入，画面在运行",
+        "ok": true,
+        "actual": "帧 75 → 123"
+      },
+      {
+        "label": "返回入口，并标记看过",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "再次进入照常运行",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "历史前进回到作品后仍在运行",
+        "ok": true,
+        "actual": "帧 187 → 235（导航类型 navigate）"
+      },
+      {
+        "label": "全程无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "snow-letter@desktop": [
+      {
+        "label": "从入口进入，画面在运行",
+        "ok": true,
+        "actual": "帧 77 → 125"
+      },
+      {
+        "label": "返回入口，并标记看过",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "再次进入照常运行",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "历史前进回到作品后仍在运行",
+        "ok": true,
+        "actual": "帧 185 → 233（导航类型 navigate）"
+      },
+      {
+        "label": "全程无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "taut@desktop": [
+      {
+        "label": "从入口进入，画面在运行",
+        "ok": true,
+        "actual": "帧 75 → 123"
+      },
+      {
+        "label": "返回入口，并标记看过",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "再次进入照常运行",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "历史前进回到作品后仍在运行",
+        "ok": true,
+        "actual": "帧 186 → 234（导航类型 navigate）"
+      },
+      {
+        "label": "全程无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "slow-stone@desktop": [
+      {
+        "label": "从入口进入，画面在运行",
+        "ok": true,
+        "actual": "帧 76 → 125"
+      },
+      {
+        "label": "返回入口，并标记看过",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "再次进入照常运行",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "历史前进回到作品后仍在运行",
+        "ok": true,
+        "actual": "帧 181 → 229（导航类型 navigate）"
+      },
+      {
+        "label": "全程无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "hang@desktop": [
+      {
+        "label": "从入口进入，画面在运行",
+        "ok": true,
+        "actual": "帧 78 → 126"
+      },
+      {
+        "label": "返回入口，并标记看过",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "再次进入照常运行",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "历史前进回到作品后仍在运行",
+        "ok": true,
+        "actual": "帧 188 → 236（导航类型 navigate）"
+      },
+      {
+        "label": "全程无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "late-light@phone": [
+      {
+        "label": "从入口进入，画面在运行",
+        "ok": true,
+        "actual": "帧 77 → 125"
+      },
+      {
+        "label": "返回入口，并标记看过",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "再次进入照常运行",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "历史前进回到作品后仍在运行",
+        "ok": true,
+        "actual": "帧 186 → 235（导航类型 navigate）"
+      },
+      {
+        "label": "全程无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "drawn-light@phone": [
+      {
+        "label": "从入口进入，画面在运行",
+        "ok": true,
+        "actual": "帧 74 → 122"
+      },
+      {
+        "label": "返回入口，并标记看过",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "再次进入照常运行",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "历史前进回到作品后仍在运行",
+        "ok": true,
+        "actual": "帧 187 → 235（导航类型 navigate）"
+      },
+      {
+        "label": "全程无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "snow-letter@phone": [
+      {
+        "label": "从入口进入，画面在运行",
+        "ok": true,
+        "actual": "帧 76 → 124"
+      },
+      {
+        "label": "返回入口，并标记看过",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "再次进入照常运行",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "历史前进回到作品后仍在运行",
+        "ok": true,
+        "actual": "帧 186 → 234（导航类型 navigate）"
+      },
+      {
+        "label": "全程无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "taut@phone": [
+      {
+        "label": "从入口进入，画面在运行",
+        "ok": true,
+        "actual": "帧 76 → 124"
+      },
+      {
+        "label": "返回入口，并标记看过",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "再次进入照常运行",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "历史前进回到作品后仍在运行",
+        "ok": true,
+        "actual": "帧 186 → 234（导航类型 navigate）"
+      },
+      {
+        "label": "全程无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "slow-stone@phone": [
+      {
+        "label": "从入口进入，画面在运行",
+        "ok": true,
+        "actual": "帧 72 → 118"
+      },
+      {
+        "label": "返回入口，并标记看过",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "再次进入照常运行",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "历史前进回到作品后仍在运行",
+        "ok": true,
+        "actual": "帧 187 → 235（导航类型 navigate）"
+      },
+      {
+        "label": "全程无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "hang@phone": [
+      {
+        "label": "从入口进入，画面在运行",
+        "ok": true,
+        "actual": "帧 77 → 125"
+      },
+      {
+        "label": "返回入口，并标记看过",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "再次进入照常运行",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "历史前进回到作品后仍在运行",
+        "ok": true,
+        "actual": "帧 187 → 235（导航类型 navigate）"
+      },
+      {
+        "label": "全程无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ]
+  },
+  "keyboard": {
+    "hub": [
+      {
+        "label": "Tab 可到达控件且焦点可见",
+        "ok": true,
+        "actual": "到达 7 个，无可见焦点 0 次"
+      }
+    ],
+    "late-light": [
+      {
+        "label": "Tab 可到达控件且焦点可见",
+        "ok": true,
+        "actual": "到达 9 个，无可见焦点 0 次"
+      },
+      {
+        "label": "方向键移灯",
+        "ok": true,
+        "actual": "x 0 → 0.9"
+      },
+      {
+        "label": "空格开关灯",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "F 凝固时间",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "[ 调慢光速",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "回车在灯处闪光",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "R 重来",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "Esc 返回展览",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "drawn-light": [
+      {
+        "label": "Tab 可到达控件且焦点可见",
+        "ok": true,
+        "actual": "到达 14 个，无可见焦点 0 次"
+      },
+      {
+        "label": "键盘笔：方向键移笔、空格落笔，玻璃随之改变",
+        "ok": true,
+        "actual": "起伏 0% → 3.326%"
+      },
+      {
+        "label": "数字键载入示例",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "B 看光路",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "Esc 返回展览",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "snow-letter": [
+      {
+        "label": "Tab 可到达控件且焦点可见",
+        "ok": true,
+        "actual": "到达 8 个，无可见焦点 0 次"
+      },
+      {
+        "label": "方向键改变天气",
+        "ok": true,
+        "actual": "湿 0.66 → 0.83"
+      },
+      {
+        "label": "空格暂停生长",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "L 落下",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "R 读信",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "N 另起一片",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "Esc 返回展览",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "taut": [
+      {
+        "label": "Tab 可到达控件且焦点可见",
+        "ok": true,
+        "actual": "到达 9 个，无可见焦点 0 次"
+      },
+      {
+        "label": "数字键拨弦",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "空格扫弦",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "] 换结构",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "C 剪一根弦",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "M 接回",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "Esc 返回展览",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "slow-stone": [
+      {
+        "label": "Tab 可到达控件且焦点可见",
+        "ok": true,
+        "actual": "到达 7 个，无可见焦点 0 次"
+      },
+      {
+        "label": "Shift+方向键快划指头，物质凝实",
+        "ok": true,
+        "actual": "呈石色粒子 12804"
+      },
+      {
+        "label": "按住空格蓄球、松开落下",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "W 换到球工具",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "R 重新注满",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "Esc 返回展览",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "hang": [
+      {
+        "label": "Tab 可到达控件且焦点可见",
+        "ok": true,
+        "actual": "到达 9 个，无可见焦点 0 次"
+      },
+      {
+        "label": "数字键换预设",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "F 翻转",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "W 前进",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "V 远观",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "B 回到悬挂",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "Esc 返回展览",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ]
+  },
+  "motion": {
+    "late-light": [
+      {
+        "label": "开场直接亮灯，不做延时演出",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "drawn-light": [
+      {
+        "label": "示范笔迹一次画完（不做逐笔动画）",
+        "ok": true,
+        "actual": "r=0.999"
+      },
+      {
+        "label": "无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "snow-letter": [
+      {
+        "label": "正常生长",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "taut": [
+      {
+        "label": "无自动旋转",
+        "ok": true,
+        "actual": "节点漂移 0.00 px"
+      },
+      {
+        "label": "无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "slow-stone": [
+      {
+        "label": "无自动运动，画面照常",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "hang": [
+      {
+        "label": "翻转缩短为约 1 秒",
+        "ok": true,
+        "actual": ""
+      },
+      {
+        "label": "无控制台错误",
+        "ok": true,
+        "actual": ""
+      }
+    ],
+    "hub": [
+      {
+        "label": "入口点击直接进入（无放大过渡）",
+        "ok": true,
+        "actual": ""
+      }
+    ]
+  },
+  "fallback": {
+    "late-light": [
+      {
+        "label": "无 WebGL 2时给出说明与返回入口",
+        "ok": true,
+        "actual": "这件作品需要 WebGL 2。请换用较新版本的 Chrome、Edge、Safari 或 Firefox。返回展览"
+      }
+    ],
+    "drawn-light": [
+      {
+        "label": "无 WebGL 2时给出说明与返回入口",
+        "ok": true,
+        "actual": "这件作品需要支持浮点纹理过滤的 WebGL 2。请换用较新版本的浏览器。返回展览"
+      }
+    ],
+    "snow-letter": [
+      {
+        "label": "无 WebGL 2时给出说明与返回入口",
+        "ok": true,
+        "actual": "这件作品需要支持浮点渲染的 WebGL 2。请换用较新版本的浏览器。返回展览"
+      }
+    ],
+    "taut": [
+      {
+        "label": "无 WebGL 2时给出说明与返回入口",
+        "ok": true,
+        "actual": "这件作品需要 WebGL 2。请换用较新版本的浏览器。返回展览"
+      }
+    ],
+    "hang": [
+      {
+        "label": "无 WebGL 2时给出说明与返回入口",
+        "ok": true,
+        "actual": "这件作品需要支持浮点渲染的 WebGL 2。请换用较新版本的浏览器。返回展览"
+      }
+    ],
+    "slow-stone": [
+      {
+        "label": "无 WebGPU时给出说明与返回入口",
+        "ok": true,
+        "actual": "《缓水急石》用到 WebGPU 计算（数万颗粒子的物质点法）。当前浏览器不支持。请换用新版 Chrome、Edge，或 Safari 26 以上。本作品没有提供"
+      }
+    ]
+  }
+}

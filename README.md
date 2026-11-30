@@ -1,10 +1,24 @@
 # luomo-artifact (`https://artifact.luomo.moe/`)
 
-四组共二十二件独立网页数字体验与纵深交互实验作品集，静态部署于 Vercel。
+六组共三十四件独立网页数字体验与纵深交互实验作品集，静态部署于 Vercel。
 
 ## 目录结构与生成模型署名
 
-- `index.html`：主站总入口（统一展示四组专题展厅入口卡片）
+- `index.html`：主站总入口（统一展示六组专题展厅入口卡片）
+- `six-causes/`：**六种因果 / Six Causalities · Vol.05**（6 件实时作品，**由 Claude Opus 5.5 Max 生成**；线上运行文件与 `source/` 完整源码同仓收录，运行时零依赖）
+  - `works/late-light/` — 迟光 Belated Light
+  - `works/drawn-light/` — 引光 Drawn Light
+  - `works/snow-letter/` — 雪笺 Letters of Snow
+  - `works/taut/` — 张弦 Taut
+  - `works/slow-stone/` — 缓水急石 Slow Water, Sudden Stone（需要 WebGPU）
+  - `works/hang/` — 倒悬 Hang to Stand
+- `afterform/`：**余态 / Afterform · Vol.04**（6 件关于痕迹的数字体验，**由 GPT-6.2 Astra Ultra 生成**；收录线上运行文件）
+  - `works/fault/` — 断层书 Fault Folio
+  - `works/light/` — 借光池 Light Well
+  - `works/loom/` — 逆梭 Bias Loom
+  - `works/shadow/` — 影的复数 Shadow Register
+  - `works/ferry/` — 夜渡 Night Ferry
+  - `works/beat/` — 拍频室 Beat Chamber
 - `six-matters/`：**六物工坊 / SIX MATTERS · Vol.03**（6 件实时三维与物理媒介实验，**由 Gemini 4 Neon xHigh 生成**；静态构建与 `source/` 完整源码同仓收录）
   - `#/aeolian-strata` — 风蚀岩层 Aeolian Strata
   - `#/caustic-basin` — 焦散织光 Caustic Basin

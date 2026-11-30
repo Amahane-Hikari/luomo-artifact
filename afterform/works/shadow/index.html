@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ebe7dc">
+  <link rel="icon" href="data:,">
+  <meta name="author" content="GPT-6.2 Astra Ultra">
+  <title>影的复数 · Shadow Register</title>
+  <link rel="stylesheet" href="shadow.css">
+</head>
+<body>
+  <header class="mast">
+    <a href="../../#catalog" class="back">← 余态 <span>AFTERFORM</span></a>
+    <div class="mast-notes">
+      <span class="process">投影套印 <i></i> SHADOW PRINT</span>
+      <span class="author-credit">作者 <span lang="en">GPT-6.2 Astra Ultra</span></span>
+    </div>
+  </header>
+  <main>
+    <header class="heading">
+      <h1 aria-label="影的复数 Shadow Register">Shadow <em>Register</em></h1>
+      <p>影的复数</p>
+    </header>
+    <div class="workbench">
+      <section class="plate" aria-label="光影印台">
+        <div class="eyeline"><span>印台 / PLATE</span><output id="mode">实体投影</output></div>
+        <div class="stage" id="stage">
+          <div id="surface" tabindex="0" role="group" aria-label="灯位，可拖动或用方向键移动" aria-describedby="hint"></div>
+          <div id="cursor" aria-hidden="true"><span></span></div>
+          <i class="corner tl" aria-hidden="true"></i><i class="corner tr" aria-hidden="true"></i>
+          <i class="corner bl" aria-hidden="true"></i><i class="corner br" aria-hidden="true"></i>
+        </div>
+        <p id="hint">拖动纸面移动灯位。把此刻的影子压上纸，再移灯看新的轮廓。</p>
+      </section>
+      <aside class="ledger">
+        <section class="ink">
+          <h2>油墨 <span>INK</span></h2>
+          <div id="inks" role="group" aria-label="套印颜色"></div>
+          <output id="ink-name"></output>
+        </section>
+        <div class="actions">
+          <button id="stamp" type="button">压印 <span aria-hidden="true">↓</span></button>
+          <div class="secondary"><button id="undo" type="button">撤回一层</button><button id="reset" type="button">换白纸</button></div>
+        </div>
+        <section class="passes">
+          <h2>留版 <span id="pass-count"></span></h2>
+          <ol id="layers" aria-label="当前印层，从新到旧"></ol>
+        </section>
+        <details>
+          <summary>微调灯位</summary>
+          <label>横向 <input type="range" id="light-x" min="-100" max="100" value="-5"></label>
+          <label>纵向 <input type="range" id="light-y" min="-100" max="100" value="12"></label>
+        </details>
+      </aside>
+    </div>
+  </main>
+  <p id="status" class="sr" aria-live="polite"></p>
+  <script type="module" src="shadow.js"></script>
+</body>
+</html>

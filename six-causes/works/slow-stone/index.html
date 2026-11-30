@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="Claude Opus 5.5 Max">
+<title>缓水急石 · 六种因果</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23eae5da'/%3E%3Cpath d='M0 20c6-5 10 5 16 0s10 5 16 0v12H0z' fill='%23102a9c'/%3E%3Ccircle cx='21' cy='9' r='5' fill='%23c4321a'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: light; --ink: #17161b; --dim: rgba(23,22,27,.55); --blue: #1830a8; --red: #c0331c; --bg: #ece7dd; --line: rgba(23,22,27,.16); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink);
+    font-family: "Yuanti SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; -webkit-user-select: none; user-select: none; }
+  canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; cursor: pointer; }
+  canvas#view:focus-visible { box-shadow: inset 0 0 0 3px var(--blue); }
+  .fut { font-family: "Futura", "Avenir Next", "Century Gothic", system-ui, sans-serif; }
+  header { position: fixed; top: max(24px, env(safe-area-inset-top)); left: 28px; pointer-events: none; display: flex; gap: 14px; }
+  h1 { writing-mode: vertical-rl; font-size: 46px; font-weight: 800; letter-spacing: .12em; line-height: 1.05; }
+  h1 span { color: var(--blue); }
+  .en { writing-mode: vertical-rl; font-size: 12px; letter-spacing: .32em; text-transform: uppercase; color: var(--dim); padding-top: 4px; }
+  .corner { position: fixed; top: max(24px, env(safe-area-inset-top)); right: 28px; display: flex; align-items: baseline; gap: 16px; pointer-events: none; }
+  .by { font-size: 11px; letter-spacing: .04em; color: var(--dim); white-space: nowrap; }
+  a.back { color: var(--dim); text-decoration: none; font-size: 13px; font-weight: 600; letter-spacing: .2em; padding: 6px 0; pointer-events: auto; }
+  a.back:hover, a.back:focus-visible { color: var(--ink); }
+  .gauge { position: fixed; right: 30px; top: 50%; transform: translateY(-50%); height: min(52vh, 420px); width: 64px; pointer-events: none; }
+  .gauge .track { position: absolute; right: 18px; top: 0; bottom: 0; width: 10px; background: linear-gradient(to top, var(--blue) 0 38%, #6a79c9 38% 62%, #cdc6b8 62% 100%); border-radius: 6px; opacity: .9; }
+  .gauge .needle { position: absolute; right: 8px; width: 30px; height: 3px; margin-bottom: -1.5px; background: var(--red); border-radius: 2px; transition: bottom .06s linear; }
+  .gauge .z { position: absolute; right: 36px; font-size: 15px; font-weight: 800; }
+  .gauge .cap { position: absolute; right: 6px; bottom: -28px; font-size: 11px; letter-spacing: .2em; color: var(--dim); white-space: nowrap; }
+  .hint { position: fixed; left: 50%; bottom: 108px; transform: translateX(-50%); width: max-content; max-width: min(90vw, 640px); text-align: center; font-size: 17px; font-weight: 700; letter-spacing: .08em; opacity: 0; transition: opacity .35s; pointer-events: none; text-shadow: 0 0 10px var(--bg), 0 0 4px var(--bg); }
+  .hint.on { opacity: 1; }
+  nav { position: fixed; left: 0; right: 0; bottom: max(22px, env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; padding: 0 12px; }
+  .tools { display: flex; background: #fff9; border-radius: 999px; padding: 4px; box-shadow: 0 1px 0 var(--line); }
+  nav button { font: inherit; font-weight: 800; font-size: 15px; letter-spacing: .1em; border: 0; border-radius: 999px; padding: 10px 22px; min-height: 44px; background: transparent; color: var(--ink); cursor: pointer; }
+  .tools button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+  nav > button { background: #fff9; }
+  nav > button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  nav button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  @media (orientation: portrait) {
+    header { left: 16px; } h1 { font-size: 30px; } .en { display: none; }
+    .corner { right: 16px; }
+    .gauge { right: 12px; top: auto; bottom: 150px; transform: none; height: 170px; }
+    .gauge .z { font-size: 12px; right: 32px; }
+    .hint { bottom: auto; top: 76px; left: 78px; right: 60px; transform: none; width: auto; font-size: 14px; }
+    nav { gap: 6px; bottom: max(14px, env(safe-area-inset-bottom)); }
+    nav button { font-size: 13px; padding: 8px 13px; min-height: 40px; letter-spacing: .04em; }
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    header { top: 10px; left: 14px; gap: 8px; } h1 { font-size: 24px; } .en { display: none; }
+    .corner { top: 10px; right: 14px; } .by { display: none; }
+    .gauge { height: 46vh; right: 14px; }
+    .hint { bottom: auto; top: 10px; font-size: 12px; max-width: 60vw; }
+    nav { bottom: 4px; gap: 6px; }
+    nav button { min-height: 32px; padding: 4px 13px; font-size: 13px; }
+  }
+  @media (max-width: 440px) { .corner { gap: 10px; } .by { font-size: 10px; letter-spacing: 0; } }
+  @media (max-width: 339px) { .by { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .hint, .gauge .needle { transition: none; } }
+
+  /* 全宽底栏只让控件接收指针 */
+  nav { pointer-events: none; }
+  nav button, nav .tools { pointer-events: auto; }
+</style>
+</head>
+<body>
+  <canvas id="view" tabindex="0" aria-label="缓水急石：一盆群青色的物质。指工具：拖动搅拌；球工具：按住蓄高、松手落下。键盘：方向键移动指（按住 Shift 更快），空格蓄球，Q 指 W 球，T 倾盆，R 重来。"></canvas>
+  <header>
+    <h1>缓水<span>急石</span></h1>
+    <div class="en fut">Slow water · Sudden stone</div>
+  </header>
+  <div class="corner"><span class="by">由 Claude Opus 5.5 Max 生成</span><a class="back" href="../../">← 六种因果</a></div>
+  <div class="gauge" aria-hidden="true">
+    <div class="track"></div>
+    <div class="needle" id="needle" style="bottom:0"></div>
+    <span class="z" style="bottom:16%; color: var(--blue)">水</span>
+    <span class="z" style="bottom:47%; color:#6a79c9">稠</span>
+    <span class="z" style="bottom:78%">石</span>
+    <span class="cap">手速</span>
+  </div>
+  <div class="hint" id="hint" aria-live="polite"></div>
+  <nav aria-label="操作">
+    <div class="tools" role="group" aria-label="工具">
+      <button id="t-finger" aria-pressed="true">指</button>
+      <button id="t-ball" aria-pressed="false">球</button>
+    </div>
+    <button id="b-tilt">倾盆</button>
+    <button id="b-sound" aria-pressed="false">声 关</button>
+    <button id="b-reset">重新注满</button>
+  </nav>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

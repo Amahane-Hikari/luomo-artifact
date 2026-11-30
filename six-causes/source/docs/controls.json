@@ -1,0 +1,186 @@
+{
+  "late-light": [
+    {
+      "label": "指针悬停读出\"光发于几秒前\"",
+      "ok": true,
+      "actual": "这里的光发于 4.3 秒前"
+    },
+    {
+      "label": "\"眼也等光\"开启",
+      "ok": true,
+      "actual": ""
+    },
+    {
+      "label": "声音按钮切换",
+      "ok": true,
+      "actual": ""
+    },
+    {
+      "label": "拖动右侧光速滑杆",
+      "ok": true,
+      "actual": ""
+    },
+    {
+      "label": "无控制台错误",
+      "ok": true,
+      "actual": ""
+    }
+  ],
+  "drawn-light": [
+    {
+      "label": "粗笔画出一道光",
+      "ok": true,
+      "actual": "起伏 5.524%"
+    },
+    {
+      "label": "橡皮擦掉后玻璃回平",
+      "ok": true,
+      "actual": "起伏 5.524% → 0.004%"
+    },
+    {
+      "label": "示例\"光\"成像",
+      "ok": true,
+      "actual": ""
+    },
+    {
+      "label": "无控制台错误",
+      "ok": true,
+      "actual": ""
+    }
+  ],
+  "snow-letter": [
+    {
+      "label": "落下后信匣出现缩略图",
+      "ok": true,
+      "actual": "信 1"
+    },
+    {
+      "label": "点缩略图打开旧信",
+      "ok": true,
+      "actual": ""
+    },
+    {
+      "label": "开始照旧信重长",
+      "ok": true,
+      "actual": ""
+    },
+    {
+      "label": "照旧信重长出同一片（逐格一致）",
+      "ok": true,
+      "actual": "第一次 4174 格 #d2abf4d5，重长 4174 格 #d2abf4d5"
+    },
+    {
+      "label": "按住呵气出现水汽",
+      "ok": true,
+      "actual": "雾层不透明度 0.805"
+    },
+    {
+      "label": "无控制台错误",
+      "ok": true,
+      "actual": ""
+    }
+  ],
+  "taut": [
+    {
+      "label": "长按弦剪断",
+      "ok": true,
+      "actual": "弦 10"
+    },
+    {
+      "label": "剪弦模式下点弦即剪",
+      "ok": true,
+      "actual": ""
+    },
+    {
+      "label": "重放下复位",
+      "ok": true,
+      "actual": ""
+    },
+    {
+      "label": "声音可关闭",
+      "ok": true,
+      "actual": ""
+    },
+    {
+      "label": "空白处拖动环视",
+      "ok": true,
+      "actual": ""
+    },
+    {
+      "label": "无控制台错误",
+      "ok": true,
+      "actual": ""
+    }
+  ],
+  "slow-stone": [
+    {
+      "label": "倾盆让液体涌动",
+      "ok": true,
+      "actual": "平均速度 0.096 → 1.014"
+    },
+    {
+      "label": "右键直接落球",
+      "ok": true,
+      "actual": ""
+    },
+    {
+      "label": "盆外拖动转视角",
+      "ok": true,
+      "actual": ""
+    },
+    {
+      "label": "无控制台错误",
+      "ok": true,
+      "actual": ""
+    }
+  ],
+  "hang": [
+    {
+      "label": "拖链节点挂上铅坠",
+      "ok": true,
+      "actual": "铅坠 0 → 1"
+    },
+    {
+      "label": "取下铅坠",
+      "ok": true,
+      "actual": ""
+    },
+    {
+      "label": "拨时辰滑杆",
+      "ok": true,
+      "actual": ""
+    },
+    {
+      "label": "远观按钮",
+      "ok": true,
+      "actual": ""
+    },
+    {
+      "label": "站立阶段声音按钮",
+      "ok": true,
+      "actual": ""
+    },
+    {
+      "label": "无控制台错误",
+      "ok": true,
+      "actual": ""
+    }
+  ],
+  "hub": [
+    {
+      "label": "打开导览弹窗",
+      "ok": true,
+      "actual": ""
+    },
+    {
+      "label": "Esc 关闭弹窗",
+      "ok": true,
+      "actual": ""
+    },
+    {
+      "label": "无控制台错误",
+      "ok": true,
+      "actual": ""
+    }
+  ]
+}

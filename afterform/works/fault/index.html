@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="GPT-6.2 Astra Ultra">
+  <title>断层书 · Fault Folio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="folio">
+    <header class="top">
+      <a href="../../#catalog">← 展览 <span lang="en">AFTERFORM</span></a>
+      <div class="top-notes">
+        <span class="classification" lang="en">GEOLOGY <i></i> SECTION 01</span>
+        <span class="author-credit">作者 <span lang="en">GPT-6.2 Astra Ultra</span></span>
+      </div>
+    </header>
+    <div class="plate">
+      <section class="title">
+        <h1 aria-label="断层书 Fault Folio">Fault<br><em>Folio</em></h1>
+        <p>断层书 <span lang="en">/ STONE IN TWO VOLUMES</span></p>
+      </section>
+      <section class="stage" aria-label="可以拉开和错动的沉积岩标本">
+        <div class="screen" id="screen" tabindex="0" aria-label="标本操作区，方向键拉开或错动" aria-describedby="gesture">
+          <canvas aria-hidden="true"></canvas>
+          <div class="flat" id="flat" hidden aria-hidden="true"><div></div><div></div></div>
+        </div>
+        <div class="ruler" aria-hidden="true"><span>−120</span><span>0</span><span>+120</span></div>
+        <div class="display-x" aria-hidden="true"><span>OPENING</span><strong id="opening">+016</strong></div>
+        <div class="display-y" aria-hidden="true"><span>SHEAR</span><strong id="shear">+012</strong></div>
+      </section>
+      <aside class="ledger" aria-label="错动记录">
+        <h2 lang="en">Trace log</h2>
+        <div class="records" id="records"></div>
+        <p class="empty" id="empty">松手后，错动留在这里。</p>
+      </aside>
+    </div>
+    <footer class="foot">
+      <div>
+        <p id="gesture">左右拉开岩层，上下错动断面。<span>也可使用方向键。</span></p>
+        <p id="fallback-msg" hidden>当前使用平面标本，仍可错动和保留记录。</p>
+      </div>
+      <button id="reset" type="button">复位 <span lang="en">RESET</span></button>
+      <output id="status" class="sr" aria-live="polite"></output>
+    </footer>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

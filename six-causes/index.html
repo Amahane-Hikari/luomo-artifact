@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="Claude Opus 5.5 Max">
+<title>六种因果 · 实时数字展览</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23100e0c'/%3E%3Cg fill='%23f0e9dc'%3E%3Crect x='4' y='6' width='2.4' height='20'/%3E%3Crect x='8.4' y='6' width='2.4' height='20'/%3E%3Crect x='12.8' y='6' width='2.4' height='20'/%3E%3Crect x='17.2' y='6' width='2.4' height='20'/%3E%3Crect x='21.6' y='6' width='2.4' height='20'/%3E%3Crect x='26' y='6' width='2.4' height='20'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: dark; --bg: #0f0d0c; --ink: #f0e9dc; --dim: rgba(240,233,220,.56); --line: rgba(240,233,220,.14); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--ink); font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif; }
+  html, body { width: 100%; height: 100%; }
+  body { overflow: hidden; }
+  .hall { display: grid; grid-template-columns: minmax(210px, 17vw) 1fr; height: 100%; height: 100dvh; }
+  .front { display: flex; flex-direction: column; justify-content: space-between; padding: 34px 26px 28px 34px; border-right: 1px solid var(--line); min-height: 0; }
+  h1 { font-weight: 400; writing-mode: vertical-rl; font-size: clamp(40px, 6.4vh, 64px); letter-spacing: .32em; line-height: 1; height: max-content; }
+  .en { font-family: "Didot", "Bodoni 72", serif; font-style: italic; color: var(--dim); font-size: 15px; margin-top: 18px; letter-spacing: .06em; }
+  .by { font-size: 11px; letter-spacing: .06em; color: var(--dim); margin-top: 12px; white-space: nowrap; }
+  .intro { font-size: 13px; line-height: 2.1; letter-spacing: .08em; color: var(--dim); max-width: 18em; }
+  .intro b { color: var(--ink); font-weight: 400; }
+  .front button { margin-top: 18px; background: none; border: 0; border-bottom: 1px solid var(--dim); color: var(--ink); font: inherit; font-size: 13px; letter-spacing: .3em; padding: 4px 0; cursor: pointer; }
+  .front button:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+  main { display: flex; min-width: 0; height: 100%; }
+  .work { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; color: inherit; text-decoration: none; border-right: 1px solid #000; transition: flex-grow .65s cubic-bezier(.2,.7,.1,1); outline: none; isolation: isolate; }
+  .work:last-child { border-right: 0; }
+  .work img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); filter: brightness(.62) saturate(.92); transition: filter .5s, transform 1.4s cubic-bezier(.2,.6,.2,1); z-index: -2; }
+  .work::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(8,6,5,.5) 0%, rgba(8,6,5,0) 24%, rgba(8,6,5,0) 52%, rgba(8,6,5,.82) 100%); z-index: -1; }
+  .work:hover, .work:focus-visible { flex-grow: 3.4; }
+  .work:hover img, .work:focus-visible img { filter: brightness(1) saturate(1); transform: scale(1.035); }
+  .work:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+  .num { position: absolute; top: 28px; left: 22px; font-size: 13px; letter-spacing: .2em; color: var(--accent); }
+  .name { position: absolute; left: 20px; bottom: 30px; writing-mode: vertical-rl; font-size: clamp(26px, 4.2vh, 40px); letter-spacing: .28em; line-height: 1.1; text-shadow: 0 1px 18px rgba(0,0,0,.55); }
+  .detail { position: absolute; left: 76px; bottom: 30px; right: 22px; width: max-content; max-width: 22em; opacity: 0; transform: translateY(8px); transition: opacity .35s .1s, transform .45s .1s; pointer-events: none; }
+  .work:hover .detail, .work:focus-visible .detail { opacity: 1; transform: none; }
+  .detail > span { display: block; }
+  .detail .line { font-size: 16px; line-height: 1.9; letter-spacing: .08em; text-shadow: 0 1px 12px rgba(0,0,0,.8); }
+  .detail .do { margin-top: 6px; font-size: 12px; color: var(--accent); letter-spacing: .26em; }
+  .detail .latin { font-size: 12px; color: var(--dim); margin-top: 2px; letter-spacing: .18em; font-family: "Avenir Next", "Futura", sans-serif; text-transform: uppercase; }
+  .seen { position: absolute; top: 31px; right: 18px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: 0; }
+  .work.visited .seen { opacity: .9; }
+  /* 每件作品的字体声音 */
+  .w1 .name { letter-spacing: .5em; }
+  .w2 .detail .latin { font-family: "Didot", "Bodoni 72", serif; font-style: italic; text-transform: none; font-size: 14px; letter-spacing: .06em; }
+  .w3 .name, .w3 .detail { font-family: "Kaiti SC", "STKaiti", "KaiTi", serif; }
+  .w4 .name { font-weight: 700; letter-spacing: .16em; }
+  .w4 .detail .latin { font-family: "Hoefler Text", "Palatino", serif; font-style: italic; text-transform: none; font-size: 14px; }
+  .w5 .name, .w5 .detail .line { font-family: "Yuanti SC", "PingFang SC", sans-serif; font-weight: 800; letter-spacing: .1em; }
+  .w6 .detail .latin { font-family: "Gill Sans", "Century Gothic", sans-serif; letter-spacing: .3em; }
+  .w4 { color: #2a221c; } .w4 .name, .w4 .detail .line { text-shadow: 0 0 14px rgba(255,250,240,.75); } .w4::after { background: linear-gradient(to bottom, rgba(240,232,220,.4), rgba(240,232,220,0) 24%, rgba(240,232,220,0) 55%, rgba(240,232,220,.92)); }
+  .w4 .detail .latin { color: rgba(42,34,28,.62); } .w4 .num, .w4 .detail .do { color: #a52d17; }
+  .veil { position: fixed; z-index: 5; overflow: hidden; pointer-events: none; transition: left .5s cubic-bezier(.6,0,.2,1), top .5s cubic-bezier(.6,0,.2,1), width .5s cubic-bezier(.6,0,.2,1), height .5s cubic-bezier(.6,0,.2,1); background: var(--bg); }
+  .veil img { width: 100%; height: 100%; object-fit: cover; }
+  dialog { margin: auto; width: min(760px, 92vw); max-height: 86vh; background: #151210; color: var(--ink); border: 1px solid var(--line); padding: 28px 30px; font: inherit; }
+  dialog::backdrop { background: rgba(5,4,3,.8); }
+  dialog h2 { font-weight: 400; letter-spacing: .3em; font-size: 20px; margin-bottom: 16px; }
+  dialog dl { display: grid; grid-template-columns: 6.5em 1fr; gap: 10px 16px; font-size: 14px; line-height: 1.85; }
+  dialog dt { letter-spacing: .1em; }
+  dialog dd { color: var(--dim); }
+  dialog .close { margin-top: 20px; background: none; border: 1px solid var(--line); color: var(--ink); font: inherit; padding: 6px 18px; cursor: pointer; }
+  .home { display: block; width: max-content; margin-top: 14px; color: var(--dim); text-decoration: none; font-size: 12px; letter-spacing: .2em; padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .home:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+  @media (hover: hover) { .home:hover { color: var(--ink); border-bottom-color: var(--dim); } }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* 竖屏与很窄的窗口：两列 */
+  @media (orientation: portrait), (max-width: 699px) {
+    body { overflow: auto; }
+    .hall { display: block; height: auto; }
+    .front { flex-direction: row; align-items: flex-end; gap: 24px; border-right: 0; border-bottom: 1px solid var(--line); padding: 30px 24px 22px; }
+    h1 { writing-mode: horizontal-tb; font-size: 34px; }
+    .en { margin-top: 8px; }
+    main { display: grid; grid-template-columns: 1fr 1fr; height: auto; }
+    .work { height: max(300px, 36vh); border-bottom: 1px solid #000; }
+    .work:hover, .work:focus-visible { flex-grow: 1; }
+    .work img { filter: brightness(.92); }
+    .name { writing-mode: horizontal-tb; bottom: 64px; font-size: 26px; }
+    .detail { left: 20px; opacity: 1; transform: none; bottom: 18px; }
+    .detail .line { font-size: 13px; line-height: 1.6; }
+    .detail .do, .detail .latin { display: none; }
+  }
+  @media (orientation: landscape) and (max-height: 560px) and (min-width: 700px) {
+    .hall { grid-template-columns: 132px 1fr; }
+    .front { padding: 16px 12px 12px 16px; }
+    h1 { font-size: 30px; letter-spacing: .24em; }
+    .en { margin-top: 8px; font-size: 12px; }
+    .by { white-space: normal; font-size: 10px; letter-spacing: 0; margin-top: 6px; line-height: 1.5; }
+    .intro { display: none; }
+    .front button { font-size: 12px; }
+    .num { top: 12px; left: 12px; }
+    .seen { top: 15px; right: 10px; }
+    .name { left: 10px; bottom: 14px; font-size: 22px; letter-spacing: .2em; }
+    .detail { left: 46px; bottom: 14px; }
+    .detail .line { font-size: 13px; line-height: 1.6; }
+  }
+  @media (max-width: 620px) {
+    .front { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .intro { font-size: 12px; }
+    main { grid-template-columns: 1fr; }
+    .work { height: 74vw; min-height: 260px; }
+    .detail .do { display: block; font-size: 11px; margin-top: 2px; }
+    .name { bottom: 96px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .work, .work img, .detail, .veil { transition: none !important; } .work:hover img, .work:focus-visible img { transform: none; } }
+</style>
+</head>
+<body>
+  <div class="hall">
+    <header class="front">
+      <div>
+        <h1>六种因果</h1>
+        <div class="en">Six Causalities</div>
+        <div class="by">由 Claude Opus 5.5 Max 生成</div>
+      </div>
+      <div>
+        <p class="intro">六件作品，各自改写一种<b>因与果</b>，并请你亲手试一试改写之后会发生什么。画面全部在你的浏览器里实时计算。</p>
+        <button id="b-guide" aria-haspopup="dialog">导览与操作</button>
+        <a class="home" href="../">作品集总览 <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    <main aria-label="作品">
+      <a class="work w1" href="works/late-light/" style="--accent:#ffb866; --pos: 76% 50%">
+        <img src="assets/posters/late-light.jpg" alt="《迟光》：超光速拖动的灯在厅堂里留下光的马赫锥">
+        <span class="num">一</span><span class="seen" aria-label="看过"></span>
+        <span class="name">迟光</span>
+        <span class="detail"><span class="line">你看见的光，<br>是灯的过去。</span><span class="do">持灯 · 让光变慢</span><span class="latin">Belated Light</span></span>
+      </a>
+      <a class="work w2" href="works/drawn-light/" style="--accent:#e0b77a; --pos: 66% 46%">
+        <img src="assets/posters/drawn-light.jpg" alt="《引光》：纸上由折射拼出的一只燕子">
+        <span class="num">二</span><span class="seen" aria-label="看过"></span>
+        <span class="name">引光</span>
+        <span class="detail"><span class="line">你画结果，<br>玻璃去找原因。</span><span class="do">绘光 · 按压玻璃</span><span class="latin">Drawn Light</span></span>
+      </a>
+      <a class="work w3" href="works/snow-letter/" style="--accent:#c4dbff; --pos: 42% 46%">
+        <img src="assets/posters/snow-letter.jpg" alt="《雪笺》：一枚记录了几种天气的冰晶">
+        <span class="num">三</span><span class="seen" aria-label="看过"></span>
+        <span class="name">雪笺</span>
+        <span class="detail"><span class="line">天气写下的字，<br>冰替你保存。</span><span class="do">换天气 · 读信</span><span class="latin">Letters of Snow</span></span>
+      </a>
+      <a class="work w4" href="works/taut/" style="--accent:#d8432a; --pos: 34% 50%">
+        <img src="assets/posters/taut.jpg" alt="《张弦》：石台上朱漆杆与铜索组成的张拉整体">
+        <span class="num">四</span><span class="seen" aria-label="看过"></span>
+        <span class="name">张弦</span>
+        <span class="detail"><span class="line">形状一变，<br>和声就变了。</span><span class="do">拨弦 · 拉节点 · 剪索</span><span class="latin">Taut</span></span>
+      </a>
+      <a class="work w5" href="works/slow-stone/" style="--accent:#8398ff; --pos: 52% 50%">
+        <img src="assets/posters/slow-stone.jpg" alt="《缓水急石》：一记快划，群青液面上凝出一道灰白石痕">
+        <span class="num">五</span><span class="seen" aria-label="看过"></span>
+        <span class="name">缓水急石</span>
+        <span class="detail"><span class="line">快慢决定它是水，<br>还是石。</span><span class="do">搅动 · 猛击 · 落球</span><span class="latin">Slow Water, Sudden Stone</span></span>
+      </a>
+      <a class="work w6" href="works/hang/" style="--accent:#ffd9a0; --pos: 62% 54%">
+        <img src="assets/posters/hang.jpg" alt="《倒悬》：由垂链翻转而成的石拱亭">
+        <span class="num">六</span><span class="seen" aria-label="看过"></span>
+        <span class="name">倒悬</span>
+        <span class="detail"><span class="line">垂下的形，<br>翻过来便能站立。</span><span class="do">悬链 · 翻转 · 走入</span><span class="latin">Hang to Stand</span></span>
+      </a>
+    </main>
+  </div>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">导览</h2>
+    <dl>
+      <dt>迟光</dt><dd>拖动地面移灯，点按闪光；调慢光速，熄灯看黑暗扩散；快速拖动超过光速；"凝固"后绕看停在半空的光。方向键、空格、F、[ ]。</dd>
+      <dt>引光</dt><dd>在纸上画"光要去的地方"，玻璃实时改变形状；按压左下角玻璃片；调纸距；"看光路"。方向键移笔、空格落笔、1 2 3 示例、C 熔平、B 光路。</dd>
+      <dt>雪笺</dt><dd>在天气图上拖动，新长出的冰按当时天气成形；按住"呵气"增湿；落定后"读信"，或指着任一处。方向键、H、空格、L、R、N。</dd>
+      <dt>张弦</dt><dd>划过弦像拨竖琴；拖铜节点改形变调；长按弦剪断，"接回"复原；空白处拖动环视。数字键拨弦、空格扫弦、[ ] 换结构、C 剪、M 接。</dd>
+      <dt>缓水急石</dt><dd>"指"：缓慢搅动是水，猛划凝石。"球"：按住蓄高，松手落下。"倾盆"。需要支持 WebGPU 的浏览器。方向键（Shift 加速）、空格、Q W T R。</dd>
+      <dt>倒悬</dt><dd>点平面图增减支点、开窗；点链网节点挂铅坠；"翻转"后走进石拱，点地面行走，拨动时辰。F 翻转、WASD、V 远观、B 回到悬挂。</dd>
+      <dt>通用</dt><dd>右上角或 Esc 返回展览；声音默认关闭或在首次触摸后开启，各作品内可随时关掉。</dd>
+    </dl>
+    <form method="dialog"><button class="close">合上</button></form>
+  </dialog>
+  <script type="module">
+    const works = [...document.querySelectorAll('.work')];
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let visited = [];
+    try { visited = JSON.parse(sessionStorage.getItem('six.visited') || '[]'); } catch { visited = []; }
+    const mark = () => works.forEach((w) => w.classList.toggle('visited', visited.includes(w.getAttribute('href'))));
+    mark();
+    // 从作品返回时，焦点回到刚看过的那扇窗
+    try {
+      const last = sessionStorage.getItem('six.last');
+      if (last && performance.getEntriesByType('navigation')[0]?.type !== 'reload') {
+        works.find((w) => w.getAttribute('href') === last)?.focus({ preventScroll: false });
+      }
+    } catch { /* 无存储时忽略 */ }
+
+    let veil = null;
+    for (const w of works) {
+      w.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        const href = w.getAttribute('href');
+        if (!visited.includes(href)) visited.push(href);
+        try { sessionStorage.setItem('six.visited', JSON.stringify(visited)); sessionStorage.setItem('six.last', href); } catch { /* 忽略 */ }
+        if (reduced) return;
+        e.preventDefault();
+        const r = w.getBoundingClientRect();
+        veil = document.createElement('div');
+        veil.className = 'veil';
+        Object.assign(veil.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+        const img = w.querySelector('img').cloneNode();
+        img.style.objectPosition = getComputedStyle(w).getPropertyValue('--pos');
+        veil.appendChild(img);
+        document.body.appendChild(veil);
+        veil.getBoundingClientRect();
+        Object.assign(veil.style, { left: '0px', top: '0px', width: '100vw', height: '100dvh' });
+        setTimeout(() => { location.href = href; }, 520);
+      });
+    }
+    window.addEventListener('pageshow', () => { veil?.remove(); veil = null; mark(); });
+
+    document.addEventListener('keydown', (e) => {
+      const i = works.indexOf(document.activeElement);
+      const cols = getComputedStyle(document.querySelector('main')).gridTemplateColumns.split(' ').length;
+      const isGrid = getComputedStyle(document.querySelector('main')).display === 'grid';
+      let next = null;
+      if (e.key === 'ArrowRight') next = i < 0 ? 0 : i + 1;
+      else if (e.key === 'ArrowLeft') next = i < 0 ? 0 : i - 1;
+      else if (e.key === 'ArrowDown' && isGrid) next = i < 0 ? 0 : i + cols;
+      else if (e.key === 'ArrowUp' && isGrid) next = i < 0 ? 0 : i - cols;
+      else if (/^[1-6]$/.test(e.key)) next = Number(e.key) - 1;
+      if (next === null || next < 0 || next >= works.length || document.getElementById('guide').open) return;
+      e.preventDefault();
+      works[next].focus();
+    });
+    document.getElementById('b-guide').addEventListener('click', () => document.getElementById('guide').showModal());
+  </script>
+</body>
+</html>

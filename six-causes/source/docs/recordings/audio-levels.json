@@ -1,0 +1,50 @@
+{
+  "late-light": {
+    "recorded": true,
+    "meanDb": -33,
+    "maxDb": -14,
+    "seconds": 16.8,
+    "frames": 506,
+    "errors": []
+  },
+  "drawn-light": {
+    "recorded": true,
+    "meanDb": -35.7,
+    "maxDb": -20.3,
+    "seconds": 18.4,
+    "frames": 553,
+    "errors": []
+  },
+  "snow-letter": {
+    "recorded": true,
+    "meanDb": -40,
+    "maxDb": -24,
+    "seconds": 18.6,
+    "frames": 559,
+    "errors": []
+  },
+  "taut": {
+    "recorded": true,
+    "meanDb": -35.1,
+    "maxDb": -8.3,
+    "seconds": 15.5,
+    "frames": 466,
+    "errors": []
+  },
+  "slow-stone": {
+    "recorded": true,
+    "meanDb": -43.7,
+    "maxDb": -12,
+    "seconds": 14.7,
+    "frames": 379,
+    "errors": []
+  },
+  "hang": {
+    "recorded": true,
+    "meanDb": -28.6,
+    "maxDb": -5.4,
+    "seconds": 18.1,
+    "frames": 543,
+    "errors": []
+  }
+}

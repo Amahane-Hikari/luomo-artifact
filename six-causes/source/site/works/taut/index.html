@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="Claude Opus 5.5 Max">
+<title>张弦 · 六种因果</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e6dfd3'/%3E%3Cpath d='M6 26L22 4' stroke='%23b8321c' stroke-width='4'/%3E%3Cpath d='M26 26L10 4M4 16h24' stroke='%23856a3c' stroke-width='1.2'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: light; --ink: #2b241e; --dim: rgba(43,36,30,.56); --line: rgba(43,36,30,.18); --red: #b8321c; --bg: #ded6c8; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink);
+    font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif; -webkit-user-select: none; user-select: none; }
+  canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+  canvas#view:focus-visible { box-shadow: inset 0 0 0 2px var(--red); }
+  .roman { font-family: "Hoefler Text", "Baskerville", "Palatino", serif; }
+  header { position: fixed; top: max(22px, env(safe-area-inset-top)); left: 30px; pointer-events: none; }
+  h1 { font-size: 40px; font-weight: 600; letter-spacing: .2em; line-height: 1; }
+  .en { font-style: italic; font-size: 17px; color: var(--red); margin-top: 6px; letter-spacing: .04em; }
+  header p { margin-top: 14px; font-size: 13px; letter-spacing: .2em; color: var(--dim); }
+  .corner { position: fixed; top: max(24px, env(safe-area-inset-top)); right: 30px; display: flex; align-items: baseline; gap: 16px; pointer-events: none; z-index: 2; }
+  .by { font-size: 11px; letter-spacing: .06em; color: var(--dim); white-space: nowrap; }
+  a.back { color: var(--dim); text-decoration: none; font-size: 13px; letter-spacing: .24em; padding: 6px 0; pointer-events: auto; }
+  a.back:hover, a.back:focus-visible { color: var(--ink); }
+  .score { position: fixed; right: 24px; top: 72px; width: 190px; height: min(62vh, 560px); pointer-events: none; }
+  .score h2 { font-size: 12px; font-weight: 400; letter-spacing: .4em; color: var(--dim); border-bottom: 1px solid var(--line); padding-bottom: 6px; display: flex; justify-content: space-between; }
+  .score canvas { width: 100%; height: calc(100% - 24px); display: block; margin-top: 6px; }
+  .hint { position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%); width: max-content; max-width: min(92vw, 620px); text-align: center; font-size: 15px; letter-spacing: .14em; opacity: 0; transition: opacity .9s; pointer-events: none; }
+  .hint.on { opacity: 1; }
+  nav { position: fixed; left: 0; right: 0; bottom: max(20px, env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 22px; padding: 0 12px; }
+  .seg { display: flex; border-bottom: 1px solid var(--line); }
+  nav button { background: none; border: 0; font: inherit; color: var(--dim); font-size: 15px; letter-spacing: .14em; padding: 9px 12px; cursor: pointer; min-height: 42px; position: relative; }
+  @media (hover: hover) { nav button:hover { color: var(--ink); } }
+  nav button[aria-pressed="true"] { color: var(--ink); }
+  nav button[aria-pressed="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; background: var(--red); }
+  nav button:focus-visible { outline: 1.5px solid var(--red); outline-offset: -3px; }
+  @media (orientation: portrait) {
+    header { left: 18px; } h1 { font-size: 28px; } .en { font-size: 14px; } header p { display: none; }
+    .corner { right: 18px; }
+    .score { right: 14px; left: 14px; width: auto; top: auto; bottom: 120px; height: 118px; }
+    .score h2 { font-size: 11px; padding-bottom: 3px; }
+    .score canvas { height: calc(100% - 20px); margin-top: 3px; }
+    .hint { bottom: auto; top: 92px; font-size: 13px; letter-spacing: .08em; }
+    nav { gap: 0 12px; bottom: max(10px, env(safe-area-inset-bottom)); }
+    nav button { font-size: 13px; padding: 6px 8px; min-height: 38px; letter-spacing: .06em; }
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    header { top: 10px; left: 16px; } h1 { font-size: 24px; } .en { font-size: 12px; margin-top: 2px; } header p { display: none; }
+    .corner { top: 10px; right: 16px; } .by { display: none; }
+    .score { top: 44px; right: 14px; width: 150px; height: 56vh; }
+    .hint { bottom: 46px; font-size: 12px; }
+    nav { bottom: 4px; gap: 0 14px; }
+    nav button { min-height: 32px; padding: 3px 9px; font-size: 13px; }
+  }
+  @media (max-width: 440px) { .corner { gap: 10px; } .by { font-size: 10px; letter-spacing: 0; } }
+  @media (max-width: 339px) { .by { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .hint { transition: none; } }
+
+  /* 全宽底栏只让控件接收指针 */
+  nav { pointer-events: none; }
+  nav button { pointer-events: auto; }
+</style>
+</head>
+<body>
+  <canvas id="view" tabindex="0" aria-label="张弦：一座张拉整体乐器。划过弦拨响，拖动节点改变形状，长按弦剪断。键盘：数字键拨弦，空格扫弦，方向键旋转，方括号换结构，C 剪一根，R 重置。"></canvas>
+  <header>
+    <h1>张弦</h1>
+    <div class="en roman">Taut</div>
+    <p>形状即和声</p>
+  </header>
+  <div class="corner"><span class="by">由 Claude Opus 5.5 Max 生成</span><a class="back" href="../../">← 六种因果</a></div>
+  <aside class="score" aria-label="弦表：每根弦当前的音高">
+    <h2><span>弦表</span><span class="roman" id="score-info" style="letter-spacing:.02em"></span></h2>
+    <canvas id="score"></canvas>
+  </aside>
+  <div class="hint" id="hint" aria-live="polite"></div>
+  <nav aria-label="控制">
+    <div class="seg" role="group" aria-label="结构">
+      <button data-kind="icosa" aria-pressed="true">六杆球</button>
+      <button data-kind="drum" aria-pressed="false">五杆鼓</button>
+      <button data-kind="tower" aria-pressed="false">叠塔</button>
+    </div>
+    <div class="seg" role="group" aria-label="剪与接">
+      <button id="b-cut" aria-pressed="false">剪弦</button>
+      <button id="b-mend">接回</button>
+    </div>
+    <div class="seg">
+      <button id="b-sound" aria-pressed="true">声 开</button>
+      <button id="b-reset">重放下</button>
+    </div>
+  </nav>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
